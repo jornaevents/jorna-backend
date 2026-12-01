@@ -27,7 +27,7 @@ from app.services import esign_consent
 from app.services.booking_service import LOCKED_BOOKING_STATUSES
 from app.services.email_service import send_email
 from app.utils.notifications import notify_vendor_contract_event
-from app.services.names import vendor_user_display_name
+from app.services.names import person_name, vendor_user_display_name
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +116,7 @@ def _check_name(name: str, user: User | None, confirmed: bool) -> dict:
     client's signature is (signing_evidence.name_check)."""
     from app.services.signing_evidence import name_check
 
-    on_account = _display_name(user) if user and (user.f_name or user.l_name) else None
+    on_account = person_name(user) or None
     check = name_check(name, on_account)
     if check["name_matches"] is False and not confirmed:
         raise CountersignError(

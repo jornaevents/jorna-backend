@@ -192,7 +192,8 @@ def test_only_the_vendor_and_only_after_the_client(outbox):
     early = _countersign(v, c, **CONSENT)
     assert early.status_code == 400 and "hasn't signed" in early.json()["detail"]
     _client_signs(c)
-    assert _countersign(other, c, **CONSENT).status_code == 404
+    assert _countersign(other, c, name_confirmed=True, **CONSENT).status_code == 404
+    assert _booking(c["booking_id"]).contract_status == "awaiting_vendor"
     assert client.post(f"/contracts/{c['booking_id']}/countersign", json={"signer_name": "X"}).status_code in (401, 403)
 
 
@@ -341,6 +342,9 @@ def test_the_pdf_signature_lines_follow_the_signatures(outbox, monkeypatch):
         return signer, counter, awaiting
 
     v = _setup_vendor()
+    with TestingSessionLocal() as db:
+        db.get(Vendor, v["vendor_id"]).business_name = "Kapoor Lens Studio"
+        db.commit()
     c = _create_contract(v)
     _client_signs(c)
     signer, counter, awaiting = provider_line(c)
@@ -349,6 +353,7 @@ def test_the_pdf_signature_lines_follow_the_signatures(outbox, monkeypatch):
     assert _countersign(v, c, **CONSENT).status_code == 200
     signer, counter, awaiting = provider_line(c)
     assert counter["signer_name"] == "Arjun Kapoor" and awaiting is False
+    assert counter["provider"] == "Kapoor Lens Studio"
 
     # Signed before vendors countersigned: the old "issued" line, not "awaiting".
     old = _create_contract(v, date_iso="2027-12-18")
@@ -363,25 +368,42 @@ def test_the_pdf_signature_lines_follow_the_signatures(outbox, monkeypatch):
 
 
 def test_a_name_that_isnt_the_vendors_signs_only_once_confirmed():
-    # 2026-10-26: "Mickey Mouse" countersigned a real contract unasked.
     v = _setup_vendor()
+    with TestingSessionLocal() as db:
+        db.get(Vendor, v["vendor_id"]).business_name = "Kapoor Lens Studio"
+        db.commit()
     c = _create_contract(v)
     _client_signs(c)
-    r = _countersign(v, c, signer_name="Mickey Mouse", name_confirmed=False, **CONSENT)
-    assert r.status_code == 409 and "isn't the name on your account" in r.json()["detail"]
+    r = _countersign(v, c, signer_name="Kiran Kapoor", name_confirmed=False, **CONSENT)
+    assert r.status_code == 409
+    assert "isn't the name on your account (Arjun Kapoor)" in r.json()["detail"]
     assert _booking(c["booking_id"]).vendor_signed_at is None
-    r = _countersign(v, c, signer_name="Mickey Mouse", name_confirmed=True, **CONSENT)
+    r = _countersign(v, c, signer_name="Kiran Kapoor", name_confirmed=True, **CONSENT)
     assert r.status_code == 200, r.text
-    assert _booking(c["booking_id"]).vendor_sign_evidence["name_matches"] is False
+    booking = _booking(c["booking_id"])
+    assert booking.vendor_sign_evidence["name_matches"] is False
+    assert booking.signed_snapshot["countersignature"]["signer_name"] == "Kiran Kapoor"
+    assert booking.signed_snapshot["countersignature"]["provider"] == "Kapoor Lens Studio"
 
 
-def test_the_vendors_own_name_signs_without_asking():
+@pytest.mark.parametrize("business_name", [None, "Arjun Kapoor", "Kapoor Lens Studio"])
+def test_the_vendors_own_name_signs_without_asking(business_name):
     v = _setup_vendor()
+    with TestingSessionLocal() as db:
+        vendor = db.get(Vendor, v["vendor_id"])
+        vendor.business_name = business_name
+        db.commit()
     c = _create_contract(v)
     _client_signs(c)
     r = _countersign(v, c, signer_name="arjun  kapoor", name_confirmed=False, **CONSENT)
     assert r.status_code == 200, r.text
-    assert _booking(c["booking_id"]).vendor_sign_evidence["name_matches"] is True
+    assert r.json()["contract_status"] == "signed"
+    booking = _booking(c["booking_id"])
+    assert booking.vendor_sign_evidence["name_matches"] is True
+    assert booking.vendor_sign_evidence["name_on_contract"] == "Arjun Kapoor"
+    counter = booking.signed_snapshot["countersignature"]
+    assert counter["signer_name"] == "arjun  kapoor"
+    assert counter["provider"] == (business_name or "Arjun Kapoor")
 
 
 def test_cancelling_a_signed_booking_takes_a_reason_the_client_sees():

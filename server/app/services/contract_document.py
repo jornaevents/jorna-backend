@@ -221,6 +221,10 @@ def normalize_schedule(raw: list, *, total_cents: int, draft: bool = False) -> l
             "marked_paid_at": None,
             "confirmed_at": None,
         })
+        # Draft editor metadata. It never changes the amounts validated here.
+        weight = r.get("draft_weight")
+        if draft and type(weight) is int and 0 < weight <= 10_000:
+            out[-1]["draft_weight"] = weight
     scheduled = sum(i["amount_cents"] for i in out)
     if scheduled != total_cents and not draft:
         raise DocumentError(
@@ -270,7 +274,7 @@ def schedule_view(booking: Booking) -> list[dict] | None:
         return None
     return [
         {
-            **i,
+            **{key: value for key, value in i.items() if key != "draft_weight" or booking.contract_status == "draft"},
             "due_on": due_on(i, booking),
             # What reminders count from, and what a client should read as the
             # due date: never before the signing day. Null until signed.
