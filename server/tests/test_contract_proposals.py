@@ -9,6 +9,7 @@ from tests.chat_helpers import new_chat
 from tests.countersign_helpers import countersign_token
 from tests.test_api import TestingSessionLocal, client
 from tests.test_guest_booking_flow import (  # noqa: F401 — _isolate is an autouse fixture
+    _create_contract,
     _created,
     _isolate,
     _setup_vendor,
@@ -383,3 +384,14 @@ def test_sending_from_a_second_conversion_sends_the_open_draft(monkeypatch):
     db.query(Lead).filter(Lead.lead_id == lead["lead_id"]).delete()
     db.commit()
     db.close()
+
+
+def test_draft_schedule_weights_survive_a_reload():
+    v = _setup_vendor()
+    c = _create_contract(v, draft=True, payment_schedule=[
+        {"label": "Deposit", "amount_cents": 35_000, "draft_weight": 2500},
+        {"label": "Balance", "amount_cents": 105_000, "draft_weight": 7500},
+    ])
+    result = client.get(f"/contracts/{c['booking_id']}", headers=v["headers"])
+    assert result.status_code == 200
+    assert [row["draft_weight"] for row in result.json()["payment_schedule"]] == [2500, 7500]

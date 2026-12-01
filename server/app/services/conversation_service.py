@@ -17,7 +17,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.services.message_labels import client_labels
-from app.services.names import vendor_user_display_name
+from app.services.names import vendor_display_name, vendor_user_display_name
 from html import escape
 
 from app.config import CLIENT_WEB_APP_URL
@@ -229,13 +229,14 @@ def _unread_by_conversation(
 
 def _message_dict(
     msg: GroupMessage, sender: User | None, read_by: list[str], link_client: str | None = None,
+    *, sender_name: str | None = None,
 ) -> dict:
     return {
         "message_id": msg.message_id,
         "conversation_id": msg.conversation_id,
         "sender_id": msg.sender_id,
         # No sender: the client on the contract link (DECISIONS #41).
-        "sender_name": f"{sender.f_name} {sender.l_name}" if sender else (link_client if msg.sender_id is None else None),
+        "sender_name": (sender_name or vendor_user_display_name(sender, "Someone")) if sender else (link_client if msg.sender_id is None else None),
         "from_link_client": msg.sender_id is None,
         "sender_pfp": sender.pfp_url if sender else None,
         "content": msg.content,
@@ -1006,7 +1007,7 @@ def send_group_message(
         logger.warning("Link client reply email failed: %s", exc)
 
     read_by = [caller_user_id]
-    return _message_dict(msg, sender, read_by)
+    return _message_dict(msg, sender, read_by, sender_name=sender_name if sender else None)
 
 
 def get_group_messages(
@@ -1069,6 +1070,8 @@ def get_group_messages(
         from app.services.guest_message_service import thread_client_label
         link_client = thread_client_label(conversation_id, db)
     senders = {u.user_id: u for u in db.query(User).filter(User.user_id.in_(sender_ids)).all()}
+    vendors = {v.user_id: v for v in db.query(Vendor).filter(Vendor.user_id.in_(sender_ids)).all()}
+    names = {uid: vendor_display_name(vendors.get(uid), sender, "Someone") for uid, sender in senders.items()}
     read_receipts = db.query(GroupMessageRead).filter(
         GroupMessageRead.message_id.in_(msg_ids)
     ).all()
@@ -1078,7 +1081,10 @@ def get_group_messages(
 
     return {
         "items": [
-            _message_dict(m, senders.get(m.sender_id), reads_by_message.get(m.message_id, []), link_client)
+            _message_dict(
+                m, senders.get(m.sender_id), reads_by_message.get(m.message_id, []), link_client,
+                sender_name=names.get(m.sender_id),
+            )
             for m in messages
         ],
         "total": total,

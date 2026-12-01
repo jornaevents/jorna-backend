@@ -507,6 +507,8 @@ def state(booking: Booking, side: str, db: Session) -> dict:
     draft = db.query(ContractDraft).filter(
         ContractDraft.booking_id == booking.booking_id, ContractDraft.party == side,
     ).first()
+    from app.services.guest_booking_service import sign_blockers
+
     return {
         "mode": MODE,
         "side": side,
@@ -516,7 +518,7 @@ def state(booking: Booking, side: str, db: Session) -> dict:
         "locks": locks,
         "nudge": _round(booking) >= NUDGE_ROUND and bool(waiting),
         "may_send": _may_send(booking, side, db),
-        "can_sign": not waiting and booking.client_signed_at is None,
+        "can_sign": not waiting and booking.client_signed_at is None and not sign_blockers(booking, db),
         "waiting_count": len(waiting),
         "terms": terms,
         "previous_terms": _revision_terms(db, booking, (booking.revision or 1) - 1),
@@ -782,12 +784,22 @@ def _tell(booking: Booking, vendor: Vendor, side: str, record: list[dict], db: S
     if not booking.guest_email:
         return False
     who = _vendor_name(db.query(User).filter(User.user_id == vendor.user_id).first()) or "Your vendor"
+    from app.services.guest_booking_service import sign_blockers
+
+    blockers = sign_blockers(booking, db)
+    if (summary(booking, db) or {}).get("waiting_client"):
+        next_step = "Review the changes that need your response."
+    elif "waiting_on_vendor" in blockers or "price" in blockers:
+        next_step = "Your vendor still needs to finish the contract before you can sign."
+    elif "location" in blockers:
+        next_step = "Add the event location before signing."
+    else:
+        next_step = "Review the updated contract and sign when you're ready."
     result = send_email(
         to=booking.guest_email,
         subject=f"{who} answered your changes",
         html=(
-            f"<p>{who} answered {what} on your contract. It's your turn: accept, counter or keep each one, "
-            f"or sign once nothing is waiting.</p>"
+            f"<p>{who} answered {what} on your contract. {next_step}</p>"
             + contract_link_html(booking, db, "Open the contract")
         ),
     )
