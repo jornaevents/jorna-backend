@@ -100,6 +100,9 @@ def test_a_sent_contract_belongs_to_the_client_on_the_chat():
     chat = new_chat(v["headers"])
     contract = _create_contract(v, conversation_id=chat, location="")
     assert contract["deposit_amount_cents"] == 70_000
+    guest = client.get(f"/guest-bookings/{contract['contract_token']}?preview=true")
+    assert guest.status_code == 200, guest.text
+    assert guest.json()["payment_method"] == "manual"
     assert contract["location"] == "TBD"
     assert contract["signed_at"] is None
     assert contract["contract_token"]
