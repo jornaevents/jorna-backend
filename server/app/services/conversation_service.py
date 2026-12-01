@@ -671,7 +671,8 @@ def post_contract_message(
 
 
 def post_system_message(
-    *, booking_id: str, sender_user_id: str, content: str, meta: dict | None, db: Session
+    *, booking_id: str, sender_user_id: str, content: str, meta: dict | None, db: Session,
+    notify: bool = True,
 ) -> None:
     """Write an event-log line into the booking's thread — a reschedule
     proposed, accepted, declined, withdrawn, or expired.
@@ -699,6 +700,7 @@ def post_system_message(
             kind="system",
             meta={**(meta or {}), **_booking_ref(booking)},
             skip_limits=True,
+            notify=notify,
         )
     except Exception as exc:
         logger.warning("Couldn't post system message for booking %s: %s", booking_id, exc)
@@ -931,6 +933,7 @@ def _assert_direct_not_blocked(conversation_id: str, caller_user_id: str, db: Se
 def send_group_message(
     *, conversation_id: str, content: str, caller_user_id: str, db: Session,
     kind: str = "text", meta: dict | None = None, skip_limits: bool = False,
+    notify: bool = True,
 ) -> dict:
     """Send a message to a conversation.
 
@@ -979,20 +982,21 @@ def send_group_message(
     sender = db.query(User).filter(User.user_id == caller_user_id).first()
     sender_name = vendor_user_display_name(sender, "Someone")
 
-    try:
-        from app.utils.notifications import send_push_to_user
-        for member in members:
-            user = db.query(User).filter(User.user_id == member.user_id).first()
-            if user:
-                send_push_to_user(
-                    user,
-                    f"New message from {sender_name}",
-                    content.strip()[:100],
-                    {"conversation_id": conversation_id, "type": "group_message"},
-                    db=db,
-                )
-    except Exception as exc:
-        logger.warning("Group message notification failed: %s", exc)
+    if notify:
+        try:
+            from app.utils.notifications import send_push_to_user
+            for member in members:
+                user = db.query(User).filter(User.user_id == member.user_id).first()
+                if user:
+                    send_push_to_user(
+                        user,
+                        f"New message from {sender_name}",
+                        content.strip()[:100],
+                        {"conversation_id": conversation_id, "type": "group_message"},
+                        db=db,
+                    )
+        except Exception as exc:
+            logger.warning("Group message notification failed: %s", exc)
 
     # A client who only has the contract link isn't a member, so no push
     # reaches them: they're emailed instead (DECISIONS #41).

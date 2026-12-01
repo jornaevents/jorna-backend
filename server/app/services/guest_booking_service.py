@@ -139,6 +139,7 @@ def _guest_dict(booking: Booking, service: Service | None, vendor: Vendor | None
         "subtotal_cents": sum(i["total_cents"] for i in booking.line_items) if booking.line_items else booking.amount_cents,
         "discount_cents": booking.discount_cents,
         "payment_schedule": doc.schedule_view(booking),
+        "payment_method": booking.payment_method,
         "terms_clauses": booking.terms_clauses,
         "document_title": booking.document_title,
         "document_layout": booking.document_layout,

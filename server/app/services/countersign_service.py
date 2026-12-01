@@ -136,7 +136,7 @@ def _reason(reason: str | None) -> str:
 # ── Contracts ────────────────────────────────────────────────────────
 
 def _awaiting_booking(booking_id: str, caller_user_id: str, db: Session) -> tuple[Booking, Vendor]:
-    booking = db.query(Booking).filter(Booking.booking_id == booking_id).first()
+    booking = db.query(Booking).filter(Booking.booking_id == booking_id).with_for_update().first()
     if not booking or not booking.contract_token:
         raise CountersignError(404, "Contract not found")
     vendor = _own_vendor(booking.vendor_id, caller_user_id, db)
@@ -190,7 +190,18 @@ def countersign_contract(
     db.commit()
     db.refresh(booking)
 
+    from app.services.conversation_service import post_system_message
     from app.services.guest_booking_service import _send_signed_copies
+
+    if booking.user_id is not None:
+        post_system_message(
+            booking_id=booking.booking_id,
+            sender_user_id=caller_user_id,
+            content="Both signatures are in. This booking is confirmed.",
+            meta={"event": "booking_confirmed"},
+            db=db,
+            notify=False,
+        )
 
     service = db.query(Service).filter(Service.service_id == booking.service_id).first()
     _send_signed_copies(booking, service, vendor, user, _display_name(user), db)

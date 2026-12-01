@@ -7,8 +7,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from app.db.models import Booking, ContractDocument, ContractEvent, Vendor
+from app.db.models import Booking, ContractDocument, ContractEvent, GroupMessage, Vendor
 from app.services import countersign_service, esign_consent, pdf_service
+from tests.chat_helpers import new_chat
 from tests.test_api import TestingSessionLocal, client
 from tests.test_guest_booking_flow import (  # noqa: F401 — _isolate is an autouse fixture
     _create_contract,
@@ -124,7 +125,8 @@ def test_once_the_client_signs_nobody_can_change_it(outbox):
 def test_the_vendor_countersigns_once_with_consent_and_its_booked(outbox):
     v = _setup_vendor()
     _forget_consent(v)
-    c = _create_contract(v)
+    chat = new_chat(v["headers"])
+    c = _create_contract(v, conversation_id=chat)
     mine = client.get(f"/contracts/{c['booking_id']}", headers=v["headers"]).json()
     assert mine["vendor_esign_consent"] == {**esign_consent.view(), "given": False}
     signed = _client_signs(c)
@@ -147,6 +149,13 @@ def test_the_vendor_countersigns_once_with_consent_and_its_booked(outbox):
     assert booked["vendor_signer_name"] == "Arjun Kapoor"
     assert booked["vendor_esign_consent"]["given"] is True
     assert booked["signed_snapshot_sha256"] != client_sha
+
+    assert _countersign(v, c, signer_name="Arjun Kapoor", **CONSENT).status_code == 400
+    with TestingSessionLocal() as db:
+        messages = db.query(GroupMessage).filter_by(conversation_id=chat, kind="system").all()
+        confirmations = [m for m in messages if (m.meta or {}).get("event") == "booking_confirmed"]
+        assert len(confirmations) == 1
+        assert confirmations[0].meta["booking_id"] == c["booking_id"]
 
     b = _booking(c["booking_id"])
     counter = b.signed_snapshot["countersignature"]
