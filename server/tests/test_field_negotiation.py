@@ -631,3 +631,29 @@ def test_an_account_client_sends_changes_without_typing_an_email():
     r = _client_send(c, 1, [{"key": "line:lights.quantity", "action": "change", "value": 3}])
     assert r.status_code == 200, r.text
     assert _booking(c).guest_email.startswith("chat_client_")
+
+
+@pytest.mark.parametrize("action, location, expected", [
+    ("accept", "Hall, Edison, NJ", "sign when you're ready"),
+    ("accept", "", "Add the event location"),
+    ("counter", "Hall, Edison, NJ", "changes that need your response"),
+])
+def test_vendor_response_email_reflects_the_next_step(monkeypatch, action, location, expected):
+    emails = []
+
+    def capture(**kwargs):
+        emails.append(kwargs)
+        return {"success": True}
+
+    monkeypatch.setattr("app.services.field_negotiation_service.send_email", capture)
+    v = _setup_vendor()
+    c = _contract(v, location=location)
+    assert _client_send(c, 1, [{"key": "line:pkg.price", "action": "change", "value": 120_000}]).status_code == 200
+    answer = {"key": "line:pkg.price", "action": action}
+    if action == "counter":
+        answer["value"] = 130_000
+    result = _vendor_send(c, v, 2, [answer])
+    assert result.status_code == 200, result.text
+    assert result.json()["can_sign"] is (action == "accept" and bool(location))
+    assert expected in emails[-1]["html"]
+    assert "accept, counter or keep" not in emails[-1]["html"]

@@ -122,6 +122,10 @@ def _client_label(booking: Booking) -> str:
 
 
 def _guest_dict(booking: Booking, service: Service | None, vendor: Vendor | None, vendor_user: User | None) -> dict:
+    from sqlalchemy.orm import object_session
+    from app.services.field_negotiation_service import summary as negotiation_summary
+
+    db = object_session(booking)
     return {
         "booking_id": booking.booking_id,
         "vendor_display_name": vendor_display_name(vendor, vendor_user),
@@ -177,6 +181,7 @@ def _guest_dict(booking: Booking, service: Service | None, vendor: Vendor | None
         # accepted, declined, revised… Null on a contract with none, or once
         # signed. GET …/proposals has the detail.
         "proposal_status": _proposal_status(booking),
+        "negotiation": negotiation_summary(booking, db) if db is not None and booking.client_signed_at is None else None,
         # Why Sign is held back, if it is: see sign_blockers.
         "sign_blockers": _sign_blockers(booking) if booking.client_signed_at is None else [],
         # What the signing page asks for before it signs (DECISIONS #27):

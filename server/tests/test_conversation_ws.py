@@ -34,6 +34,26 @@ def test_ws_pushes_new_message_to_a_connected_member(seeded_db):
         assert pushed["message_id"] == resp.json()["message_id"]
 
 
+@pytest.mark.parametrize("business_name, expected", [(None, "Vendor One"), ("Lens Studio", "Lens Studio")])
+def test_vendor_attribution_on_send_socket_and_history(seeded_db, business_name, expected):
+    seeded_db["vendor1"].business_name = business_name
+    seeded_db["db"].commit()
+    _, conv_ids = _create_bundle(seeded_db)
+    route = f"/conversations/{conv_ids[0]}"
+    customer = make_auth_headers(seeded_db["client_user"])
+    sender = make_auth_headers(seeded_db["vendor_user1"])
+    with client.websocket_connect(f"/conversations/ws/{conv_ids[0]}", headers=customer) as ws:
+        sent = client.post(f"{route}/messages", json={"content": "Hello"}, headers=sender)
+        assert sent.status_code == 201, sent.text
+        assert sent.json()["sender_name"] == ws.receive_json()["sender_name"] == expected
+    reply = client.post(f"{route}/messages", json={"content": "Thanks"}, headers=customer)
+    assert reply.json()["sender_name"] == "Client User"
+    history = client.get(f"{route}/messages", headers=customer).json()["items"]
+    assert {message["content"]: message["sender_name"] for message in history} == {
+        "Hello": expected, "Thanks": "Client User",
+    }
+
+
 def test_ws_rejects_missing_token(seeded_db):
     _bundle_id, conv_ids = _create_bundle(seeded_db)
     conv_id = conv_ids[0]
