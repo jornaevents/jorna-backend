@@ -553,8 +553,17 @@ def _delete_booking_cascade(booking: Booking, db: Session) -> None:
     # Missing this is exactly what made vendor account deletion fail: the
     # booking lives on the client's bundle (so the bundle cascade runs), but the
     # conversation was attached to the booking, not the bundle, and outlived it.
-    from app.db.models import Conversation, ConversationMember, GroupMessage, GroupMessageRead
+    from app.db.models import Conversation, ConversationMember, GroupMessage, GroupMessageRead, Lead
     conversations = db.query(Conversation).filter(Conversation.booking_id == booking.booking_id).all()
+    # A lead points at the booking it became and at its chat, with no
+    # cascade on either. The lead is the vendor's record and outlives both.
+    db.query(Lead).filter(Lead.converted_booking_id == booking.booking_id).update(
+        {Lead.converted_booking_id: None}, synchronize_session=False
+    )
+    if conversations:
+        db.query(Lead).filter(
+            Lead.conversation_id.in_([c.conversation_id for c in conversations])
+        ).update({Lead.conversation_id: None}, synchronize_session=False)
     for conv in conversations:
         msg_ids = [
             m.message_id

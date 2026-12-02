@@ -14,8 +14,12 @@ from app.db.models import (
     ConversationMember,
     EmailCode,
     Event,
+    EventFunction,
     GroupMessage,
     GroupMessageRead,
+    Guest,
+    GuestInvite,
+    Lead,
     Message,
     Negotiation,
     NegotiationOffer,
@@ -176,6 +180,17 @@ def delete_user(*, user_id: str, db: Session) -> None:
     )
 
     try:
+        # Leads have no cascade on any of their keys. A vendor's own pipeline
+        # goes with them; a lead a client sent another vendor stays that
+        # vendor's, without the account. Every contract starts from an
+        # inquiry (DECISIONS #54), so this blocked every working vendor.
+        if vendor_id:
+            db.query(Lead).filter(Lead.vendor_id == vendor_id).delete(synchronize_session=False)
+        db.query(Lead).filter(Lead.user_id == user_id).update(
+            {Lead.user_id: None}, synchronize_session=False
+        )
+        db.flush()
+
         # Their plans, with the bookings and conversations hanging off each.
         for bundle in db.query(Bundle).filter(Bundle.user_id == user_id).all():
             _delete_bundle_cascade(bundle, db)
@@ -229,6 +244,9 @@ def delete_user(*, user_id: str, db: Session) -> None:
             c.conversation_id for c in db.query(Conversation).filter(or_(*convo_sides)).all()
         ]
         if leftover_conv_ids:
+            db.query(Lead).filter(Lead.conversation_id.in_(leftover_conv_ids)).update(
+                {Lead.conversation_id: None}, synchronize_session=False
+            )
             leftover_msg_ids = [
                 m.message_id
                 for m in db.query(GroupMessage)
@@ -276,6 +294,24 @@ def delete_user(*, user_id: str, db: Session) -> None:
             review_sides.append(Review.service_id.in_(service_ids))
         db.query(Review).filter(or_(*review_sides)).delete(synchronize_session=False)
 
+        # The guest list hangs off the event with no cascade: invites first,
+        # then the guests and functions they join.
+        event_ids = [e.event_id for e in db.query(Event).filter(Event.user_id == user_id).all()]
+        if event_ids:
+            guest_ids = [g.guest_id for g in db.query(Guest).filter(Guest.event_id.in_(event_ids)).all()]
+            function_ids = [
+                f.function_id
+                for f in db.query(EventFunction).filter(EventFunction.event_id.in_(event_ids)).all()
+            ]
+            if guest_ids or function_ids:
+                db.query(GuestInvite).filter(
+                    or_(GuestInvite.guest_id.in_(guest_ids), GuestInvite.function_id.in_(function_ids))
+                ).delete(synchronize_session=False)
+            db.query(Guest).filter(Guest.event_id.in_(event_ids)).delete(synchronize_session=False)
+            db.query(EventFunction).filter(EventFunction.event_id.in_(event_ids)).delete(
+                synchronize_session=False
+            )
+            db.flush()
         db.query(Event).filter(Event.user_id == user_id).delete(synchronize_session=False)
         db.query(PushToken).filter(PushToken.user_id == user_id).delete(synchronize_session=False)
         db.query(RefreshToken).filter(RefreshToken.user_id == user_id).delete(

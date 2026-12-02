@@ -351,3 +351,73 @@ def test_deleting_an_account_that_isnt_there_is_a_404():
         delete_user(user_id=str(uuid.uuid4()), db=db)
     assert e.value.status_code == 404
     db.close()
+
+
+def test_a_vendor_with_leads_can_delete_their_account():
+    """Every contract starts from an inquiry, so every working vendor has
+    leads — and leads.vendor_id has no cascade. The delete died on it."""
+    from app.db.models import Lead
+
+    db = TestingSessionLocal()
+    client = _user(db, f"dell_{uuid.uuid4().hex[:8]}")
+    vuser, vendor, svc, _, _, booking = _plan(db, client)
+    now = datetime.now(timezone.utc)
+    db.add_all([
+        Lead(vendor_id=vendor.vendor_id, name="Typed in", source="manual",
+             created_at=now, updated_at=now),
+        Lead(vendor_id=vendor.vendor_id, name="Asked", user_id=client.user_id,
+             service_id=svc.service_id, converted_booking_id=booking.booking_id,
+             source="inquiry", status="converted", created_at=now, updated_at=now),
+    ])
+    db.commit()
+    vid = vendor.vendor_id
+
+    delete_user(user_id=vuser.user_id, db=db)
+
+    assert not _exists(db, vuser.user_id)
+    assert db.query(Lead).filter(Lead.vendor_id == vid).count() == 0
+    db.close()
+
+
+def test_a_client_with_an_inquiry_can_delete_their_account():
+    """The client's side of the same lead: it points at them through user_id."""
+    from app.db.models import Lead
+
+    db = TestingSessionLocal()
+    client = _user(db, f"deli_{uuid.uuid4().hex[:8]}")
+    _, vendor, _, _, _, _ = _plan(db, _user(db, f"delo_{uuid.uuid4().hex[:8]}"))
+    now = datetime.now(timezone.utc)
+    db.add(Lead(vendor_id=vendor.vendor_id, name="Asked", user_id=client.user_id,
+                source="inquiry", created_at=now, updated_at=now))
+    db.commit()
+
+    delete_user(user_id=client.user_id, db=db)
+
+    assert not _exists(db, client.user_id)
+    # The vendor keeps the lead — it's their pipeline — without the account.
+    lead = db.query(Lead).filter(Lead.vendor_id == vendor.vendor_id, Lead.name == "Asked").one()
+    assert lead.user_id is None
+    db.close()
+
+
+def test_a_client_with_a_guest_list_can_delete_their_account():
+    """Guests and functions point at the event with no cascade."""
+    from app.db.models import EventFunction, Guest, GuestInvite
+
+    db = TestingSessionLocal()
+    client = _user(db, f"delg_{uuid.uuid4().hex[:8]}")
+    event = Event(user_id=client.user_id, name="Wedding", date_iso="2027-06-01", location="Edison, NJ")
+    db.add(event); db.commit(); db.refresh(event)
+    fn = EventFunction(event_id=event.event_id, name="Sangeet")
+    guest = Guest(event_id=event.event_id, name="Asha", token=uuid.uuid4().hex)
+    db.add_all([fn, guest]); db.commit()
+    db.add(GuestInvite(guest_id=guest.guest_id, function_id=fn.function_id)); db.commit()
+    eid, gid = event.event_id, guest.guest_id
+
+    delete_user(user_id=client.user_id, db=db)
+
+    assert not _exists(db, client.user_id)
+    assert db.query(Guest).filter(Guest.event_id == eid).count() == 0
+    assert db.query(EventFunction).filter(EventFunction.event_id == eid).count() == 0
+    assert db.query(GuestInvite).filter(GuestInvite.guest_id == gid).count() == 0
+    db.close()
