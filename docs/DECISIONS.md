@@ -418,6 +418,12 @@ money, so collecting it was the vendor chasing by text.
   Mid-agreement, the contract is both parties' record, and one of them
   closing their account mustn't take it from the other. Once the event has
   passed, the account can go, and its contracts with it.
+- Leads and the guest list don't cascade in Postgres, so `delete_user`
+  clears them first (2026-12-02, #221): a vendor's own leads go with the
+  account; a lead a client sent to another vendor stays that vendor's, with
+  the client unlinked; the client's guests, invites and event functions go
+  before their events. SQLite in the tests doesn't enforce these foreign
+  keys, which is how the failure reached production.
 - The check sits in those callers, not `_delete_booking_cascade`, so the
   duplicate cleanup (which already keeps the most progressed booking) can't
   be aborted halfway by one.
