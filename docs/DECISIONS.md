@@ -1441,7 +1441,8 @@ Vendors and clients can call each other from their chat, audio only, so a call's
 later become contract suggestions (step 1 of the voice-calls plan; steps 3 and 5 add the
 transcript and the findings). The audio goes browser to browser over WebRTC: every call has
 exactly two people, so no media server is needed and calling costs nothing. The server rings
-(a `call` card in the thread, updated as the call moves on, and a push notification), keeps a
+(a `call` card in the thread, updated as the call moves on, a push notification, and
+`GET /calls/incoming`, which the apps poll so a call rings on any page while web push is off), keeps a
 record of each call, relays the connection setup (`call_signal` frames on the conversation's
 socket) and hands out short-lived Cloudflare TURN credentials for networks that block a
 direct link, falling back to STUN when no key is set or Cloudflare doesn't answer.

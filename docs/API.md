@@ -168,7 +168,9 @@ Booking items also carry `client_note`, `time_start`, `time_end` and
   before the client's inquiry or while a call is ringing or live) and returns `{call,
   ice_servers, message}`; `message` is the `call` card (`meta`: `call_id`, `status`,
   `recording`, `duration_seconds`), updated in place as the call moves on.
-  `GET /conversations/{id}/calls/active` → `{call}` or `{call: null}`. `GET /calls/{id}`.
+  `GET /conversations/{id}/calls/active` → `{call}` or `{call: null}`. `GET /calls/incoming` →
+  `{calls}` ringing for the caller of the request, each with `caller_name`; the apps poll it,
+  since web push is off. `GET /calls/{id}`.
   `POST /calls/{id}/answer` `{consent}` (the person being called) → `{call, ice_servers}`;
   `recording` is true only if both agreed. `POST /calls/{id}/decline`, `POST /calls/{id}/end`
   (hanging up while it rings leaves it `missed`). `POST /calls/{id}/signal` `{data}` relays an

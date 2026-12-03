@@ -86,6 +86,18 @@ async def active_call_route(
     return {"call": call}
 
 
+@router.get("/calls/incoming", summary="Calls ringing for me")
+async def incoming_calls_route(current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    """Calls ringing for the signed-in person in any of their chats, with the
+    caller's name. The apps poll this so a call rings on any page."""
+    _enabled()
+    calls, expired = await run_in_threadpool(call_service.incoming_calls, user_id=current_user.user_id, db=db)
+    for conversation_id, frames in expired:
+        for frame in frames:
+            await manager.broadcast(conversation_id, frame)
+    return {"calls": calls}
+
+
 @router.get("/calls/{call_id}", summary="One call")
 async def get_call_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
     _enabled()

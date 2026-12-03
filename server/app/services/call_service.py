@@ -354,6 +354,23 @@ def get_call(*, call_id: str, user_id: str, db: Session) -> tuple[dict, list[dic
     return call_dict(call), frames
 
 
+def incoming_calls(*, user_id: str, db: Session) -> tuple[list[dict], list[tuple[str, list[dict]]]]:
+    """Calls ringing for this person, wherever they are in the app. Web push
+    is off in production, so this is how a phone or laptop not on the chat
+    hears a call: the apps ask every few seconds. Each comes with who's
+    calling, to show without another request."""
+    expired: list[tuple[str, list[dict]]] = []
+    out = []
+    for call in db.query(Call).filter(Call.callee_user_id == user_id, Call.status == "ringing").all():
+        frames = _expire(call, db)
+        if frames:
+            expired.append((call.conversation_id, frames))
+            continue
+        caller = db.query(User).filter(User.user_id == call.caller_user_id).first()
+        out.append({**call_dict(call), "caller_name": vendor_user_display_name(caller, "Someone")})
+    return out, expired
+
+
 def sweep(db: Session) -> list[tuple[str, list[dict]]]:
     """Missed and abandoned calls, for the periodic task: (conversation, frames)."""
     out: list[tuple[str, list[dict]]] = []

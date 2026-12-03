@@ -241,3 +241,15 @@ def test_turn_credentials_when_a_key_is_set(world, monkeypatch):
 
     monkeypatch.setattr(call_service.httpx, "post", broken)
     assert call_service.ice_servers() == [call_service.STUN]
+
+
+def test_a_ringing_call_shows_for_the_person_called_anywhere(world):
+    _inquire(world)
+    call_id = _start(world).json()["call"]["call_id"]
+    mine = client.get("/calls/incoming", headers=make_auth_headers(world["vendor_user"])).json()["calls"]
+    assert [c["call_id"] for c in mine] == [call_id]
+    assert mine[0]["caller_name"]
+    # Not for the caller, and gone once answered.
+    assert client.get("/calls/incoming", headers=make_auth_headers(world["host"])).json() == {"calls": []}
+    _as(world, "vendor_user", f"/calls/{call_id}/answer", {"consent": False})
+    assert client.get("/calls/incoming", headers=make_auth_headers(world["vendor_user"])).json() == {"calls": []}
