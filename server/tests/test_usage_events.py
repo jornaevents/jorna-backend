@@ -95,3 +95,14 @@ def test_the_summary_is_for_admins_and_counts_requests_answered(emails):  # noqa
     assert body["mention_used_by_kind"]["date"] >= 2
     assert body["inquiry_requests"]["threads_asked"] >= 1
     assert body["inquiry_requests"]["threads_answered"] >= 1
+
+
+def test_call_finding_uses_and_price_mentions_are_counted():
+    p = _person()
+    assert _post(p, "mention_used", {"kind": "price"}).status_code == 200
+    assert _post(p, "call_findings_opened", {"count": 4}).status_code == 200
+    assert _post(p, "call_finding_used", {"field": "guests", "how": "one"}).status_code == 200
+    assert _post(p, "call_finding_used", {"field": "package", "how": "all"}).status_code == 200
+    # What the call said never goes in an event.
+    assert _post(p, "call_finding_used", {"field": "guests", "value": "150"}).status_code == 422
+    assert _post(p, "call_finding_used", {"field": "colour"}).status_code == 422
