@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from app.db.models import Booking, Conversation, Service
+from app.db.models import Booking, Bundle, Conversation, Service
 from app.models.schemas import BookingStatus, PaymentStatus
 from app.services.booking_service import sent_to_vendor, venue_today
 from app.services.pipeline_service import SENT_STATES, _is_live_unsigned, _outcome
@@ -159,10 +159,34 @@ def client_labels(conversations: list[Conversation], caller_user_id: str, db: Se
         by_vendor.setdefault(booking.vendor_id, []).append(booking)
         service_name[booking.booking_id] = name
 
+    # A client with threads for two events with one vendor (DECISIONS #61):
+    # each thread is labelled by its own event's bookings — the wedding chat
+    # isn't Booked because the birthday was signed.
+    threads_with: dict[str, int] = {}
+    for c in mine:
+        threads_with[c.vendor_id] = threads_with.get(c.vendor_id, 0) + 1
+    shared = {v for v, n in threads_with.items() if n > 1}
+    bundle_event: dict[str, str | None] = {}
+    if shared:
+        bundle_ids = {b.bundle_id for v in shared for b in by_vendor.get(v, []) if b.bundle_id}
+        bundle_event = dict(
+            db.query(Bundle.bundle_id, Bundle.event_id).filter(Bundle.bundle_id.in_(bundle_ids)).all()
+        ) if bundle_ids else {}
+
+    def belongs(b: Booking, conv: Conversation) -> bool:
+        if b.conversation_id:
+            return b.conversation_id == conv.conversation_id
+        if conv.booking_id:
+            return b.booking_id == conv.booking_id
+        return (bundle_event.get(b.bundle_id) if b.bundle_id else None) == conv.event_id
+
     now = datetime.now(timezone.utc)
     out: dict[str, dict] = {}
     for conv in mine:
-        found = label_for(conv, by_vendor.get(conv.vendor_id, []), now)
+        bookings = by_vendor.get(conv.vendor_id, [])
+        if conv.vendor_id in shared:
+            bookings = [b for b in bookings if belongs(b, conv)]
+        found = label_for(conv, bookings, now)
         if found:
             stage, booking = found
             out[conv.conversation_id] = {

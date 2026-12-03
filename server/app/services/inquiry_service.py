@@ -186,7 +186,7 @@ def send_inquiry(
     db: Session, event_location: str | None = None, service_id: str | None = None,
     location_kind: str | None = None, location_street: str | None = None, location_city: str | None = None,
     location_state: str | None = None, location_zip: str | None = None,
-    time_start: str | None = None, time_end: str | None = None,
+    time_start: str | None = None, time_end: str | None = None, event_id: str | None = None,
 ) -> dict:
     vendor, vendor_user = _open_vendor(vendor_id, db)
     vendor_name = _vendor_name(vendor_user)
@@ -245,6 +245,7 @@ def send_inquiry(
             caller_user_id=caller.user_id, db=db,
             # The package rides along as the message's reference card.
             service_id=service.service_id,
+            event_id=event_id,
         )
     except ConversationError as e:
         raise InquiryError(e.status_code, e.detail)

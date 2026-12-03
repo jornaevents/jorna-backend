@@ -405,6 +405,12 @@ class Booking(Base):
     # calendar_service needs to tell "create" from "update" from "nothing to
     # delete."
     google_event_id = Column(String(255), nullable=True)
+    # The client's thread this contract was written in (0095, DECISIONS #61):
+    # a client has one thread per vendor per event, so the contract card goes
+    # back to the one it came from rather than whichever is newest.
+    conversation_id = Column(
+        String(36), ForeignKey("conversations.conversation_id", ondelete="SET NULL"), nullable=True
+    )
 
     # Set only by stripe_service.cancel_booking — a client cancelling a paid,
     # accepted booking. Kept apart from platform_fee_cents (the ordinary
@@ -1035,6 +1041,12 @@ class Conversation(Base):
     # found — and constrained to one per pair — without walking the membership
     # table. Null on a bundle chat, which has no single client-shaped side.
     client_user_id = Column(String(36), ForeignKey("users.user_id"), nullable=True)
+    # The event this chat is about (0095, DECISIONS #61): the client's Messages
+    # groups by it, and a client's question threads with one vendor are one per
+    # event. Null for a question asked before any event was named.
+    event_id = Column(
+        String(36), ForeignKey("events.event_id", ondelete="SET NULL"), nullable=True, index=True
+    )
     # vendors_only | all_parties | direct
     type = Column(String(20), nullable=False)
     name = Column(String(255), nullable=False)

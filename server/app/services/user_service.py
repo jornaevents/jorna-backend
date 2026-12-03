@@ -312,6 +312,8 @@ def delete_user(*, user_id: str, db: Session) -> None:
                 synchronize_session=False
             )
             db.flush()
+        from app.services.conversation_service import detach_events
+        detach_events(db.query(Event.event_id).filter(Event.user_id == user_id), db)
         db.query(Event).filter(Event.user_id == user_id).delete(synchronize_session=False)
         db.query(PushToken).filter(PushToken.user_id == user_id).delete(synchronize_session=False)
         db.query(RefreshToken).filter(RefreshToken.user_id == user_id).delete(

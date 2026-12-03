@@ -39,8 +39,12 @@ class EnquiryRequest(BaseModel):
     content: str
     # The listing the question was asked from, when it was asked from one. Rides
     # along as a reference card on the message rather than scoping the thread —
-    # one thread per client and vendor, whichever listing prompted it.
+    # one thread per client, vendor and event, whichever listing prompted it.
     service_id: str | None = None
+    # One of the caller's events, when the question is about one (DECISIONS
+    # #61). Without it the question goes to the thread they already have with
+    # this vendor, if any.
+    event_id: str | None = None
 
 
 @router.get("", summary="List all conversations the current user is in")
@@ -84,6 +88,7 @@ async def open_enquiry_route(
             vendor_id=body.vendor_id,
             content=body.content,
             service_id=body.service_id,
+            event_id=body.event_id,
             caller_user_id=current_user.user_id,
             db=db,
         )

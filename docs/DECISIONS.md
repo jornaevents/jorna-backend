@@ -1412,3 +1412,26 @@ and the proposal names no package. A package priced per performer counts as per 
 contract editor already treats it. The package goes on the card (`meta.package`) so the contract editor
 knows which line the agreed price is for. One open price at a time, like any other field.
 
+## 61. A chat belongs to an event (2026-12-03)
+
+With a full wedding and a birthday, the client's Messages was one long list. It now opens on
+the client's events, then the vendor categories in one, then the chats (the Jorna-Client
+design). So every conversation names its event (`conversations.event_id`, 0095), and the
+summary rows carry `event_id`, `event_name`, `event_date`, `event_date_end`,
+`event_location` and `vendor_category`.
+
+A client's question threads with a vendor are one per event, not one per pair (#39 kept them
+one per pair). A caterer doing the wedding and the birthday is two jobs with two contracts,
+and one thread for both put the birthday's messages inside the wedding. Without an event, a
+question goes to the thread with no event, else the most recently active one, so asking from
+the vendor's page continues the conversation already going. A question asked before any event
+was named moves into the first event an inquiry names (the inquiry form and
+`POST /conversations/enquiry` take `event_id`, one of the caller's own). A contract records the
+thread it was written in (`bookings.conversation_id`), so its card goes back there; a plan's
+booking goes to its event's thread. The labels (#42) are worked out per thread when a client has
+two with one vendor, so the wedding chat isn't Booked because the birthday was signed.
+
+A plan chat's event is its plan's, read at the time, so moving a plan to another event moves its
+chat. The category is the booked package's, else the package the inquiry asked about, else the
+vendor's own. Deleting an event keeps its chats, with no event.
+

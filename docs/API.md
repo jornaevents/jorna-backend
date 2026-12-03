@@ -159,9 +159,18 @@ Booking items also carry `client_note`, `time_start`, `time_end` and
 - `POST /conversations/{id}/unread` counts the thread as unread for the
   caller until they next open it (`GET …/messages` at offset 0).
 - `POST /conversations/booking/{booking_id}` returns the booking's own
-  thread if it has one, else the client's question (`enquiry`) thread with
-  that vendor, else a new booking thread (DECISIONS #39) — so the returned
-  thread's `booking_id` can be null. Offer and `system` messages carry
+  thread if it has one, else the thread its contract was written in (or its
+  lead's), else the client's question (`enquiry`) thread with that vendor
+  for the booking's event, else a new booking thread (DECISIONS #39, #61) —
+  so the returned thread's `booking_id` can be null.
+- **Chats by event (DECISIONS #61).** `GET /conversations` rows and
+  `GET /conversations/{id}` carry `event_id`, `event_name`, `event_date`,
+  `event_date_end`, `event_location` (all null for a chat with no event) and
+  `vendor_category` (null for a plan chat). `POST /conversations/enquiry` and
+  `POST /vendors/{id}/inquiries` take an optional `event_id`, one of the
+  caller's events (404 otherwise): question threads are one per client,
+  vendor and event, and a thread with no event yet takes the first event an
+  inquiry names. Offer and `system` messages carry
   `meta.booking_id` and `meta.bundle_id`.
 - `GET /conversations` rows and `GET /conversations/{id}` carry `label`:
   for the client in a chat with one vendor, `{stage, booking_id,

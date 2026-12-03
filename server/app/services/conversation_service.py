@@ -22,7 +22,7 @@ from html import escape
 
 from app.config import CLIENT_WEB_APP_URL
 from app.db.models import (
-    Booking, Bundle, Conversation, ConversationMember,
+    Booking, Bundle, Conversation, ConversationMember, Event,
     GroupMessage, GroupMessageRead, Lead, Service, User, UserBlock, Vendor,
 )
 
@@ -55,9 +55,9 @@ INQUIRY_REQUEST_EVERY = timedelta(hours=24)
 # real question has one or two outstanding, not ten.
 #
 # Note this is not the "no second thread to a vendor who hasn't replied" from
-# MESSAGING_PROPOSAL: threads are one per client↔vendor pair, so a second thread
-# to the same vendor never happens — it reuses the first. Written per-pair, the
-# same intent is a cap across vendors.
+# MESSAGING_PROPOSAL: threads are one per client, vendor and event (DECISIONS
+# #61), and a question with no event reuses the one the client already has with
+# that vendor. Written per-pair, the same intent is a cap across vendors.
 MAX_UNANSWERED_ENQUIRIES = 3
 
 # A ceiling for the pathological case, where every vendor answers promptly and
@@ -154,7 +154,9 @@ def _conversation_dict(
     db: Session | None = None,
     label: dict | None = None,
     has_inquiry: bool = False,
+    where: dict | None = None,
 ) -> dict:
+    where = where or {}
     return {
         "conversation_id": conv.conversation_id,
         "subject_type": conv.subject_type,
@@ -180,6 +182,15 @@ def _conversation_dict(
         # (a lead with source "inquiry_form" on it): what a contract is built
         # from, so the vendor's Send contract waits for it (DECISIONS #54).
         "has_inquiry": has_inquiry,
+        # Which event the chat is about and what kind of vendor it's with, so
+        # the client's Messages can group by event, then by category
+        # (DECISIONS #61). Null when there's no event or no vendor.
+        "event_id": where.get("event_id"),
+        "event_name": where.get("event_name"),
+        "event_date": where.get("event_date"),
+        "event_date_end": where.get("event_date_end"),
+        "event_location": where.get("event_location"),
+        "vendor_category": where.get("vendor_category"),
         "last_message": {
             "content": last_message.content,
             "sender_id": last_message.sender_id,
@@ -225,6 +236,81 @@ def _unread_by_conversation(
     for (conv_id,) in flagged:
         counts[conv_id] = max(counts.get(conv_id, 0), 1)
     return counts
+
+
+def _where(conversations: list[Conversation], db: Session) -> dict[str, dict]:
+    """For each conversation, the event it's about and its vendor's category,
+    in a few queries for the whole list.
+
+    The event is the conversation's own (0095), else its plan's, else its
+    booking's plan's — a plan can be moved to another event after its chat was
+    made, and a thread from before 0095 may not have been backfilled. The
+    category is the booked package's, else the package the client's inquiry
+    asked about, else the vendor's own.
+    """
+    if not conversations:
+        return {}
+    booking_ids = {c.booking_id for c in conversations if c.booking_id}
+    bookings = {
+        b.booking_id: b for b in db.query(Booking).filter(Booking.booking_id.in_(booking_ids)).all()
+    } if booking_ids else {}
+    bundle_ids = {c.bundle_id for c in conversations if c.bundle_id} | {
+        b.bundle_id for b in bookings.values() if b.bundle_id
+    }
+    bundle_event = dict(
+        db.query(Bundle.bundle_id, Bundle.event_id).filter(Bundle.bundle_id.in_(bundle_ids)).all()
+    ) if bundle_ids else {}
+
+    def event_of(c: Conversation) -> str | None:
+        if c.subject_type == SUBJECT_BUNDLE and c.bundle_id:
+            return bundle_event.get(c.bundle_id) or c.event_id
+        booking = bookings.get(c.booking_id) if c.booking_id else None
+        return (
+            c.event_id
+            or (bundle_event.get(c.bundle_id) if c.bundle_id else None)
+            or (bundle_event.get(booking.bundle_id) if booking and booking.bundle_id else None)
+        )
+
+    event_ids = {e for e in (event_of(c) for c in conversations) if e}
+    events = {
+        e.event_id: e for e in db.query(Event).filter(Event.event_id.in_(event_ids)).all()
+    } if event_ids else {}
+
+    vendor_ids = {c.vendor_id for c in conversations if c.vendor_id}
+    vendor_category = dict(
+        db.query(Vendor.vendor_id, Vendor.category).filter(Vendor.vendor_id.in_(vendor_ids)).all()
+    ) if vendor_ids else {}
+    conv_ids = [c.conversation_id for c in conversations if c.vendor_id]
+    lead_service = {
+        cid: sid for cid, sid in db.query(Lead.conversation_id, Lead.service_id).filter(
+            Lead.conversation_id.in_(conv_ids), Lead.service_id.isnot(None),
+        ).order_by(Lead.updated_at).all()
+    } if conv_ids else {}
+    service_ids = set(lead_service.values()) | {b.service_id for b in bookings.values()}
+    service_category = dict(
+        db.query(Service.service_id, Service.category).filter(Service.service_id.in_(service_ids)).all()
+    ) if service_ids else {}
+
+    out = {}
+    for c in conversations:
+        event = events.get(event_of(c) or "")
+        category = None
+        if c.vendor_id:
+            booking = bookings.get(c.booking_id) if c.booking_id else None
+            category = (
+                (service_category.get(booking.service_id) if booking else None)
+                or service_category.get(lead_service.get(c.conversation_id, ""))
+                or vendor_category.get(c.vendor_id)
+            )
+        out[c.conversation_id] = {
+            "event_id": event.event_id if event else None,
+            "event_name": event.name if event else None,
+            "event_date": event.date_iso if event else None,
+            "event_date_end": event.date_end if event else None,
+            "event_location": event.location if event else None,
+            "vendor_category": category,
+        }
+    return out
 
 
 def _message_dict(
@@ -273,6 +359,7 @@ def create_bundle_conversations(*, bundle_id: str, client_user_id: str, db: Sess
         conv = Conversation(
             subject_type=SUBJECT_BUNDLE,
             bundle_id=bundle_id,
+            event_id=bundle.event_id,
             type=conv_type,
             name=f"{bundle.name} — {label}",
             created_at=now,
@@ -343,12 +430,13 @@ def _assert_not_blocked(a: str, b: str, db: Session) -> None:
 def _create_thread(
     *, subject_type: str, client_user_id: str | None, other_user_id: str,
     vendor_id: str | None, booking_id: str | None, db: Session,
-    bundle_id: str | None = None,
+    bundle_id: str | None = None, event_id: str | None = None,
 ) -> Conversation:
     now = datetime.now(timezone.utc)
     conv = Conversation(
         subject_type=subject_type,
         bundle_id=bundle_id,
+        event_id=event_id,
         booking_id=booking_id,
         vendor_id=vendor_id,
         client_user_id=client_user_id,
@@ -406,17 +494,78 @@ def _assert_enquiry_allowed(client_user_id: str, db: Session) -> None:
         raise ConversationError(429, "That's a lot of vendors for one day. Try again tomorrow.")
 
 
+def _last_activity(conv: Conversation, db: Session):
+    last = db.query(func.max(GroupMessage.created_at)).filter(
+        GroupMessage.conversation_id == conv.conversation_id
+    ).scalar()
+    return last or conv.created_at
+
+
+def client_thread(
+    *, vendor_id: str, client_user_id: str, event_id: str | None, db: Session,
+) -> Conversation | None:
+    """This client's question thread with this vendor for this event, if
+    there is one (DECISIONS #61).
+
+    For an event: that event's thread, or else the client's thread with no
+    event yet, which becomes this event's — the question they asked before
+    choosing an event moves in with the inquiry that names it. With no event:
+    the thread with no event, or else the one most recently active — asking
+    from the vendor's page continues the conversation they're already having
+    rather than starting another beside it.
+    """
+    threads = db.query(Conversation).filter(
+        Conversation.subject_type == SUBJECT_ENQUIRY,
+        Conversation.vendor_id == vendor_id,
+        Conversation.client_user_id == client_user_id,
+    ).all()
+    loose = next((c for c in threads if c.event_id is None), None)
+    if event_id is not None:
+        exact = next((c for c in threads if c.event_id == event_id), None)
+        if exact is not None:
+            return exact
+        if loose is not None:
+            loose.event_id = event_id
+            db.commit()
+            db.refresh(loose)
+        return loose
+    if loose is not None or not threads:
+        return loose
+    return max(threads, key=lambda c: _last_activity(c, db))
+
+
+def detach_events(event_ids, db: Session) -> None:
+    """Before events are deleted: their chats stay, with no event. Postgres
+    does this itself (ON DELETE SET NULL); SQLite, which the tests run on,
+    doesn't enforce foreign keys. Doesn't commit."""
+    db.query(Conversation).filter(Conversation.event_id.in_(event_ids)).update(
+        {Conversation.event_id: None}, synchronize_session=False
+    )
+
+
+def _own_event(event_id: str | None, caller_user_id: str, db: Session) -> str | None:
+    if event_id is None:
+        return None
+    event = db.query(Event).filter(Event.event_id == event_id).first()
+    if event is None or event.user_id != caller_user_id:
+        raise ConversationError(404, "Event not found")
+    return event.event_id
+
+
 def open_enquiry(
     *, vendor_id: str, content: str, caller_user_id: str, service_id: str | None = None,
-    db: Session,
+    db: Session, event_id: str | None = None,
 ) -> dict:
-    """Open — or reuse — the thread between this client and this vendor.
+    """Open — or reuse — the thread between this client and this vendor for
+    one of the client's events (DECISIONS #61), or with no event yet.
 
-    One thread per pair, not per listing. A client comparing three of a vendor's
-    packages is one customer with one question, and three near-identical threads
-    would have the vendor answering the same person three times. The listing it
-    was asked from rides along on the message as a reference card, so the
-    subject is carried without being the thread's identity.
+    One thread per vendor and event, not per listing. A client comparing three
+    of a vendor's packages is one customer with one question, and three
+    near-identical threads would have the vendor answering the same person
+    three times. The listing it was asked from rides along on the message as a
+    reference card, so the subject is carried without being the thread's
+    identity. Two events are two jobs, though: a caterer doing the wedding and
+    the birthday keeps the two conversations, and the two contracts, apart.
     """
     if not content.strip():
         raise ConversationError(400, "Message content cannot be empty")
@@ -425,12 +574,11 @@ def open_enquiry(
     if vendor_user.user_id == caller_user_id:
         raise ConversationError(400, "You can't message yourself.")
     _assert_not_blocked(caller_user_id, vendor_user.user_id, db)
+    event_id = _own_event(event_id, caller_user_id, db)
 
-    existing = db.query(Conversation).filter(
-        Conversation.subject_type == SUBJECT_ENQUIRY,
-        Conversation.vendor_id == vendor_id,
-        Conversation.client_user_id == caller_user_id,
-    ).first()
+    existing = client_thread(
+        vendor_id=vendor_id, client_user_id=caller_user_id, event_id=event_id, db=db,
+    )
 
     if existing:
         conv = existing
@@ -442,6 +590,7 @@ def open_enquiry(
             other_user_id=vendor_user.user_id,
             vendor_id=vendor_id,
             booking_id=None,
+            event_id=event_id,
             db=db,
         )
 
@@ -492,15 +641,31 @@ def open_booking_thread(*, booking_id: str, caller_user_id: str, db: Session) ->
 def booking_thread(booking: Booking, vendor_user: User, db: Session) -> Conversation:
     """The booking's thread, found or made — see open_booking_thread. A
     booking whose client has only the contract link gets a thread with the
-    vendor as its one member; the client writes through the link."""
+    vendor as its one member; the client writes through the link.
+
+    In order: the booking's own thread; the thread its contract was written
+    in, or its lead's; the client's question thread with this vendor for the
+    booking's event (DECISIONS #61); and only then a new one."""
+    event_id = None
+    if booking.bundle_id:
+        event_id = db.query(Bundle.event_id).filter(Bundle.bundle_id == booking.bundle_id).scalar()
     conv = db.query(Conversation).filter(
         Conversation.subject_type == SUBJECT_BOOKING,
         Conversation.booking_id == booking.booking_id,
-    ).first() or (db.query(Conversation).filter(
-        Conversation.subject_type == SUBJECT_ENQUIRY,
-        Conversation.vendor_id == booking.vendor_id,
-        Conversation.client_user_id == booking.user_id,
-    ).first() if booking.user_id else None)
+    ).first()
+    if not conv:
+        source = booking.conversation_id or db.query(Lead.conversation_id).filter(
+            Lead.converted_booking_id == booking.booking_id, Lead.conversation_id.isnot(None),
+        ).limit(1).scalar()
+        if source:
+            conv = db.query(Conversation).filter(
+                Conversation.conversation_id == source,
+                Conversation.vendor_id == booking.vendor_id,
+            ).first()
+    if not conv and booking.user_id:
+        conv = client_thread(
+            vendor_id=booking.vendor_id, client_user_id=booking.user_id, event_id=event_id, db=db,
+        )
     if not conv:
         conv = _create_thread(
             subject_type=SUBJECT_BOOKING,
@@ -509,6 +674,7 @@ def booking_thread(booking: Booking, vendor_user: User, db: Session) -> Conversa
             vendor_id=booking.vendor_id,
             booking_id=booking.booking_id,
             bundle_id=booking.bundle_id,
+            event_id=event_id,
             db=db,
         )
     elif (
@@ -520,6 +686,7 @@ def booking_thread(booking: Booking, vendor_user: User, db: Session) -> Conversa
         # open is a chance to backfill it, on top of (not instead of) the
         # one-time migration for threads nobody happens to open again.
         conv.bundle_id = booking.bundle_id
+        conv.event_id = conv.event_id or event_id
         db.commit()
         db.refresh(conv)
     return conv
@@ -831,6 +998,7 @@ def list_conversations(*, caller_user_id: str, db: Session) -> list[dict]:
     unread = _unread_by_conversation([c.conversation_id for c in conversations], caller_user_id, db)
     labels = client_labels(conversations, caller_user_id, db)
     inquired = _with_inquiry([c.conversation_id for c in conversations], db)
+    where = _where(conversations, db)
 
     result = []
     for conv in conversations:
@@ -852,6 +1020,7 @@ def list_conversations(*, caller_user_id: str, db: Session) -> list[dict]:
             db=db,
             label=labels.get(conv.conversation_id),
             has_inquiry=conv.conversation_id in inquired,
+            where=where.get(conv.conversation_id),
         ))
 
     # Ordered by what happened last, not by when the chat was made. Created-at
@@ -889,6 +1058,7 @@ def get_conversation(*, conversation_id: str, caller_user_id: str, db: Session) 
         db=db,
         label=client_labels([conv], caller_user_id, db).get(conversation_id),
         has_inquiry=conversation_id in _with_inquiry([conversation_id], db),
+        where=_where([conv], db).get(conversation_id),
     )
 
 

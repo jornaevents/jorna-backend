@@ -461,6 +461,7 @@ def create_contract(
     document_layout: list | None = None,
     conversation_id: str | None = None,
     client_user_id: str | None = None,
+    from_conversation_id: str | None = None,
 ) -> dict:
     """A vendor authors the whole booking for one of their clients — the
     one on `conversation_id` (Send contract in Messages) or `client_user_id`
@@ -536,6 +537,9 @@ def create_contract(
     booking = Booking(
         user_id=client.user_id if client else None,
         vendor_id=vendor.vendor_id,
+        # Where its card goes (DECISIONS #61): the thread it was sent from,
+        # or the thread of the lead it was made from.
+        conversation_id=conversation_id or from_conversation_id,
         service_id=primary_service_id,
         date_iso=date_iso,
         date_end=date_end,
@@ -1596,6 +1600,8 @@ def convert_lead(*, lead_id: str, caller_user_id: str, db: Session, **contract_f
     # The lead's client account, so it can go out in their chat (#48).
     if lead.user_id and not contract_fields.get("conversation_id"):
         contract_fields["client_user_id"] = lead.user_id
+    if lead.conversation_id and not contract_fields.get("conversation_id"):
+        contract_fields["from_conversation_id"] = lead.conversation_id
 
     contract = create_contract(
         vendor_id=lead.vendor_id, caller_user_id=caller_user_id, db=db, **contract_fields,

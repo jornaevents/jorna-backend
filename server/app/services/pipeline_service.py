@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from app.db.models import Booking, Conversation, ConversationMember, Lead, User, Vendor
+from app.db.models import Booking, Bundle, Conversation, ConversationMember, Lead, User, Vendor
 from app.models.schemas import BookingStatus, RejectionReason
 from app.services.booking_service import _booking_dict, sent_to_vendor
 from app.utils.timeutil import utc_iso
@@ -222,27 +222,45 @@ def _lead_item(lead: Lead) -> dict:
 
 def _conversations_for(vendor: Vendor, bookings: list[Booking], leads: list[Lead], db: Session) -> dict[str, str]:
     """booking_id → the thread a vendor would open about it: the booking's own
-    thread, else the couple's enquiry with this vendor, else the thread the
-    lead it came from was added from. Three queries, not one per row."""
+    thread, else the thread its contract was written in, else the couple's
+    enquiry with this vendor for the booking's event (DECISIONS #61), else
+    the thread the lead it came from was added from. A few queries, not one
+    per row."""
     ids = [b.booking_id for b in bookings]
     out: dict[str, str] = {}
     if not ids:
         return out
     for c in db.query(Conversation).filter(Conversation.booking_id.in_(ids)).all():
         out[c.booking_id] = c.conversation_id
+    for b in bookings:
+        if b.booking_id not in out and b.conversation_id:
+            out[b.booking_id] = b.conversation_id
     clients = {b.user_id for b in bookings if b.user_id}
     if clients:
-        enquiries = {
-            c.client_user_id: c.conversation_id
-            for c in db.query(Conversation).filter(
-                Conversation.subject_type == SUBJECT_ENQUIRY,
-                Conversation.vendor_id == vendor.vendor_id,
-                Conversation.client_user_id.in_(clients),
-            ).all()
-        }
+        threads = db.query(Conversation).filter(
+            Conversation.subject_type == SUBJECT_ENQUIRY,
+            Conversation.vendor_id == vendor.vendor_id,
+            Conversation.client_user_id.in_(clients),
+        ).all()
+        by_client: dict[str, list[Conversation]] = {}
+        for c in threads:
+            by_client.setdefault(c.client_user_id, []).append(c)
+        bundle_ids = {b.bundle_id for b in bookings if b.bundle_id}
+        bundle_event = dict(
+            db.query(Bundle.bundle_id, Bundle.event_id).filter(Bundle.bundle_id.in_(bundle_ids)).all()
+        ) if bundle_ids else {}
         for b in bookings:
-            if b.booking_id not in out and b.user_id in enquiries:
-                out[b.booking_id] = enquiries[b.user_id]
+            if b.booking_id in out or b.user_id not in by_client:
+                continue
+            mine = by_client[b.user_id]
+            event = bundle_event.get(b.bundle_id) if b.bundle_id else None
+            match = (
+                next((c for c in mine if c.event_id == event), None)
+                or next((c for c in mine if c.event_id is None), None)
+                or (mine[0] if len(mine) == 1 else None)
+            )
+            if match:
+                out[b.booking_id] = match.conversation_id
     for lead in leads:
         if lead.converted_booking_id and lead.conversation_id and lead.converted_booking_id not in out:
             out[lead.converted_booking_id] = lead.conversation_id
