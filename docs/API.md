@@ -163,6 +163,21 @@ Booking items also carry `client_note`, `time_start`, `time_end` and
   lead's), else the client's question (`enquiry`) thread with that vendor
   for the booking's event, else a new booking thread (DECISIONS #39, #61) —
   so the returned thread's `booking_id` can be null.
+- **Calls (DECISIONS #62; 404 unless `CALLS_ENABLED`).** `POST /conversations/{id}/calls`
+  `{consent}` rings the other person in a vendor–client thread (400 for any other thread, 409
+  before the client's inquiry or while a call is ringing or live) and returns `{call,
+  ice_servers, message}`; `message` is the `call` card (`meta`: `call_id`, `status`,
+  `recording`, `duration_seconds`), updated in place as the call moves on.
+  `GET /conversations/{id}/calls/active` → `{call}` or `{call: null}`. `GET /calls/incoming` →
+  `{calls}` ringing for the caller of the request, each with `caller_name`; the apps poll it,
+  since web push is off. `GET /calls/{id}`.
+  `POST /calls/{id}/answer` `{consent}` (the person being called) → `{call, ice_servers}`;
+  `recording` is true only if both agreed. `POST /calls/{id}/decline`, `POST /calls/{id}/end`
+  (hanging up while it rings leaves it `missed`). `POST /calls/{id}/signal` `{data}` relays an
+  offer, answer or ICE candidate (413 over 64 KB, 409 once the call is over). The
+  conversation socket carries `{type: "call", event, call}` (ringing, accepted, declined,
+  ended, missed) and `{type: "call_signal", call_id, from_user_id, data}`; each browser
+  ignores its own signals. A call `status` is ringing, live, ended, declined or missed.
 - **Chats by event (DECISIONS #61).** `GET /conversations` rows and
   `GET /conversations/{id}` carry `event_id`, `event_name`, `event_date`,
   `event_date_end`, `event_location` (all null for a chat with no event) and

@@ -1,0 +1,157 @@
+"""Audio calls in a vendor–client chat (DECISIONS #62).
+
+The rules are in call_service; here the HTTP shape, the feature flag, and the
+conversation socket, which carries the ringing, the answer and the connection
+setup to whoever has the chat open.
+"""
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app import config
+from app.db.database import get_db
+from app.dependencies import get_current_user
+from app.services import call_service
+from app.services.call_service import CallError
+from app.services.ws_manager import manager
+
+router = APIRouter(tags=["calls"])
+
+
+class StartCallRequest(BaseModel):
+    # The caller's answer to "this call will be recorded".
+    consent: bool
+
+
+class AnswerCallRequest(BaseModel):
+    consent: bool
+
+
+class SignalRequest(BaseModel):
+    # An SDP offer or answer, or an ICE candidate. Passed on as it is.
+    data: dict
+
+
+def _enabled() -> None:
+    if not config.CALLS_ENABLED:
+        raise HTTPException(status_code=404, detail="Calls aren't available yet.")
+
+
+async def _run(fn, **kwargs):
+    try:
+        result, frames = await run_in_threadpool(fn, **kwargs)
+    except CallError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+    target = result["call"]["conversation_id"]
+    for frame in frames:
+        await manager.broadcast(target, frame)
+    return result
+
+
+@router.post("/conversations/{conversation_id}/calls", summary="Start a call", status_code=201)
+async def start_call_route(
+    conversation_id: str,
+    body: StartCallRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Ring the other person in this vendor–client chat. Only once the client
+    has sent the inquiry form; one ringing or live call per chat. Returns the
+    call, ICE servers for the connection, and the call card posted in the thread."""
+    _enabled()
+    return await _run(
+        call_service.start_call,
+        conversation_id=conversation_id, caller_user_id=current_user.user_id, consent=body.consent, db=db,
+    )
+
+
+@router.get("/conversations/{conversation_id}/calls/active", summary="The chat's current call")
+async def active_call_route(
+    conversation_id: str,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """The ringing or live call in this chat, or null."""
+    _enabled()
+    try:
+        call, frames = await run_in_threadpool(
+            call_service.active_call, conversation_id=conversation_id, caller_user_id=current_user.user_id, db=db,
+        )
+    except CallError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+    for frame in frames:
+        await manager.broadcast(conversation_id, frame)
+    return {"call": call}
+
+
+@router.get("/calls/incoming", summary="Calls ringing for me")
+async def incoming_calls_route(current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    """Calls ringing for the signed-in person in any of their chats, with the
+    caller's name. The apps poll this so a call rings on any page."""
+    _enabled()
+    calls, expired = await run_in_threadpool(call_service.incoming_calls, user_id=current_user.user_id, db=db)
+    for conversation_id, frames in expired:
+        for frame in frames:
+            await manager.broadcast(conversation_id, frame)
+    return {"calls": calls}
+
+
+@router.get("/calls/{call_id}", summary="One call")
+async def get_call_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    _enabled()
+    try:
+        call, frames = await run_in_threadpool(call_service.get_call, call_id=call_id, user_id=current_user.user_id, db=db)
+    except CallError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+    for frame in frames:
+        await manager.broadcast(call["conversation_id"], frame)
+    return call
+
+
+@router.post("/calls/{call_id}/answer", summary="Answer a call")
+async def answer_call_route(
+    call_id: str,
+    body: AnswerCallRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """The person being called picks up, with their answer to recording.
+    Recording runs only if both agreed."""
+    _enabled()
+    return await _run(call_service.answer_call, call_id=call_id, user_id=current_user.user_id, consent=body.consent, db=db)
+
+
+@router.post("/calls/{call_id}/decline", summary="Decline a call")
+async def decline_call_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    _enabled()
+    return await _run(call_service.decline_call, call_id=call_id, user_id=current_user.user_id, db=db)
+
+
+@router.post("/calls/{call_id}/end", summary="Hang up")
+async def end_call_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    _enabled()
+    return await _run(call_service.end_call, call_id=call_id, user_id=current_user.user_id, db=db)
+
+
+@router.post("/calls/{call_id}/signal", summary="Pass connection setup to the other browser")
+async def signal_route(
+    call_id: str,
+    body: SignalRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Relays an offer, answer or ICE candidate as a `call_signal` frame on the
+    conversation's socket. Both browsers receive it; each ignores its own."""
+    _enabled()
+    try:
+        call, _ = await run_in_threadpool(call_service.get_call, call_id=call_id, user_id=current_user.user_id, db=db)
+        frames = await run_in_threadpool(
+            call_service.relay_signal, call_id=call_id, user_id=current_user.user_id, data=body.data, db=db,
+        )
+    except CallError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+    for frame in frames:
+        await manager.broadcast(call["conversation_id"], frame)
+    return {"relayed": True}
