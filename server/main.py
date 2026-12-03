@@ -219,6 +219,9 @@ _MESSAGE_DIGEST_INTERVAL_SECONDS = 20 * 60
 # Calls ring for a minute (call_service.RING_SECONDS); a sweep this often
 # turns an unanswered one into a missed call within seconds of the minute.
 _CALL_SWEEP_INTERVAL_SECONDS = 15
+# Recorded calls are transcribed by this job (DECISIONS #63); a minute is
+# plenty, since the transcript only feeds contract suggestions.
+_CALL_TRANSCRIBE_INTERVAL_SECONDS = 60
 _PAYMENT_REMINDER_INTERVAL_SECONDS = 60 * 60  # hourly
 _CALENDAR_CHANNEL_RENEWAL_INTERVAL_SECONDS = 24 * 60 * 60  # daily
 _CALENDAR_BUSY_RESYNC_INTERVAL_SECONDS = 4 * 60 * 60  # every 4 hours
@@ -327,6 +330,24 @@ async def _periodic_call_sweep():
         except Exception as exc:
             logger.warning("Call sweep failed: %s", exc)
         await asyncio.sleep(_CALL_SWEEP_INTERVAL_SECONDS)
+
+
+async def _periodic_call_transcriptions():
+    """Transcribe ended, recorded calls once both sides' audio is in, then
+    delete the audio (DECISIONS #63). Groq is slow-ish, so off the event loop."""
+    from app.db.database import SessionLocal
+    from app.services.call_transcription import transcribe_due
+
+    def run():
+        with SessionLocal() as session:
+            return transcribe_due(session)
+
+    while True:
+        try:
+            await asyncio.to_thread(run)
+        except Exception as exc:
+            logger.warning("Call transcription sweep failed: %s", exc)
+        await asyncio.sleep(_CALL_TRANSCRIBE_INTERVAL_SECONDS)
 
 
 async def _periodic_message_digests():
@@ -455,6 +476,7 @@ async def lifespan(app: FastAPI):
         asyncio.create_task(_periodic_checkin_reminders()),
         asyncio.create_task(_periodic_message_digests()),
         asyncio.create_task(_periodic_call_sweep()),
+        asyncio.create_task(_periodic_call_transcriptions()),
         asyncio.create_task(_periodic_payment_reminders()),
         asyncio.create_task(_periodic_calendar_channel_renewal()),
         asyncio.create_task(_periodic_calendar_busy_resync()),

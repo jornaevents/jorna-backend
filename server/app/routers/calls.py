@@ -5,7 +5,7 @@ conversation socket, which carries the ringing, the answer and the connection
 setup to whoever has the chat open.
 """
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app import config
 from app.db.database import get_db
 from app.dependencies import get_current_user
-from app.services import call_service
+from app.services import call_service, call_transcription
 from app.services.call_service import CallError
 from app.services.ws_manager import manager
 
@@ -133,6 +133,33 @@ async def decline_call_route(call_id: str, current_user=Depends(get_current_user
 async def end_call_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
     _enabled()
     return await _run(call_service.end_call, call_id=call_id, user_id=current_user.user_id, db=db)
+
+
+@router.post("/calls/{call_id}/chunks", summary="Upload a piece of my recording")
+async def upload_chunk_route(
+    call_id: str,
+    seq: int = Form(...),
+    started_at_ms: int = Form(...),
+    final: bool = Form(False),
+    file: UploadFile | None = File(None),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Each browser uploads its own microphone, in order, while the call runs
+    and just after. `started_at_ms` is when its recorder started (the same on
+    every piece); `final` says this side is done. Only on a call both people
+    agreed to record (DECISIONS #63)."""
+    _enabled()
+    data = await file.read(call_transcription.MAX_CHUNK_BYTES + 1) if file else b""
+    content_type = (file.content_type if file else None) or ""
+    try:
+        return await run_in_threadpool(
+            call_transcription.upload_chunk,
+            call_id=call_id, user_id=current_user.user_id, seq=seq, final=final,
+            started_at_ms=started_at_ms, data=data, content_type=content_type, db=db,
+        )
+    except CallError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
 
 
 @router.post("/calls/{call_id}/signal", summary="Pass connection setup to the other browser")

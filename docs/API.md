@@ -178,6 +178,12 @@ Booking items also carry `client_note`, `time_start`, `time_end` and
   conversation socket carries `{type: "call", event, call}` (ringing, accepted, declined,
   ended, missed) and `{type: "call_signal", call_id, from_user_id, data}`; each browser
   ignores its own signals. A call `status` is ringing, live, ended, declined or missed.
+- **Call recordings (DECISIONS #63).** `POST /calls/{id}/chunks` (multipart: `seq`,
+  `started_at_ms` — when this browser's recorder started, the same on every piece — `final`,
+  and `file`, an audio piece up to 5 MB) uploads the caller's own microphone. 409 unless both
+  agreed to record, the call is live or ended under ten minutes ago, and the transcript is
+  still pending; 413 too large, 415 not audio. `final` with no file just says this side is
+  done. Transcripts are never returned to either app.
 - **Chats by event (DECISIONS #61).** `GET /conversations` rows and
   `GET /conversations/{id}` carry `event_id`, `event_name`, `event_date`,
   `event_date_end`, `event_location` (all null for a chat with no event) and

@@ -564,6 +564,9 @@ def _delete_booking_cascade(booking: Booking, db: Session) -> None:
         db.query(Lead).filter(
             Lead.conversation_id.in_([c.conversation_id for c in conversations])
         ).update({Lead.conversation_id: None}, synchronize_session=False)
+        # A booking thread can hold calls (DECISIONS #62), which point at it.
+        from app.services.call_transcription import delete_calls_in
+        delete_calls_in([c.conversation_id for c in conversations], db)
     for conv in conversations:
         msg_ids = [
             m.message_id

@@ -305,6 +305,9 @@ def answer_call(*, call_id: str, user_id: str, consent: bool, db: Session) -> tu
     ).scalar()
     # Both, or no recording at all (all-party consent).
     call.recording = bool(caller_agreed) and bool(consent)
+    # Recorded calls wait for both sides' audio, then are transcribed
+    # (call_transcription, DECISIONS #63).
+    call.transcript_status = "pending" if call.recording else "none"
     call.status, call.answered_at = "live", _now()
     db.commit()
     frames += _frames(call, "accepted", _refresh_card(call, db))

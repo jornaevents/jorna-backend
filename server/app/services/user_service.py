@@ -244,6 +244,9 @@ def delete_user(*, user_id: str, db: Session) -> None:
             c.conversation_id for c in db.query(Conversation).filter(or_(*convo_sides)).all()
         ]
         if leftover_conv_ids:
+            # Calls point at the conversation and at both people (DECISIONS #62).
+            from app.services.call_transcription import delete_calls_in
+            delete_calls_in(leftover_conv_ids, db)
             db.query(Lead).filter(Lead.conversation_id.in_(leftover_conv_ids)).update(
                 {Lead.conversation_id: None}, synchronize_session=False
             )
