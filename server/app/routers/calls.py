@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app import config
 from app.db.database import get_db
 from app.dependencies import get_current_user
-from app.services import call_service, call_transcription
+from app.services import call_findings, call_service, call_transcription
 from app.services.call_service import CallError
 from app.services.ws_manager import manager
 
@@ -158,6 +158,33 @@ async def upload_chunk_route(
             call_id=call_id, user_id=current_user.user_id, seq=seq, final=final,
             started_at_ms=started_at_ms, data=data, content_type=content_type, db=db,
         )
+    except CallError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+
+@router.get("/conversations/{conversation_id}/call-findings", summary="Contract details found in this chat's calls")
+async def call_findings_route(
+    conversation_id: str,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """For the chat's vendor only: what the calls' transcripts say about the
+    contract, each finding with the few lines it cites, plus open questions.
+    `pending` while a call is still being transcribed or read (DECISIONS #64)."""
+    _enabled()
+    try:
+        return await run_in_threadpool(
+            call_findings.thread_findings, conversation_id=conversation_id, user_id=current_user.user_id, db=db,
+        )
+    except CallError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+
+@router.post("/calls/{call_id}/findings/rerun", summary="Read a call's transcript again")
+async def rerun_findings_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    _enabled()
+    try:
+        return await run_in_threadpool(call_findings.rerun, call_id=call_id, user_id=current_user.user_id, db=db)
     except CallError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
 

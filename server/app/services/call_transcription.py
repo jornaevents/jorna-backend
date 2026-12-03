@@ -19,7 +19,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from app import config
-from app.db.models import Call, CallConsent, CallRecordingChunk, CallTranscriptSegment
+from app.db.models import Call, CallConsent, CallFinding, CallRecordingChunk, CallTranscriptSegment
 from app.services.call_service import CallError
 from app.services.storage_service import StorageError, _storage_headers
 
@@ -237,6 +237,8 @@ def transcribe_call(call: Call, db: Session) -> None:
             start_ms=start, end_ms=max(end, start), text=text,
         ))
     call.transcript_status = "done"
+    # Next: contract findings for the thread (call_findings, DECISIONS #64).
+    call.findings_status = "pending"
     _drop_audio(call, db)
     db.commit()
 
@@ -268,6 +270,8 @@ def forget_thread(conversation_id: str, db: Session) -> int:
             synchronize_session=False
         )
         call.transcript_status = "deleted"
+        call.findings_status = "none"
+    db.query(CallFinding).filter(CallFinding.conversation_id == conversation_id).delete(synchronize_session=False)
     db.commit()
     return len(calls)
 
@@ -277,6 +281,7 @@ def delete_calls_in(conversation_ids: list[str], db: Session) -> None:
     calls and everything under them. Doesn't commit."""
     if not conversation_ids:
         return
+    db.query(CallFinding).filter(CallFinding.conversation_id.in_(conversation_ids)).delete(synchronize_session=False)
     calls = db.query(Call).filter(Call.conversation_id.in_(conversation_ids)).all()
     for call in calls:
         _drop_audio(call, db)

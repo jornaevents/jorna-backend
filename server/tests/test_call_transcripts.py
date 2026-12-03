@@ -98,6 +98,8 @@ def test_both_sides_are_transcribed_in_order_and_the_audio_deleted(world, store,
 
     call = _call(world, call_id)
     assert call.transcript_status == "done"
+    # Next, contract findings for the thread (DECISIONS #64).
+    assert call.findings_status == "pending"
     lines = world["db"].query(CallTranscriptSegment).filter(
         CallTranscriptSegment.call_id == call_id,
     ).order_by(CallTranscriptSegment.line).all()
