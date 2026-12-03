@@ -1,0 +1,26 @@
+{
+  "name": "Photographer, wedding weekend (made-up example)",
+  "today": "2026-12-03",
+  "inquiry": {"date": "2027-05-22", "event_type": "Wedding", "location": "Edison, NJ", "guests": 200, "package_id": "pkg-weekend"},
+  "agreed": [],
+  "packages": [
+    {"id": "pkg-weekend", "name": "Full Weekend", "price": 5450, "unit": "event", "included_hours": 8,
+     "add_ons": [{"id": "addon-album", "name": "Heirloom album", "price": 650, "unit": "event"}]},
+    {"id": "pkg-day", "name": "Wedding Day", "price": 3200, "unit": "event", "included_hours": 6, "add_ons": []}
+  ],
+  "transcript": [
+    {"speaker": "client", "at": "0:04", "text": "Hi! We're thinking the Full Weekend, but our guest count went down to 150."},
+    {"speaker": "vendor", "at": "0:11", "text": "That's fine, 150 doesn't change the price. For the weekend I can do $5,000 since you're booking early."},
+    {"speaker": "client", "at": "0:20", "text": "Amazing. Can we add the heirloom album?"},
+    {"speaker": "vendor", "at": "0:24", "text": "Yes, I'll add it."},
+    {"speaker": "client", "at": "0:30", "text": "The reception runs four to ten on the 23rd."},
+    {"speaker": "vendor", "at": "0:36", "text": "Got it, 4 to 10 PM. We'll still need to sort out the venue address."}
+  ],
+  "expected": [
+    {"field": "package", "value": "pkg-weekend", "status": "agreed"},
+    {"field": "guests", "value": "150", "status": "agreed"},
+    {"field": "price", "value": "5000/event", "status": "agreed"},
+    {"field": "addon", "value": "addon-album", "status": "agreed"},
+    {"field": "times", "value": "16:00-22:00", "status": "agreed"}
+  ]
+}

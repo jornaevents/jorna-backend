@@ -1081,6 +1081,11 @@ class Call(Base):
     transcript_next_at = Column(DateTime, nullable=True)
     caller_upload_done_at = Column(DateTime, nullable=True)
     callee_upload_done_at = Column(DateTime, nullable=True)
+    # Contract findings from this call's transcript (0098, DECISIONS #64):
+    # none | pending | done | failed. Run for the whole thread at once.
+    findings_status = Column(String(16), nullable=False, default="none", server_default="none")
+    findings_attempts = Column(Integer, nullable=False, default=0, server_default="0")
+    findings_next_at = Column(DateTime, nullable=True)
 
 
 class CallRecordingChunk(Base):
@@ -1117,6 +1122,28 @@ class CallTranscriptSegment(Base):
     start_ms = Column(Integer, nullable=False)
     end_ms = Column(Integer, nullable=False)
     text = Column(Text, nullable=False)
+
+
+class CallFinding(Base):
+    """A contract detail found in a thread's call transcripts (0098, DECISIONS
+    #64), or an open question (field "question"). Shown to the thread's vendor
+    in the contract editor as a suggestion; never applied without their tap.
+    Replaced whole each time the thread's findings are run, and deleted with
+    the transcripts when a contract version is sent."""
+    __tablename__ = "call_findings"
+
+    finding_id = Column(String(36), primary_key=True, default=uuid_str)
+    conversation_id = Column(String(36), ForeignKey("conversations.conversation_id"), nullable=False, index=True)
+    field = Column(String(32), nullable=False)
+    value = Column(Text, nullable=False)
+    ref_id = Column(String(36), nullable=True)
+    status = Column(String(24), nullable=False)
+    said_by = Column(String(8), nullable=False)
+    # [{"call_id", "line"}] — the transcript lines it rests on.
+    cites = Column(JSON, nullable=False)
+    model = Column(String(120), nullable=False)
+    prompt_version = Column(String(32), nullable=False)
+    created_at = Column(DateTime, nullable=False)
 
 
 class CallConsent(Base):

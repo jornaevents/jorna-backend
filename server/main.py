@@ -338,9 +338,14 @@ async def _periodic_call_transcriptions():
     from app.db.database import SessionLocal
     from app.services.call_transcription import transcribe_due
 
+    from app.services.call_findings import findings_due
+
     def run():
         with SessionLocal() as session:
-            return transcribe_due(session)
+            transcribe_due(session)
+            # Then contract findings for threads with a new transcript
+            # (DECISIONS #64); a no-op until CALL_FINDINGS_ENABLED.
+            return findings_due(session)
 
     while True:
         try:
