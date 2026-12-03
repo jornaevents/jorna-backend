@@ -1,0 +1,64 @@
+{
+  "name": "Makeup for the bridal party (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-05-22",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": null,
+    "package_id": "pkg-makeup-party",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-makeup-party",
+      "name": "Bridal Party Makeup",
+      "price": 120,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "It's me plus six bridesmaids, so seven of us."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:08",
+      "text": "For seven I can do $110 per person instead of $120."
+    },
+    {
+      "speaker": "client",
+      "at": "0:13",
+      "text": "Amazing, thank you."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:16",
+      "text": "We'd start at 8 in the morning and be done by noon."
+    },
+    {
+      "speaker": "client",
+      "at": "0:20",
+      "text": "8 to 12 works."
+    }
+  ],
+  "expected": [
+    {
+      "field": "price",
+      "value": "110/person",
+      "status": "agreed"
+    },
+    {
+      "field": "times",
+      "value": "08:00-12:00",
+      "status": "agreed"
+    }
+  ]
+}

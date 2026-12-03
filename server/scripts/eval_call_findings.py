@@ -34,6 +34,24 @@ def context(case: dict) -> ThreadContext:
     )
 
 
+# Said in people's own words, so matched loosely: every word of one (leaving
+# out filler) is in the other, ignoring case and punctuation. Everything else
+# must match exactly.
+LOOSE = ("location", "special_request")
+FILLER = {"the", "a", "an", "in", "at", "of", "to", "and", "please", "nj"}
+
+
+def _words(text: str) -> set[str]:
+    return set("".join(ch.lower() if ch.isalnum() else " " for ch in text).split()) - FILLER
+
+
+def _same(field: str, expected: str, got: str) -> bool:
+    if field in LOOSE:
+        a, b = _words(expected), _words(got)
+        return bool(a and b) and (a <= b or b <= a)
+    return expected == got
+
+
 def score(case: dict, findings) -> Counter:
     got: dict[str, list] = {}
     for f in findings:
@@ -46,7 +64,7 @@ def score(case: dict, findings) -> Counter:
     for e in case["expected"]:
         expected_fields.add(e["field"])
         found = got.get(e["field"], [])
-        if (e["value"], e["status"]) in found:
+        if any(_same(e["field"], e["value"], value) and status == e["status"] for value, status in found):
             counts["correct"] += 1
         elif found:
             counts["wrong"] += 1

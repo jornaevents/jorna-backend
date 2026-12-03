@@ -1,0 +1,105 @@
+{
+  "name": "Caterer: per-person price agreed, chaat station, deposit (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-06-12",
+    "event_type": "Wedding",
+    "location": "Piscataway, NJ",
+    "guests": 220,
+    "package_id": "pkg-cater-grand",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-cater-grand",
+      "name": "Grand Celebration Menu",
+      "price": 72,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-chaat",
+          "name": "Live chaat station",
+          "price": 9,
+          "unit": "person"
+        },
+        {
+          "id": "addon-dessert",
+          "name": "Dessert bar",
+          "price": 6,
+          "unit": "person"
+        }
+      ]
+    },
+    {
+      "id": "pkg-cater-classic",
+      "name": "Classic Buffet",
+      "price": 55,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:05",
+      "text": "We're confirmed at 220 guests for the reception."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:10",
+      "text": "Great, 220 guests. For the Grand Celebration Menu at that size I can do $68 a person."
+    },
+    {
+      "speaker": "client",
+      "at": "0:16",
+      "text": "Okay, $68 per person works for us."
+    },
+    {
+      "speaker": "client",
+      "at": "0:20",
+      "text": "And we definitely want the live chaat station."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:24",
+      "text": "Done, chaat station is added."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:30",
+      "text": "We take a 30 percent deposit to hold the date."
+    },
+    {
+      "speaker": "client",
+      "at": "0:35",
+      "text": "30% is fine."
+    }
+  ],
+  "expected": [
+    {
+      "field": "guests",
+      "value": "220",
+      "status": "agreed"
+    },
+    {
+      "field": "price",
+      "value": "68/person",
+      "status": "agreed"
+    },
+    {
+      "field": "addon",
+      "value": "addon-chaat",
+      "status": "agreed"
+    },
+    {
+      "field": "deposit",
+      "value": "30",
+      "status": "agreed"
+    }
+  ]
+}

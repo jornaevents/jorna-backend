@@ -1,0 +1,66 @@
+{
+  "name": "Videographer: cancellation and overtime (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-10-23",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 250,
+    "package_id": "pkg-video-film",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-video-film",
+      "name": "Cinematic Film",
+      "price": 4800,
+      "unit": "event",
+      "included_hours": 10,
+      "add_ons": [
+        {
+          "id": "addon-drone",
+          "name": "Drone footage",
+          "price": 600,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "vendor",
+      "at": "0:05",
+      "text": "Just so you know, cancellations need 30 days' notice."
+    },
+    {
+      "speaker": "client",
+      "at": "0:09",
+      "text": "30 days is fine."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:13",
+      "text": "And if the night runs long, overtime is $150 an hour."
+    },
+    {
+      "speaker": "client",
+      "at": "0:17",
+      "text": "That's fair, okay."
+    }
+  ],
+  "expected": [
+    {
+      "field": "cancellation_days",
+      "value": "30",
+      "status": "agreed"
+    },
+    {
+      "field": "overtime_rate",
+      "value": "150",
+      "status": "agreed"
+    }
+  ]
+}

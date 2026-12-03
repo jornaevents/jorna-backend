@@ -1,0 +1,92 @@
+{
+  "name": "Hindi-English mixed call (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-11-06",
+    "event_type": "Sangeet",
+    "location": "Iselin, NJ",
+    "guests": null,
+    "package_id": "pkg-dj-reception",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-dj-reception",
+      "name": "Reception DJ",
+      "price": 1800,
+      "unit": "event",
+      "included_hours": 4,
+      "add_ons": [
+        {
+          "id": "addon-uplights",
+          "name": "Uplighting",
+          "price": 350,
+          "unit": "event"
+        },
+        {
+          "id": "addon-mc",
+          "name": "MC services",
+          "price": 250,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "Namaste ji, sangeet ke liye about 180 log honge."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:09",
+      "text": "Theek hai, 180 guests. Sangeet kis time se hai?"
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "Shaam 7 baje se 11 baje tak."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:18",
+      "text": "Done, 7 se 11, char ghante. MC bhi chahiye?"
+    },
+    {
+      "speaker": "client",
+      "at": "0:23",
+      "text": "Haan, MC bhi add kar dijiye."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:26",
+      "text": "Ho gaya, MC added."
+    }
+  ],
+  "expected": [
+    {
+      "field": "guests",
+      "value": "180",
+      "status": "agreed"
+    },
+    {
+      "field": "times",
+      "value": "19:00-23:00",
+      "status": "agreed"
+    },
+    {
+      "field": "hours",
+      "value": "4",
+      "status": "agreed"
+    },
+    {
+      "field": "addon",
+      "value": "addon-mc",
+      "status": "agreed"
+    }
+  ]
+}

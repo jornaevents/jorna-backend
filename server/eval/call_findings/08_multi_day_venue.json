@@ -1,0 +1,107 @@
+{
+  "name": "Three-day wedding and the venue address (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-05-21",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 300,
+    "package_id": "pkg-photo-weekend",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-photo-weekend",
+      "name": "Full Weekend Coverage",
+      "price": 5450,
+      "unit": "event",
+      "included_hours": 16,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        },
+        {
+          "id": "addon-second",
+          "name": "Second shooter",
+          "price": 900,
+          "unit": "event"
+        }
+      ]
+    },
+    {
+      "id": "pkg-photo-day",
+      "name": "Wedding Day Coverage",
+      "price": 3200,
+      "unit": "event",
+      "included_hours": 8,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:05",
+      "text": "It's a three-day wedding, Friday the 21st to Sunday the 23rd of May."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:11",
+      "text": "Got it, May 21st through the 23rd."
+    },
+    {
+      "speaker": "client",
+      "at": "0:16",
+      "text": "Everything is at The Marigold Banquet Hall in Edison."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:20",
+      "text": "Perfect, I've shot at The Marigold before."
+    },
+    {
+      "speaker": "client",
+      "at": "0:25",
+      "text": "And we want the second shooter for all three days."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:29",
+      "text": "Second shooter added."
+    }
+  ],
+  "expected": [
+    {
+      "field": "date",
+      "value": "2027-05-21",
+      "status": "agreed"
+    },
+    {
+      "field": "end_date",
+      "value": "2027-05-23",
+      "status": "agreed"
+    },
+    {
+      "field": "location",
+      "value": "The Marigold Banquet Hall, Edison",
+      "status": "agreed"
+    },
+    {
+      "field": "addon",
+      "value": "addon-second",
+      "status": "agreed"
+    }
+  ]
+}

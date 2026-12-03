@@ -1,0 +1,76 @@
+{
+  "name": "Vendor gives a discount (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-08-14",
+    "event_type": "Wedding",
+    "location": "Jersey City, NJ",
+    "guests": 140,
+    "package_id": "pkg-decor-full",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-decor-mandap",
+      "name": "Mandap & Stage",
+      "price": 4200,
+      "unit": "event",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-aisle",
+          "name": "Floral aisle",
+          "price": 800,
+          "unit": "event"
+        }
+      ]
+    },
+    {
+      "id": "pkg-decor-full",
+      "name": "Ceremony & Reception Decor",
+      "price": 7800,
+      "unit": "event",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-aisle",
+          "name": "Floral aisle",
+          "price": 800,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "The Ceremony & Reception Decor is a bit over our budget."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:09",
+      "text": "I can take $500 off if you book this month."
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "Deal, $500 off and we'll book this month."
+    }
+  ],
+  "expected": [
+    {
+      "field": "package",
+      "value": "pkg-decor-full",
+      "status": "agreed"
+    },
+    {
+      "field": "discount",
+      "value": "500",
+      "status": "agreed"
+    }
+  ]
+}

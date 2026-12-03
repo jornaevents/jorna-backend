@@ -1,0 +1,77 @@
+{
+  "name": "Venue: capacity, deposit and cancellation (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-10-09",
+    "event_type": "Wedding",
+    "location": "Somerset, NJ",
+    "guests": 380,
+    "package_id": "pkg-venue-ballroom",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-venue-ballroom",
+      "name": "Grand Ballroom Rental",
+      "price": 14000,
+      "unit": "event",
+      "included_hours": 8,
+      "add_ons": []
+    },
+    {
+      "id": "pkg-venue-garden",
+      "name": "Garden Terrace Rental",
+      "price": 9000,
+      "unit": "event",
+      "included_hours": 6,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "We're at 400 guests now, can the ballroom hold that?"
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:09",
+      "text": "The Grand Ballroom seats up to 450, so 400 is fine."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:15",
+      "text": "We need a 50 percent deposit, and cancellations have to be at least 90 days before."
+    },
+    {
+      "speaker": "client",
+      "at": "0:22",
+      "text": "50% deposit and 90 days, understood, that's fine."
+    }
+  ],
+  "expected": [
+    {
+      "field": "guests",
+      "value": "400",
+      "status": "agreed"
+    },
+    {
+      "field": "package",
+      "value": "pkg-venue-ballroom",
+      "status": "agreed"
+    },
+    {
+      "field": "deposit",
+      "value": "50",
+      "status": "agreed"
+    },
+    {
+      "field": "cancellation_days",
+      "value": "90",
+      "status": "agreed"
+    }
+  ]
+}

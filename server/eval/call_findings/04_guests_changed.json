@@ -1,0 +1,85 @@
+{
+  "name": "Guest count changes during the call (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-04-24",
+    "event_type": "Wedding",
+    "location": "Princeton, NJ",
+    "guests": 300,
+    "package_id": "pkg-cater-classic",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-cater-grand",
+      "name": "Grand Celebration Menu",
+      "price": 72,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-chaat",
+          "name": "Live chaat station",
+          "price": 9,
+          "unit": "person"
+        },
+        {
+          "id": "addon-dessert",
+          "name": "Dessert bar",
+          "price": 6,
+          "unit": "person"
+        }
+      ]
+    },
+    {
+      "id": "pkg-cater-classic",
+      "name": "Classic Buffet",
+      "price": 55,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:03",
+      "text": "We told you 300 guests on the form."
+    },
+    {
+      "speaker": "client",
+      "at": "0:07",
+      "text": "Actually my mom just texted, it's going to be closer to 250."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:12",
+      "text": "So I'll plan for 250 guests?"
+    },
+    {
+      "speaker": "client",
+      "at": "0:15",
+      "text": "Yes, 250."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:19",
+      "text": "Perfect, Classic Buffet for 250 then."
+    }
+  ],
+  "expected": [
+    {
+      "field": "guests",
+      "value": "250",
+      "status": "agreed"
+    },
+    {
+      "field": "package",
+      "value": "pkg-cater-classic",
+      "status": "agreed"
+    }
+  ]
+}
