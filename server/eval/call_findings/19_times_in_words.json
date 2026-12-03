@@ -1,0 +1,62 @@
+{
+  "name": "Times said in words (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-08-07",
+    "event_type": "Reception",
+    "location": "Edison, NJ",
+    "guests": 200,
+    "package_id": "pkg-dj-reception",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-dj-reception",
+      "name": "Reception DJ",
+      "price": 1800,
+      "unit": "event",
+      "included_hours": 4,
+      "add_ons": [
+        {
+          "id": "addon-uplights",
+          "name": "Uplighting",
+          "price": 350,
+          "unit": "event"
+        },
+        {
+          "id": "addon-mc",
+          "name": "MC services",
+          "price": 250,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "Reception is seven to eleven at night."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:08",
+      "text": "Seven to eleven, four hours, perfect."
+    }
+  ],
+  "expected": [
+    {
+      "field": "times",
+      "value": "19:00-23:00",
+      "status": "agreed"
+    },
+    {
+      "field": "hours",
+      "value": "4",
+      "status": "agreed"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "Venue changed since the inquiry (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-06-19",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 250,
+    "package_id": "pkg-dj-reception",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-dj-reception",
+      "name": "Reception DJ",
+      "price": 1800,
+      "unit": "event",
+      "included_hours": 4,
+      "add_ons": [
+        {
+          "id": "addon-uplights",
+          "name": "Uplighting",
+          "price": 350,
+          "unit": "event"
+        },
+        {
+          "id": "addon-mc",
+          "name": "MC services",
+          "price": 250,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "Small change, the reception moved to Royal Albert's Palace in Fords."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:09",
+      "text": "Royal Albert's Palace in Fords, noted. I know the room well."
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "Everything else is the same."
+    }
+  ],
+  "expected": [
+    {
+      "field": "location",
+      "value": "Royal Albert's Palace, Fords",
+      "status": "agreed"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Ceremony with a request the vendor accepts (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-04-17",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": null,
+    "package_id": "pkg-pandit-wedding",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-pandit-wedding",
+      "name": "Wedding Ceremony",
+      "price": 1100,
+      "unit": "event",
+      "included_hours": null,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "Panditji, the ceremony is at 10 AM and should take about two hours."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:10",
+      "text": "10 to 12, yes. That's enough time."
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "Could you also bring the havan samagri?"
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:18",
+      "text": "Yes, I'll bring all the samagri."
+    }
+  ],
+  "expected": [
+    {
+      "field": "times",
+      "value": "10:00-12:00",
+      "status": "agreed"
+    },
+    {
+      "field": "hours",
+      "value": "2",
+      "status": "agreed"
+    },
+    {
+      "field": "special_request",
+      "value": "Bring havan samagri",
+      "status": "agreed"
+    }
+  ]
+}

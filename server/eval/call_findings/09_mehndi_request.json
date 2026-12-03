@@ -1,0 +1,86 @@
+{
+  "name": "Mehndi artist: guest hands and a special request (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-03-13",
+    "event_type": "Mehndi",
+    "location": "Parsippany, NJ",
+    "guests": 60,
+    "package_id": "pkg-mehndi-bridal",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-mehndi-bridal",
+      "name": "Bridal Mehndi",
+      "price": 600,
+      "unit": "event",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-guest-hands",
+          "name": "Guest mehndi (per guest)",
+          "price": 25,
+          "unit": "person"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "We'd also like mehndi for guests, maybe 20 people."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:09",
+      "text": "Guest mehndi is $25 per guest, so I'd add that."
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "Yes add it. And please only natural, organic henna, no black henna."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:19",
+      "text": "Absolutely, I only use organic henna."
+    },
+    {
+      "speaker": "client",
+      "at": "0:23",
+      "text": "Start at 2 PM?"
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:26",
+      "text": "2 PM works, I'll need until about 6."
+    },
+    {
+      "speaker": "client",
+      "at": "0:30",
+      "text": "2 to 6 is perfect."
+    }
+  ],
+  "expected": [
+    {
+      "field": "addon",
+      "value": "addon-guest-hands",
+      "status": "agreed"
+    },
+    {
+      "field": "special_request",
+      "value": "Organic henna only",
+      "status": "agreed"
+    },
+    {
+      "field": "times",
+      "value": "14:00-18:00",
+      "status": "agreed"
+    }
+  ]
+}

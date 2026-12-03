@@ -1,0 +1,97 @@
+{
+  "name": "DJ: longer set, overtime rate, times (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-09-18",
+    "event_type": "Reception",
+    "location": "Jersey City, NJ",
+    "guests": 180,
+    "package_id": "pkg-dj-reception",
+    "time_start": "18:00",
+    "time_end": "22:00",
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-dj-reception",
+      "name": "Reception DJ",
+      "price": 1800,
+      "unit": "event",
+      "included_hours": 4,
+      "add_ons": [
+        {
+          "id": "addon-uplights",
+          "name": "Uplighting",
+          "price": 350,
+          "unit": "event"
+        },
+        {
+          "id": "addon-mc",
+          "name": "MC services",
+          "price": 250,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "The reception now runs from 6 to 11 PM, so five hours."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:10",
+      "text": "No problem, five hours from six to eleven."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:16",
+      "text": "Anything past that is $200 an hour."
+    },
+    {
+      "speaker": "client",
+      "at": "0:20",
+      "text": "Got it, $200 an hour for overtime is fine."
+    },
+    {
+      "speaker": "client",
+      "at": "0:25",
+      "text": "Do you do uplighting?"
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:28",
+      "text": "We do, it's $350. Want me to add it?"
+    },
+    {
+      "speaker": "client",
+      "at": "0:32",
+      "text": "Let me ask my fiancé first."
+    }
+  ],
+  "expected": [
+    {
+      "field": "times",
+      "value": "18:00-23:00",
+      "status": "agreed"
+    },
+    {
+      "field": "hours",
+      "value": "5",
+      "status": "agreed"
+    },
+    {
+      "field": "overtime_rate",
+      "value": "200",
+      "status": "agreed"
+    },
+    {
+      "field": "addon",
+      "value": "addon-uplights",
+      "status": "proposed_by_vendor"
+    }
+  ]
+}

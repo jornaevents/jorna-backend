@@ -1,0 +1,76 @@
+{
+  "name": "A friendly call with no contract details (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-06-05",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 200,
+    "package_id": "pkg-photo-day",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-photo-weekend",
+      "name": "Full Weekend Coverage",
+      "price": 5450,
+      "unit": "event",
+      "included_hours": 16,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        },
+        {
+          "id": "addon-second",
+          "name": "Second shooter",
+          "price": 900,
+          "unit": "event"
+        }
+      ]
+    },
+    {
+      "id": "pkg-photo-day",
+      "name": "Wedding Day Coverage",
+      "price": 3200,
+      "unit": "event",
+      "included_hours": 8,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:03",
+      "text": "Hi! Just wanted to say hello and put a voice to the name."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:07",
+      "text": "So nice to meet you! How's planning going?"
+    },
+    {
+      "speaker": "client",
+      "at": "0:11",
+      "text": "Busy but fun. We loved your Instagram."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:15",
+      "text": "Thank you! Talk soon."
+    }
+  ],
+  "expected": []
+}

@@ -1,0 +1,82 @@
+{
+  "name": "Client asks for something the vendor doesn't sell (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-05-29",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 180,
+    "package_id": "pkg-photo-day",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-photo-weekend",
+      "name": "Full Weekend Coverage",
+      "price": 5450,
+      "unit": "event",
+      "included_hours": 16,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        },
+        {
+          "id": "addon-second",
+          "name": "Second shooter",
+          "price": 900,
+          "unit": "event"
+        }
+      ]
+    },
+    {
+      "id": "pkg-photo-day",
+      "name": "Wedding Day Coverage",
+      "price": 3200,
+      "unit": "event",
+      "included_hours": 8,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "Do you do photo booths?"
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:07",
+      "text": "I don't, sorry, but I can recommend someone."
+    },
+    {
+      "speaker": "client",
+      "at": "0:11",
+      "text": "Okay. Then can we add a second shooter?"
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:15",
+      "text": "Yes, second shooter is added."
+    }
+  ],
+  "expected": [
+    {
+      "field": "addon",
+      "value": "addon-second",
+      "status": "agreed"
+    }
+  ]
+}

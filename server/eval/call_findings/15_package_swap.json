@@ -1,0 +1,86 @@
+{
+  "name": "Switching to a different package (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-09-04",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 220,
+    "package_id": "pkg-decor-full",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-decor-mandap",
+      "name": "Mandap & Stage",
+      "price": 4200,
+      "unit": "event",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-aisle",
+          "name": "Floral aisle",
+          "price": 800,
+          "unit": "event"
+        }
+      ]
+    },
+    {
+      "id": "pkg-decor-full",
+      "name": "Ceremony & Reception Decor",
+      "price": 7800,
+      "unit": "event",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-aisle",
+          "name": "Floral aisle",
+          "price": 800,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "We booked the reception decor elsewhere, so we only need the mandap now."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:10",
+      "text": "Then the Mandap & Stage package is the one."
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "Yes, switch us to Mandap & Stage."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:17",
+      "text": "Switched. Do you still want the floral aisle?"
+    },
+    {
+      "speaker": "client",
+      "at": "0:21",
+      "text": "Yes, keep the aisle."
+    }
+  ],
+  "expected": [
+    {
+      "field": "package",
+      "value": "pkg-decor-mandap",
+      "status": "agreed"
+    },
+    {
+      "field": "addon",
+      "value": "addon-aisle",
+      "status": "agreed"
+    }
+  ]
+}
