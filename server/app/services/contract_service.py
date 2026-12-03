@@ -395,6 +395,14 @@ def _deliver(booking: Booking, vendor: Vendor, db: Session, *, resend: bool = Fa
         content=f"{vendor_name} sent you {what} to review and sign.",
         meta={"contract_status": booking.contract_status}, db=db,
     )
+    # Each contract version sent clears the thread's call transcripts
+    # (DECISIONS #63): what was said is in the contract now, or isn't.
+    if conversation_id:
+        try:
+            from app.services.call_transcription import forget_thread
+            forget_thread(conversation_id, db)
+        except Exception as exc:  # noqa: BLE001 — the contract is sent either way
+            logger.warning("Couldn't clear call transcripts for %s: %s", conversation_id, exc)
     to = (client.email if client else None) or booking.guest_email
     sent = False
     if to:

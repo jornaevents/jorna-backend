@@ -1,7 +1,7 @@
 """SQLAlchemy table definitions for User, Vendor, Service, Booking, Tag."""
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Integer, Float, Text, ForeignKey, JSON, Table, Boolean, DateTime, UniqueConstraint, CheckConstraint, Index, false
+from sqlalchemy import BigInteger, Column, String, Integer, Float, Text, ForeignKey, JSON, Table, Boolean, DateTime, UniqueConstraint, CheckConstraint, Index, false
 from sqlalchemy.orm import relationship
 
 from .database import Base
@@ -1074,6 +1074,76 @@ class Call(Base):
     answered_at = Column(DateTime, nullable=True)
     ended_at = Column(DateTime, nullable=True)
     ended_by_user_id = Column(String(36), nullable=True)
+    # The transcript (0097): none (not recorded) | pending | done | failed |
+    # deleted. Pending waits for both sides' uploads, then a job transcribes.
+    transcript_status = Column(String(16), nullable=False, default="none", server_default="none")
+    transcript_attempts = Column(Integer, nullable=False, default=0, server_default="0")
+    transcript_next_at = Column(DateTime, nullable=True)
+    caller_upload_done_at = Column(DateTime, nullable=True)
+    callee_upload_done_at = Column(DateTime, nullable=True)
+    # Contract findings from this call's transcript (0098, DECISIONS #64):
+    # none | pending | done | failed. Run for the whole thread at once.
+    findings_status = Column(String(16), nullable=False, default="none", server_default="none")
+    findings_attempts = Column(Integer, nullable=False, default=0, server_default="0")
+    findings_next_at = Column(DateTime, nullable=True)
+
+
+class CallRecordingChunk(Base):
+    """A piece of one person's own microphone recording (0097). Each browser
+    records only its own side, so the speaker is exact. Deleted, with the
+    audio, as soon as the transcript is stored."""
+    __tablename__ = "call_recording_chunks"
+    __table_args__ = (UniqueConstraint("call_id", "user_id", "seq", name="uq_call_chunk"),)
+
+    chunk_id = Column(String(36), primary_key=True, default=uuid_str)
+    call_id = Column(String(36), ForeignKey("calls.call_id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String(36), ForeignKey("users.user_id"), nullable=False)
+    seq = Column(Integer, nullable=False)
+    # When this person's recorder started, epoch ms from their browser: lines
+    # from the two sides are put in order by it.
+    started_at_ms = Column(BigInteger, nullable=False)
+    storage_path = Column(String(255), nullable=False)
+    size_bytes = Column(Integer, nullable=False)
+    content_type = Column(String(64), nullable=False)
+    created_at = Column(DateTime, nullable=False)
+
+
+class CallTranscriptSegment(Base):
+    """One line of a call's transcript (0097). Never sent to either app; it
+    exists to produce contract findings, and is deleted each time a contract
+    version is sent in the thread (DECISIONS #63)."""
+    __tablename__ = "call_transcript_segments"
+    __table_args__ = (UniqueConstraint("call_id", "line", name="uq_call_segment_line"),)
+
+    segment_id = Column(String(36), primary_key=True, default=uuid_str)
+    call_id = Column(String(36), ForeignKey("calls.call_id", ondelete="CASCADE"), nullable=False, index=True)
+    line = Column(Integer, nullable=False)
+    speaker_user_id = Column(String(36), nullable=False)
+    start_ms = Column(Integer, nullable=False)
+    end_ms = Column(Integer, nullable=False)
+    text = Column(Text, nullable=False)
+
+
+class CallFinding(Base):
+    """A contract detail found in a thread's call transcripts (0098, DECISIONS
+    #64), or an open question (field "question"). Shown to the thread's vendor
+    in the contract editor as a suggestion; never applied without their tap.
+    Replaced whole each time the thread's findings are run, and deleted with
+    the transcripts when a contract version is sent."""
+    __tablename__ = "call_findings"
+
+    finding_id = Column(String(36), primary_key=True, default=uuid_str)
+    conversation_id = Column(String(36), ForeignKey("conversations.conversation_id"), nullable=False, index=True)
+    field = Column(String(32), nullable=False)
+    value = Column(Text, nullable=False)
+    ref_id = Column(String(36), nullable=True)
+    status = Column(String(24), nullable=False)
+    said_by = Column(String(8), nullable=False)
+    # [{"call_id", "line"}] — the transcript lines it rests on.
+    cites = Column(JSON, nullable=False)
+    model = Column(String(120), nullable=False)
+    prompt_version = Column(String(32), nullable=False)
+    created_at = Column(DateTime, nullable=False)
 
 
 class CallConsent(Base):

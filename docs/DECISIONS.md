@@ -1456,7 +1456,50 @@ ahead, unrecorded. A call rings for a minute before it's missed, and one nobody 
 after four hours; a sweep every 15 seconds does both. Off behind `CALLS_ENABLED` until the
 legal review of recording consent is done.
 
-## 63. One pricer, and included hours are priced (2026-12-03)
+## 63. Call recordings become private transcripts (2026-12-03)
+
+Step 3 of voice calls. On a call both people agreed to record (#62), each browser records only
+its own microphone and uploads it in pieces during the call (`POST /calls/{id}/chunks`), so
+every line's speaker is exact without guessing who spoke. The audio waits in a private Supabase
+Storage bucket (`CALL_AUDIO_BUCKET`, default `call-audio`). Once the call has ended and both
+sides have said they're done, or three minutes have passed, a job sends each side to Groq's
+hosted Whisper, puts the two sides' lines in order by when each recorder started, stores them as
+numbered segments, and deletes the audio. Rate limits and outages back off and retry (eight
+tries); anything else fails the transcript and still deletes the audio. Without `GROQ_API_KEY`
+a recorded call waits.
+
+No endpoint returns a transcript: it exists only to produce contract findings (step 5). Each
+contract version sent in the thread deletes the thread's transcripts and any audio still
+waiting, so a call between versions helps only with the next one. Deleting a booking's threads
+or an account deletes their calls first, since calls point at both.
+
+## 64. Call transcripts become contract findings, checked in code (2026-12-03)
+
+Step 5 of voice calls. When a call's transcript is stored, a job reads every transcribed call
+in the thread together with the client's inquiry, the details already agreed in chat and the
+vendor's packages, and asks a model for findings: a flat list of contract details (date, times,
+location, guests, package, add-on, hours, price, discount, deposit, cancellation days, overtime
+rate, special request), each with agreed / proposed by client / proposed by vendor / turned down
+/ unresolved, who said it, and the transcript lines it rests on, plus open questions. A flat
+list is what a mid-sized model fills in reliably, and it can hold "could we do 200?" and "150
+max" as two findings.
+
+The model is Llama 3.3 70B through OpenRouter for now (`CALL_FINDINGS_MODEL`), behind
+`FindingsModel` so it can be swapped. Requests send a JSON schema with
+`provider.require_parameters`, so OpenRouter only uses providers that enforce it; `ref_id` is an
+enum of the vendor's real package and add-on ids, so an invented item can't come back. A reply
+that still doesn't fit is retried once with the error. Then code checks each finding on its own
+(real future dates, times and numbers in range, ids from the vendor's list, lines that exist)
+and drops the ones that fail. A price only the client said becomes a client proposal. Which value
+wins against the inquiry or the chat is the editor's to show, never the model's to decide.
+
+Findings replace the thread's previous ones on each run and are read only by the thread's
+vendor (`GET /conversations/{id}/call-findings`), each with the few lines it cites, never the
+whole transcript. They're deleted with the transcripts when a contract version is sent. Off
+behind `CALL_FINDINGS_ENABLED` until the evaluation set (`server/eval/call_findings`,
+`scripts/eval_call_findings.py`) scores well; until then transcripts wait as pending.
+
+## 65. One pricer, and included hours are priced (2026-12-03)
 
 What a package costs for one function is worked out in one place,
 `app/services/pricing.py` (PR 1 of the Suggest vendors v2 plan). `estimate_amount_cents`

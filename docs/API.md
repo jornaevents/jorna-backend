@@ -178,6 +178,20 @@ Booking items also carry `client_note`, `time_start`, `time_end` and
   conversation socket carries `{type: "call", event, call}` (ringing, accepted, declined,
   ended, missed) and `{type: "call_signal", call_id, from_user_id, data}`; each browser
   ignores its own signals. A call `status` is ringing, live, ended, declined or missed.
+- **Call recordings (DECISIONS #63).** `POST /calls/{id}/chunks` (multipart: `seq`,
+  `started_at_ms` — when this browser's recorder started, the same on every piece — `final`,
+  and `file`, an audio piece up to 5 MB) uploads the caller's own microphone. 409 unless both
+  agreed to record, the call is live or ended under ten minutes ago, and the transcript is
+  still pending; 413 too large, 415 not audio. `final` with no file just says this side is
+  done. Transcripts are never returned to either app.
+- **Call findings (DECISIONS #64).** `GET /conversations/{id}/call-findings` (the thread's vendor
+  only; 403 for the client) → `{findings: [{finding_id, field, value, ref_id, status, said_by,
+  lines: [{speaker, at, text}]}], open_questions, pending}`. `field` is one of date, end_date,
+  times, location, guests, package, addon, hours, price, discount, deposit, cancellation_days,
+  overtime_rate, special_request; `status` is agreed, proposed_by_client, proposed_by_vendor,
+  turned_down or unresolved. Values: "YYYY-MM-DD", "HH:MM-HH:MM", whole numbers, a package or
+  add-on's name (its id in `ref_id`), price as "dollars/unit". `POST /calls/{id}/findings/rerun`
+  (the vendor; 409 without a transcript) reads the thread again.
 - **Chats by event (DECISIONS #61).** `GET /conversations` rows and
   `GET /conversations/{id}` carry `event_id`, `event_name`, `event_date`,
   `event_date_end`, `event_location` (all null for a chat with no event) and
