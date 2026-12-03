@@ -156,5 +156,7 @@ def delete_event(*, user_id: str, event_id: str, db: Session) -> None:
             "removes the celebration once the last one is gone.",
         )
 
+    from app.services.conversation_service import detach_events
+    detach_events([event.event_id], db)
     db.delete(event)
     db.commit()

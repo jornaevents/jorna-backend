@@ -44,12 +44,14 @@ def new_chat(vendor_headers) -> str:
 
 def as_link_contract(booking_id: str, session_factory, *, email: str | None = "keep") -> None:
     """Make a contract look like one sent by link before #48: no client
-    account (and, with email=None, no email on file)."""
+    account (and, with email=None, no email on file) — and so no thread it
+    was written in either."""
     from app.db.models import Booking
 
     db = session_factory()
     booking = db.query(Booking).filter(Booking.booking_id == booking_id).one()
     booking.user_id = None
+    booking.conversation_id = None
     if email != "keep":
         booking.guest_email = email
     db.commit()

@@ -1109,6 +1109,8 @@ def _delete_bundle_cascade(bundle: Bundle, db: Session) -> None:
         if still_referenced == 0:
             event = db.query(Event).filter(Event.event_id == event_id).first()
             if event:
+                from app.services.conversation_service import detach_events
+                detach_events([event.event_id], db)
                 db.delete(event)
 
 
@@ -1228,6 +1230,8 @@ def cleanup_legacy_bundle_event_data(*, db: Session, dry_run: bool = True, stale
             continue
         report["orphan_ai_events"].append({"event_id": event.event_id, "name": event.name})
         if not dry_run:
+            from app.services.conversation_service import detach_events
+            detach_events([event.event_id], db)
             db.delete(event)
 
     # ── 2. Abandoned comparison drafts ────────────────────────────────

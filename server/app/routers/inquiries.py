@@ -39,6 +39,9 @@ class InquiryRequest(BaseModel):
     location_zip: Optional[str] = Field(default=None, max_length=10)
     # One of the vendor's packages, or null for "not sure yet".
     service_id: Optional[str] = Field(default=None, max_length=36)
+    # Which of the client's events this is for, or null for "not for an
+    # event yet" (DECISIONS #61). Picks the thread it goes to.
+    event_id: Optional[str] = Field(default=None, max_length=36)
     guest_count: Optional[int] = None
     # When it starts and ends, "HH:MM" (#58). Optional, together or not at all.
     time_start: Optional[str] = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
