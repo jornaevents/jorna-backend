@@ -106,6 +106,12 @@ CLOUDFLARE_TURN_API_TOKEN: str | None = (os.getenv("CLOUDFLARE_TURN_API_TOKEN") 
 # Which wording of the recording consent a person agreed to. Bump it when the
 # text in the web apps changes, so each consent record names what was shown.
 CALL_CONSENT_VERSION = "2026-12-03"
+# Speech to text for recorded calls (DECISIONS #63): Groq's hosted Whisper.
+# Unset, recorded calls wait as pending until it is.
+GROQ_API_KEY: str | None = (os.getenv("GROQ_API_KEY") or "").strip() or None
+GROQ_TRANSCRIBE_MODEL: str = os.getenv("GROQ_TRANSCRIBE_MODEL", "whisper-large-v3-turbo").strip()
+# The private Supabase Storage bucket call audio waits in until transcribed.
+CALL_AUDIO_BUCKET: str = os.getenv("CALL_AUDIO_BUCKET", "call-audio").strip()
 # A fixed code the staging E2E suite signs with, since it can't read email.
 # Ignored in Railway's production environment whatever it's set to.
 SIGNING_TEST_CODE: str = (

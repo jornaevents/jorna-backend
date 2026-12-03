@@ -1456,3 +1456,20 @@ ahead, unrecorded. A call rings for a minute before it's missed, and one nobody 
 after four hours; a sweep every 15 seconds does both. Off behind `CALLS_ENABLED` until the
 legal review of recording consent is done.
 
+## 63. Call recordings become private transcripts (2026-12-03)
+
+Step 3 of voice calls. On a call both people agreed to record (#62), each browser records only
+its own microphone and uploads it in pieces during the call (`POST /calls/{id}/chunks`), so
+every line's speaker is exact without guessing who spoke. The audio waits in a private Supabase
+Storage bucket (`CALL_AUDIO_BUCKET`, default `call-audio`). Once the call has ended and both
+sides have said they're done, or three minutes have passed, a job sends each side to Groq's
+hosted Whisper, puts the two sides' lines in order by when each recorder started, stores them as
+numbered segments, and deletes the audio. Rate limits and outages back off and retry (eight
+tries); anything else fails the transcript and still deletes the audio. Without `GROQ_API_KEY`
+a recorded call waits.
+
+No endpoint returns a transcript: it exists only to produce contract findings (step 5). Each
+contract version sent in the thread deletes the thread's transcripts and any audio still
+waiting, so a call between versions helps only with the next one. Deleting a booking's threads
+or an account deletes their calls first, since calls point at both.
+
