@@ -94,6 +94,18 @@ FIELD_NEGOTIATION: bool = os.getenv("FIELD_NEGOTIATION", "false").strip().lower(
 # (docs/DECISIONS.md #27). Off until the web page that asks for them ships;
 # while off, whatever a page sends is still checked and recorded.
 SIGNING_REQUIRE_CODE: bool = os.getenv("SIGNING_REQUIRE_CODE", "false").strip().lower() == "true"
+
+# Audio calls inside a vendor–client chat (DECISIONS #62). Off until the legal
+# review of recording consent is done; the endpoints answer 404 meanwhile.
+CALLS_ENABLED: bool = os.getenv("CALLS_ENABLED", "false").strip().lower() == "true"
+# Cloudflare Realtime TURN, for calls on networks that block a direct
+# connection. The key stays here; each call gets short-lived credentials.
+# Unset, calls fall back to STUN alone, which works on most networks.
+CLOUDFLARE_TURN_KEY_ID: str | None = (os.getenv("CLOUDFLARE_TURN_KEY_ID") or "").strip() or None
+CLOUDFLARE_TURN_API_TOKEN: str | None = (os.getenv("CLOUDFLARE_TURN_API_TOKEN") or "").strip() or None
+# Which wording of the recording consent a person agreed to. Bump it when the
+# text in the web apps changes, so each consent record names what was shown.
+CALL_CONSENT_VERSION = "2026-12-03"
 # A fixed code the staging E2E suite signs with, since it can't read email.
 # Ignored in Railway's production environment whatever it's set to.
 SIGNING_TEST_CODE: str = (

@@ -36,7 +36,7 @@ from app.db.database import Base, engine, get_db
 from app.db import models  # noqa: F401 -- registers tables with Base
 from app.models.schemas import VendorCategory
 from app.dependencies import get_current_user
-from app.routers import admin, usage, bundles, calendar, bookings, change_requests, chatbot, checkin, contract_documents, contracts, conversations, countersign, email_verification, events, feed, guest_bookings, guests, inquiries, registry, saved_packages, saved_vendors, taxonomy, messages, moderation, negotiations, notifications, users, vendors, services, payments, reviews
+from app.routers import admin, usage, bundles, calls, calendar, bookings, change_requests, chatbot, checkin, contract_documents, contracts, conversations, countersign, email_verification, events, feed, guest_bookings, guests, inquiries, registry, saved_packages, saved_vendors, taxonomy, messages, moderation, negotiations, notifications, users, vendors, services, payments, reviews
 from app.services.auth_service import (
     AuthError,
     register_user,
@@ -216,6 +216,9 @@ _CHECKIN_REMINDER_INTERVAL_SECONDS = 5 * 60
 # that the digest still reads as "new," long enough that a real conversation
 # reads as one email rather than several.
 _MESSAGE_DIGEST_INTERVAL_SECONDS = 20 * 60
+# Calls ring for a minute (call_service.RING_SECONDS); a sweep this often
+# turns an unanswered one into a missed call within seconds of the minute.
+_CALL_SWEEP_INTERVAL_SECONDS = 15
 _PAYMENT_REMINDER_INTERVAL_SECONDS = 60 * 60  # hourly
 _CALENDAR_CHANNEL_RENEWAL_INTERVAL_SECONDS = 24 * 60 * 60  # daily
 _CALENDAR_BUSY_RESYNC_INTERVAL_SECONDS = 4 * 60 * 60  # every 4 hours
@@ -304,6 +307,26 @@ async def _periodic_payment_reminders():
         except Exception as exc:
             logger.warning("Payment reminder sweep failed: %s", exc)
         await asyncio.sleep(_PAYMENT_REMINDER_INTERVAL_SECONDS)
+
+
+async def _periodic_call_sweep():
+    """Mark unanswered calls missed and abandoned ones ended (DECISIONS #62),
+    and tell whoever has the chat open. Without it a call nobody answered
+    would ring on the card until someone opened the thread."""
+    from app.db.database import SessionLocal
+    from app.services.call_service import sweep
+    from app.services.ws_manager import manager
+
+    while True:
+        try:
+            with SessionLocal() as session:
+                changed = sweep(session)
+            for conversation_id, frames in changed:
+                for frame in frames:
+                    await manager.broadcast(conversation_id, frame)
+        except Exception as exc:
+            logger.warning("Call sweep failed: %s", exc)
+        await asyncio.sleep(_CALL_SWEEP_INTERVAL_SECONDS)
 
 
 async def _periodic_message_digests():
@@ -431,6 +454,7 @@ async def lifespan(app: FastAPI):
         asyncio.create_task(_periodic_token_cleanup()),
         asyncio.create_task(_periodic_checkin_reminders()),
         asyncio.create_task(_periodic_message_digests()),
+        asyncio.create_task(_periodic_call_sweep()),
         asyncio.create_task(_periodic_payment_reminders()),
         asyncio.create_task(_periodic_calendar_channel_renewal()),
         asyncio.create_task(_periodic_calendar_busy_resync()),
@@ -490,6 +514,7 @@ app.include_router(saved_vendors.router)
 app.include_router(saved_packages.router)
 app.include_router(registry.router)
 app.include_router(usage.router)
+app.include_router(calls.router)
 
 app.add_middleware(
     CORSMiddleware,

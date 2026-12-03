@@ -1053,6 +1053,43 @@ class Conversation(Base):
     created_at = Column(DateTime, nullable=False)
 
 
+class Call(Base):
+    """An audio call between the two people in a vendor–client thread (0096,
+    DECISIONS #62). The audio goes browser to browser; the server only rings,
+    relays the connection setup and keeps this record."""
+    __tablename__ = "calls"
+
+    call_id = Column(String(36), primary_key=True, default=uuid_str)
+    conversation_id = Column(String(36), ForeignKey("conversations.conversation_id"), nullable=False, index=True)
+    caller_user_id = Column(String(36), ForeignKey("users.user_id"), nullable=False)
+    callee_user_id = Column(String(36), ForeignKey("users.user_id"), nullable=False)
+    # ringing | live | ended | declined | missed
+    status = Column(String(16), nullable=False, default="ringing")
+    # Both people agreed to recording. Decided when the call is answered and
+    # never changed after: a recording either has both agreements or doesn't exist.
+    recording = Column(Boolean, nullable=False, default=False, server_default=false())
+    # The call card in the thread, updated as the call moves on.
+    message_id = Column(String(36), nullable=True)
+    created_at = Column(DateTime, nullable=False)
+    answered_at = Column(DateTime, nullable=True)
+    ended_at = Column(DateTime, nullable=True)
+    ended_by_user_id = Column(String(36), nullable=True)
+
+
+class CallConsent(Base):
+    """One person's answer to "this call will be recorded" (0096): what they
+    chose, when, and which wording they were shown."""
+    __tablename__ = "call_consents"
+    __table_args__ = (UniqueConstraint("call_id", "user_id", name="uq_call_consent"),)
+
+    consent_id = Column(String(36), primary_key=True, default=uuid_str)
+    call_id = Column(String(36), ForeignKey("calls.call_id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String(36), ForeignKey("users.user_id"), nullable=False)
+    agreed = Column(Boolean, nullable=False)
+    consent_version = Column(String(32), nullable=False)
+    created_at = Column(DateTime, nullable=False)
+
+
 class ConversationMember(Base):
     __tablename__ = "conversation_members"
     __table_args__ = (UniqueConstraint("conversation_id", "user_id", name="uq_conv_member"),)

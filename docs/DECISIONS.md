@@ -1435,3 +1435,23 @@ A plan chat's event is its plan's, read at the time, so moving a plan to another
 chat. The category is the booked package's, else the package the inquiry asked about, else the
 vendor's own. Deleting an event keeps its chats, with no event.
 
+## 62. Audio calls in a vendor–client chat (2026-12-03)
+
+Vendors and clients can call each other from their chat, audio only, so a call's details can
+later become contract suggestions (step 1 of the voice-calls plan; steps 3 and 5 add the
+transcript and the findings). The audio goes browser to browser over WebRTC: every call has
+exactly two people, so no media server is needed and calling costs nothing. The server rings
+(a `call` card in the thread, updated as the call moves on, and a push notification), keeps a
+record of each call, relays the connection setup (`call_signal` frames on the conversation's
+socket) and hands out short-lived Cloudflare TURN credentials for networks that block a
+direct link, falling back to STUN when no key is set or Cloudflare doesn't answer.
+
+Either side may call, and only once the client has sent the inquiry form in that thread (#54):
+before it, a vendor could ring someone who only asked a question. One ringing or live call per
+thread. Each person answers "this call will be recorded" before audio connects, the caller when
+calling and the other side when answering, and each answer is stored with the wording's version
+(`CALL_CONSENT_VERSION`). A call records only if both agreed; a decline still lets the call go
+ahead, unrecorded. A call rings for a minute before it's missed, and one nobody hung up ends
+after four hours; a sweep every 15 seconds does both. Off behind `CALLS_ENABLED` until the
+legal review of recording consent is done.
+
