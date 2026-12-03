@@ -35,7 +35,7 @@ real files:
 | --- | --- | --- |
 | Email (Resend) | `RESEND_API_KEY` | No emails sent; flows that email still succeed |
 | Push (Firebase) | `FIREBASE_CREDENTIALS_JSON` | No push notifications |
-| File uploads (Supabase Storage) | `SUPABASE_SERVICE_KEY` | Uploads return a 500 "not configured" error |
+| File uploads (Supabase Storage) | `SUPABASE_SECRET_KEY` (a `sb_secret_…` key), or the legacy `SUPABASE_SERVICE_KEY` | Uploads return a 500 "not configured" error |
 | Google Calendar | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI`, `GOOGLE_CALENDAR_WEBHOOK_URL` | Calendar connect fails |
 | Chatbot (OpenRouter) | `OPENROUTER_API_KEY` | Bundle-builder chat fails; add a separate spend-limited key if needed |
 | Stripe | `STRIPE_*`, `ESCROW_ENABLED=false` | Same as production: no escrow |
@@ -80,7 +80,7 @@ Run these yourself; `railway login` and `link` open a browser or prompt.
    Then **delete** from staging's `Desiconnect` variables everything in the
    table above that was copied from production
    (`railway variable delete <KEY> --service Desiconnect --environment staging`),
-   plus `RESEND_API_KEY`, `SUPABASE_SERVICE_KEY`, `STRIPE_*` and
+   plus `RESEND_API_KEY`, `SUPABASE_SECRET_KEY`, `STRIPE_*` and
    `INITIAL_ADMIN_EMAIL` if present. Check names only — never print values:
    `railway variables … --kv` shows raw secrets, and multi-line ones like
    `FIREBASE_CREDENTIALS_JSON` defeat any `sed` mask. For the database, a
