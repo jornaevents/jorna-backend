@@ -1545,7 +1545,28 @@ the free tier a rate limit is a retry, never a bill. The checks in code (#64) ar
 same whichever model answers. Each retry is now logged with its reason, so a refused key
 shows in the logs at the first attempt instead of the last.
 
-## 68. One pricer, and included hours are priced (2026-12-03)
+## 68. Calls are recorded by default, with a notice and an opt-out (2026-12-04)
+
+Replaces the per-call consent question of #62. The owner chose, and treats as approved by
+legal, that the Terms of Service and Privacy Policy say calls in Jorna chats are recorded
+and transcribed to suggest contract details. Instead of asking each person before audio
+connects:
+
+- Calls are recorded unless someone opts out. `consent` on start and answer defaults to
+  true; false is an opt-out.
+- Every call shows the notice "This call is recorded and transcribed": on the incoming
+  call before answering, and on the call bar while it rings and runs, beside a
+  "Recording" label. Staying on the call after it is the consent the Terms describe;
+  each person's consent row names the notice version (`CALL_CONSENT_VERSION`).
+- Either person can stop recording at any time while it rings or runs
+  (`POST /calls/{id}/stop-recording`). The call goes on unrecorded, audio already
+  uploaded is deleted, there's no transcript, and recording doesn't restart.
+
+The Terms and Privacy Policy are still drafts (`drafts/` in the web repo; /terms/ and
+/privacy/ answer 404), so until they're published the per-call notice is the only notice
+anyone gets.
+
+## 69. One pricer, and included hours are priced (2026-12-03)
 
 What a package costs for one function is worked out in one place,
 `app/services/pricing.py` (PR 1 of the Suggest vendors v2 plan). `estimate_amount_cents`
