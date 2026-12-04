@@ -270,3 +270,34 @@ def test_a_fixed_relay_when_no_cloudflare_key(world, monkeypatch):
     # Half-set is no relay, not a broken one.
     monkeypatch.setattr(config, "TURN_CREDENTIAL", None)
     assert call_service.ice_servers() == [call_service.STUN]
+
+
+def test_an_answered_call_that_never_connects_ends_and_frees_the_chat(world):
+    _inquire(world)
+    call_id = _start(world).json()["call"]["call_id"]
+    _as(world, "vendor_user", f"/calls/{call_id}/answer", {"consent": True})
+    db = world["db"]
+    call = db.query(Call).filter(Call.call_id == call_id).first()
+    call.answered_at = call.answered_at - call_service.NEVER_CONNECTED - timedelta(seconds=5)
+    db.commit()
+    # A new call clears the stuck one instead of being refused.
+    res = _start(world)
+    assert res.status_code == 201, res.text
+    db.expire_all()
+    assert db.query(Call).filter(Call.call_id == call_id).first().status == "ended"
+
+
+def test_a_connected_call_stays_live(world):
+    _inquire(world)
+    call_id = _start(world).json()["call"]["call_id"]
+    _as(world, "vendor_user", f"/calls/{call_id}/answer", {"consent": True})
+    res = _as(world, "host", f"/calls/{call_id}/connected")
+    assert res.status_code == 200 and res.json()["call"]["connected_at"]
+    assert _as(world, "stranger", f"/calls/{call_id}/connected").status_code == 404
+    db = world["db"]
+    call = db.query(Call).filter(Call.call_id == call_id).first()
+    call.answered_at = call.answered_at - call_service.NEVER_CONNECTED - timedelta(seconds=5)
+    db.commit()
+    assert call_service.sweep(db) == []
+    db.expire_all()
+    assert db.query(Call).filter(Call.call_id == call_id).first().status == "live"

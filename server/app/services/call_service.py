@@ -36,6 +36,10 @@ logger = logging.getLogger(__name__)
 RING_SECONDS = 60
 # A call nobody hung up (both tabs closed mid-call) is ended after this.
 MAX_CALL = timedelta(hours=4)
+# Answered, but the browsers never reported the audio connected (they couldn't
+# reach each other, or a tab closed mid-setup): ended after this, so the chat
+# isn't blocked for MAX_CALL (DECISIONS #66). The apps give up after 30s.
+NEVER_CONNECTED = timedelta(minutes=2)
 # Connection setup is small: an offer, an answer, ICE candidates.
 MAX_SIGNAL_BYTES = 64 * 1024
 # How long a call's TURN credentials last; a call outlives MAX_CALL rarely.
@@ -104,6 +108,7 @@ def call_dict(call: Call) -> dict:
         "message_id": call.message_id,
         "created_at": call.created_at.isoformat(),
         "answered_at": call.answered_at.isoformat() if call.answered_at else None,
+        "connected_at": call.connected_at.isoformat() if call.connected_at else None,
         "ended_at": call.ended_at.isoformat() if call.ended_at else None,
         "duration_seconds": _duration(call),
     }
@@ -159,6 +164,11 @@ def _expire(call: Call, db: Session) -> list[dict]:
     if call.status == "ringing" and now - call.created_at > timedelta(seconds=RING_SECONDS):
         call.status, call.ended_at = "missed", now
     elif call.status == "live" and call.answered_at and now - call.answered_at > MAX_CALL:
+        call.status, call.ended_at = "ended", now
+    elif (
+        call.status == "live" and call.answered_at and not call.connected_at
+        and now - call.answered_at > NEVER_CONNECTED
+    ):
         call.status, call.ended_at = "ended", now
     else:
         return []
@@ -345,6 +355,17 @@ def end_call(*, call_id: str, user_id: str, db: Session) -> tuple[dict, list[dic
     call.ended_at, call.ended_by_user_id = _now(), user_id
     db.commit()
     frames += _frames(call, call.status, _refresh_card(call, db))
+    return {"call": call_dict(call)}, frames
+
+
+def mark_connected(*, call_id: str, user_id: str, db: Session) -> tuple[dict, list[dict]]:
+    """A browser's audio connected. Recorded once; a call that never gets
+    here is ended after NEVER_CONNECTED."""
+    call = _call_for(call_id, user_id, db)
+    frames = _expire(call, db)
+    if call.status == "live" and not call.connected_at:
+        call.connected_at = _now()
+        db.commit()
     return {"call": call_dict(call)}, frames
 
 

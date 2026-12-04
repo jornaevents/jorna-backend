@@ -135,6 +135,14 @@ async def end_call_route(call_id: str, current_user=Depends(get_current_user), d
     return await _run(call_service.end_call, call_id=call_id, user_id=current_user.user_id, db=db)
 
 
+@router.post("/calls/{call_id}/connected", summary="The call's audio connected")
+async def connected_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    """Either browser says the audio connected. A call answered but never
+    connected is ended after two minutes, so it can't block the chat."""
+    _enabled()
+    return await _run(call_service.mark_connected, call_id=call_id, user_id=current_user.user_id, db=db)
+
+
 @router.post("/calls/{call_id}/chunks", summary="Upload a piece of my recording")
 async def upload_chunk_route(
     call_id: str,
