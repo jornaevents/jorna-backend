@@ -1499,7 +1499,53 @@ whole transcript. They're deleted with the transcripts when a contract version i
 behind `CALL_FINDINGS_ENABLED` until the evaluation set (`server/eval/call_findings`,
 `scripts/eval_call_findings.py`) scores well; until then transcripts wait as pending.
 
-## 65. One pricer, and included hours are priced (2026-12-03)
+## 65. A fixed TURN relay with no card on file (2026-12-03)
+
+Calls between two different networks often need a TURN relay: on staging, two devices on
+different networks exchanged the whole connection setup and still dropped, because no relay
+was set. Cloudflare's TURN is free up to 1,000 GB a month, then billed per GB, and its spending
+limits don't cover TURN, so nothing guarantees a card on file is never charged. A relay whose
+free tier needs no card (ExpressTURN, Metered Open Relay) can never bill: when its allowance
+runs out it stops relaying, and calls fall back to connecting directly, which most networks
+allow.
+
+So the backend also takes a fixed relay: `TURN_URLS` (comma-separated), `TURN_USERNAME` and
+`TURN_CREDENTIAL`, handed to both browsers next to STUN when no Cloudflare key is set (or when
+Cloudflare doesn't answer). All three must be set, or there's no relay. These free tiers use
+one long-lived username and password, so it reaches the browsers of people in a call. That's
+how such relays work, and the most anyone can do with it is spend the free allowance.
+
+## 66. A call that never connects doesn't block the chat (2026-12-03)
+
+On staging, a call was answered but the two browsers never connected, and neither
+hung it up on the server (a tab closed or refreshed mid-setup). The server kept it
+live for the four-hour limit, and since a chat holds one call at a time, nobody
+could call again. Now:
+
+- Each browser reports when its audio connects (`POST /calls/{id}/connected`,
+  stored as `calls.connected_at`).
+- A call answered but not connected within two minutes is ended, by the
+  15-second sweep or when anyone starts a new call in the chat.
+- The apps give up on their own after 30 seconds of "Connecting…".
+- A chat showing a call that this window isn't part of offers to end it and
+  call again. There's no rejoin: a fresh call is simpler and as quick.
+
+## 67. Call findings can run on Groq's free tier (2026-12-03)
+
+Staging's OpenRouter key has a $0 limit and no credits, so every findings request was
+refused ("Key limit exceeded"), and Llama 3.3 has no free version on OpenRouter any more.
+Paying needs a card on file, which the user wants to avoid (as with the call relay,
+#65). Groq's free tier needs no card and staging already has its key for
+transcription. Groq no longer offers Llama 3.3, but it enforces strict JSON schemas for
+`openai/gpt-oss-120b`, which is what the findings need (#64).
+
+So `CALL_FINDINGS_PROVIDER` picks who runs the model: `openrouter` (the default, Llama
+3.3) or `groq` (`openai/gpt-oss-120b` unless `CALL_FINDINGS_MODEL` says otherwise). On
+the free tier a rate limit is a retry, never a bill. The checks in code (#64) are the
+same whichever model answers. Each retry is now logged with its reason, so a refused key
+shows in the logs at the first attempt instead of the last.
+
+## 68. One pricer, and included hours are priced (2026-12-03)
 
 What a package costs for one function is worked out in one place,
 `app/services/pricing.py` (PR 1 of the Suggest vendors v2 plan). `estimate_amount_cents`
@@ -1518,4 +1564,3 @@ the vendor set on the package. Hours still unknown means no total, as before.
 `performer` was already a stored unit (`ck_services_price_unit`); only
 `canonical_price_unit`'s docstring said four. Not covered yet: add-ons, travel fees,
 tax and catering minimums.
-

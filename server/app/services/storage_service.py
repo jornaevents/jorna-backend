@@ -33,14 +33,25 @@ class StorageError(Exception):
         super().__init__(detail)
 
 
+def storage_key() -> str:
+    """The server's Supabase key: a secret key (`sb_secret_…`, as
+    SUPABASE_SECRET_KEY) or the legacy service_role key (SUPABASE_SERVICE_KEY)."""
+    return (os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_KEY") or "").strip()
+
+
 def _storage_headers() -> dict:
-    key = os.environ.get("SUPABASE_SERVICE_KEY", "")
+    key = storage_key()
     if not key:
-        raise StorageError(500, "Server is not configured for file uploads (missing SUPABASE_SERVICE_KEY)")
-    return {
-        "Authorization": f"Bearer {key}",
-        "apikey": key,
-    }
+        raise StorageError(
+            500, "Server is not configured for file uploads (missing SUPABASE_SECRET_KEY or SUPABASE_SERVICE_KEY)"
+        )
+    headers = {"apikey": key}
+    # The legacy service_role key is a JWT and also goes as a bearer token.
+    # A new secret key isn't one: sent as a bearer token, Supabase tries to
+    # read it as a JWT and refuses the request ("Invalid JWT").
+    if key.count(".") == 2 and not key.startswith("sb_"):
+        headers["Authorization"] = f"Bearer {key}"
+    return headers
 
 
 def upload_avatar(*, user_id: str, file_bytes: bytes, content_type: str) -> str:
@@ -112,7 +123,7 @@ def delete_service_image(image_url: str) -> None:
     if not image_url or "/storage/v1/object/public/" not in image_url:
         return
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
-    if not supabase_url or not os.environ.get("SUPABASE_SERVICE_KEY", ""):
+    if not supabase_url or not storage_key():
         return
     try:
         marker = f"/storage/v1/object/public/{SERVICE_IMAGE_BUCKET}/"
@@ -250,7 +261,7 @@ def delete_service_video(video_url: str) -> None:
     if not video_url or "/storage/v1/object/public/" not in video_url:
         return
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
-    if not supabase_url or not os.environ.get("SUPABASE_SERVICE_KEY", ""):
+    if not supabase_url or not storage_key():
         return
     try:
         marker = f"/storage/v1/object/public/{SERVICE_VIDEO_BUCKET}/"
@@ -269,7 +280,7 @@ def delete_avatar(pfp_url: Optional[str]) -> None:
     if not pfp_url or "/storage/v1/object/public/" not in pfp_url:
         return
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
-    if not supabase_url or not os.environ.get("SUPABASE_SERVICE_KEY", ""):
+    if not supabase_url or not storage_key():
         return
 
     try:

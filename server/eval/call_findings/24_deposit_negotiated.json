@@ -1,0 +1,75 @@
+{
+  "name": "Deposit negotiated down (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-09-25",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 300,
+    "package_id": "pkg-cater-grand",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-cater-grand",
+      "name": "Grand Celebration Menu",
+      "price": 72,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-chaat",
+          "name": "Live chaat station",
+          "price": 9,
+          "unit": "person"
+        },
+        {
+          "id": "addon-dessert",
+          "name": "Dessert bar",
+          "price": 6,
+          "unit": "person"
+        }
+      ]
+    },
+    {
+      "id": "pkg-cater-classic",
+      "name": "Classic Buffet",
+      "price": 55,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "vendor",
+      "at": "0:04",
+      "text": "Normally we ask for 50% up front."
+    },
+    {
+      "speaker": "client",
+      "at": "0:08",
+      "text": "Could we do 25%? We have a lot of deposits this month."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:13",
+      "text": "I can meet you at 30%."
+    },
+    {
+      "speaker": "client",
+      "at": "0:16",
+      "text": "30% works, thank you."
+    }
+  ],
+  "expected": [
+    {
+      "field": "deposit",
+      "value": "30",
+      "status": "agreed"
+    }
+  ]
+}

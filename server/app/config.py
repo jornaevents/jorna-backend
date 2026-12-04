@@ -103,6 +103,15 @@ CALLS_ENABLED: bool = os.getenv("CALLS_ENABLED", "false").strip().lower() == "tr
 # Unset, calls fall back to STUN alone, which works on most networks.
 CLOUDFLARE_TURN_KEY_ID: str | None = (os.getenv("CLOUDFLARE_TURN_KEY_ID") or "").strip() or None
 CLOUDFLARE_TURN_API_TOKEN: str | None = (os.getenv("CLOUDFLARE_TURN_API_TOKEN") or "").strip() or None
+# Or a relay with a fixed username and password (ExpressTURN, Metered Open
+# Relay: free tiers with no card on file, so they can never bill; DECISIONS
+# #65). Used when no Cloudflare key is set. TURN_URLS is comma-separated,
+# e.g. "turn:relay1.expressturn.com:3478,turns:relay1.expressturn.com:443".
+# The password reaches the browsers of people in a call: that's how these
+# relays work, and the most it allows is spending the free allowance.
+TURN_URLS: list[str] = [u.strip() for u in (os.getenv("TURN_URLS") or "").split(",") if u.strip()]
+TURN_USERNAME: str | None = (os.getenv("TURN_USERNAME") or "").strip() or None
+TURN_CREDENTIAL: str | None = (os.getenv("TURN_CREDENTIAL") or "").strip() or None
 # Which wording of the recording consent a person agreed to. Bump it when the
 # text in the web apps changes, so each consent record names what was shown.
 CALL_CONSENT_VERSION = "2026-12-03"
@@ -115,7 +124,12 @@ CALL_AUDIO_BUCKET: str = os.getenv("CALL_AUDIO_BUCKET", "call-audio").strip()
 # Contract findings from call transcripts (DECISIONS #64). Off until the
 # evaluation set shows they're accurate; transcripts wait as pending until on.
 CALL_FINDINGS_ENABLED: bool = os.getenv("CALL_FINDINGS_ENABLED", "false").strip().lower() == "true"
-CALL_FINDINGS_MODEL: str = os.getenv("CALL_FINDINGS_MODEL", "meta-llama/llama-3.3-70b-instruct").strip()
+# Who runs the model (DECISIONS #67): "openrouter" (Llama 3.3, needs credits)
+# or "groq" (gpt-oss-120b on Groq's free tier, no card; GROQ_API_KEY).
+CALL_FINDINGS_PROVIDER: str = os.getenv("CALL_FINDINGS_PROVIDER", "openrouter").strip().lower()
+CALL_FINDINGS_MODEL: str = (os.getenv("CALL_FINDINGS_MODEL") or "").strip() or (
+    "openai/gpt-oss-120b" if CALL_FINDINGS_PROVIDER == "groq" else "meta-llama/llama-3.3-70b-instruct"
+)
 # A fixed code the staging E2E suite signs with, since it can't read email.
 # Ignored in Railway's production environment whatever it's set to.
 SIGNING_TEST_CODE: str = (

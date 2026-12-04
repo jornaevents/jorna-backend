@@ -21,3 +21,20 @@ def test_the_example_case_loads_and_scores():
     findings = [c for c in (check(f, ctx) for f in raw) if c]
     counts = score(case, findings)
     assert counts == {"correct": 3, "wrong": 1, "missing": 1, "extra": 1}
+
+
+def test_free_text_is_matched_loosely_and_every_case_loads():
+    from scripts.eval_call_findings import _same
+
+    assert _same("location", "The Marigold Banquet Hall, Edison", "The Marigold Banquet Hall in Edison, NJ") is True
+    assert _same("location", "The Marigold Banquet Hall, Edison", "Edison") is True
+    assert _same("location", "The Marigold Banquet Hall, Edison", "Royal Albert's Palace") is False
+    assert _same("location", "Royal Albert's Palace, Fords", "royal albert s palace fords") is True
+    assert _same("special_request", "Organic henna only", "Only natural organic henna, no black henna") is True
+    assert _same("special_request", "Bring havan samagri", "bring havan samagri") is True
+    assert _same("guests", "150", "150.0") is False
+    cases = sorted(Path("eval/call_findings").glob("*.json"))
+    assert len(cases) >= 25
+    for path in cases:
+        case = json.loads(path.read_text())
+        assert context(case).lines and isinstance(case["expected"], list)

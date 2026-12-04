@@ -1,0 +1,75 @@
+{
+  "name": "Date still open; guests settled (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": null,
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 150,
+    "package_id": "pkg-cater-classic",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-cater-grand",
+      "name": "Grand Celebration Menu",
+      "price": 72,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": [
+        {
+          "id": "addon-chaat",
+          "name": "Live chaat station",
+          "price": 9,
+          "unit": "person"
+        },
+        {
+          "id": "addon-dessert",
+          "name": "Dessert bar",
+          "price": 6,
+          "unit": "person"
+        }
+      ]
+    },
+    {
+      "id": "pkg-cater-classic",
+      "name": "Classic Buffet",
+      "price": 55,
+      "unit": "person",
+      "included_hours": null,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "We're deciding between late April or early May, not sure yet."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:09",
+      "text": "Let me know once you pick, I'm open most weekends then."
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "Guest count is 175 though."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:17",
+      "text": "175, perfect."
+    }
+  ],
+  "expected": [
+    {
+      "field": "guests",
+      "value": "175",
+      "status": "agreed"
+    }
+  ]
+}

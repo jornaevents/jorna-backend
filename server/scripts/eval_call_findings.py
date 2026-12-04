@@ -12,10 +12,11 @@ doesn't fit.
 
 import json
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
-from app.services.call_findings import Line, ThreadContext, default_model, extract
+from app.services.call_findings import Line, RetryLater, ThreadContext, default_model, extract
 
 
 def _ms(at: str) -> int:
@@ -34,6 +35,24 @@ def context(case: dict) -> ThreadContext:
     )
 
 
+# Said in people's own words, so matched loosely: every word of one (leaving
+# out filler) is in the other, ignoring case and punctuation. Everything else
+# must match exactly.
+LOOSE = ("location", "special_request")
+FILLER = {"the", "a", "an", "in", "at", "of", "to", "and", "please", "nj"}
+
+
+def _words(text: str) -> set[str]:
+    return set("".join(ch.lower() if ch.isalnum() else " " for ch in text).split()) - FILLER
+
+
+def _same(field: str, expected: str, got: str) -> bool:
+    if field in LOOSE:
+        a, b = _words(expected), _words(got)
+        return bool(a and b) and (a <= b or b <= a)
+    return expected == got
+
+
 def score(case: dict, findings) -> Counter:
     got: dict[str, list] = {}
     for f in findings:
@@ -46,7 +65,7 @@ def score(case: dict, findings) -> Counter:
     for e in case["expected"]:
         expected_fields.add(e["field"])
         found = got.get(e["field"], [])
-        if (e["value"], e["status"]) in found:
+        if any(_same(e["field"], e["value"], value) and status == e["status"] for value, status in found):
             counts["correct"] += 1
         elif found:
             counts["wrong"] += 1
@@ -60,6 +79,18 @@ def score(case: dict, findings) -> Counter:
     return counts
 
 
+def _extract_patiently(ctx, model, tries: int = 6):
+    """Free tiers (Groq's) limit tokens per minute: a rate limit waits and
+    tries again rather than failing the case."""
+    for attempt in range(tries):
+        try:
+            return extract(ctx, model)
+        except RetryLater:
+            if attempt == tries - 1:
+                raise
+            time.sleep(20 * (attempt + 1))
+
+
 def main(folder: str) -> int:
     model = default_model()
     total: Counter = Counter()
@@ -67,7 +98,7 @@ def main(folder: str) -> int:
         case = json.loads(path.read_text())
         print(f"{path.name}: {case.get('name', '')}")
         try:
-            findings, questions = extract(context(case), model)
+            findings, questions = _extract_patiently(context(case), model)
         except Exception as exc:  # noqa: BLE001 — a failed case is a result too
             print(f"    failed: {exc}")
             total["failed_cases"] += 1

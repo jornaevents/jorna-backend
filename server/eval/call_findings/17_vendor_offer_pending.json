@@ -1,0 +1,66 @@
+{
+  "name": "Vendor suggests an add-on; client undecided (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-07-24",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 200,
+    "package_id": "pkg-video-film",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-video-film",
+      "name": "Cinematic Film",
+      "price": 4800,
+      "unit": "event",
+      "included_hours": 10,
+      "add_ons": [
+        {
+          "id": "addon-drone",
+          "name": "Drone footage",
+          "price": 600,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "vendor",
+      "at": "0:04",
+      "text": "For an outdoor ceremony I'd really recommend the drone footage, it's $600."
+    },
+    {
+      "speaker": "client",
+      "at": "0:10",
+      "text": "Hmm, let us think about it."
+    },
+    {
+      "speaker": "client",
+      "at": "0:14",
+      "text": "But yes to the Cinematic Film."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:17",
+      "text": "Great, Cinematic Film it is."
+    }
+  ],
+  "expected": [
+    {
+      "field": "addon",
+      "value": "addon-drone",
+      "status": "proposed_by_vendor"
+    },
+    {
+      "field": "package",
+      "value": "pkg-video-film",
+      "status": "agreed"
+    }
+  ]
+}

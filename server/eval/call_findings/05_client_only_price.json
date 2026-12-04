@@ -1,0 +1,87 @@
+{
+  "name": "Client names a price; vendor doesn't agree (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-07-10",
+    "event_type": "Wedding",
+    "location": "Edison, NJ",
+    "guests": 150,
+    "package_id": "pkg-photo-day",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-photo-weekend",
+      "name": "Full Weekend Coverage",
+      "price": 5450,
+      "unit": "event",
+      "included_hours": 16,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        },
+        {
+          "id": "addon-second",
+          "name": "Second shooter",
+          "price": 900,
+          "unit": "event"
+        }
+      ]
+    },
+    {
+      "id": "pkg-photo-day",
+      "name": "Wedding Day Coverage",
+      "price": 3200,
+      "unit": "event",
+      "included_hours": 8,
+      "add_ons": [
+        {
+          "id": "addon-album",
+          "name": "Heirloom album",
+          "price": 650,
+          "unit": "event"
+        }
+      ]
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:04",
+      "text": "Could you do the Wedding Day Coverage for $2,500?"
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:10",
+      "text": "Hmm, I'd have to look at my calendar and costs, let me get back to you."
+    },
+    {
+      "speaker": "client",
+      "at": "0:16",
+      "text": "Sure. And it's still 150 guests."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:19",
+      "text": "Noted, 150."
+    }
+  ],
+  "expected": [
+    {
+      "field": "price",
+      "value": "2500/event",
+      "status": "proposed_by_client"
+    },
+    {
+      "field": "guests",
+      "value": "150",
+      "status": "agreed"
+    }
+  ]
+}

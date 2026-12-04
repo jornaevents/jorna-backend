@@ -22,4 +22,12 @@ A case:
   Values use the findings' formats ("2027-05-22", "16:00-22:00", "150",
   "5000/event", a package or add-on id for `package` and `addon`).
 
-`example_photographer.json` is a made-up example of the format, not a real call.
+`example_photographer.json` is a made-up example of the format. The numbered
+cases (`01_…` to `24_…`) were written by Claude to cover what the model must get
+right: per-event, per-person, per-hour and per-performer prices; values that
+change mid-call; a price only the client named; a spoken instruction aimed at the
+model; Hindi-English mixing; multi-day weddings; package swaps; deposit,
+cancellation and overtime terms; and a call with nothing to find. They are
+scripts, not recordings: add role-plays by real vendors and clients before
+trusting the score. `location` and `special_request` are matched loosely (either
+contains the other); everything else exactly.

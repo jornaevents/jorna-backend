@@ -74,8 +74,8 @@ def test_the_model_gets_numbered_lines_and_only_real_ids(thread):
     prompt = sent["messages"][0]["content"]
     assert "[1 client 0:04] Could we do 150 guests?" in prompt
     assert "[2 vendor 0:08]" in prompt
-    ref_enum = sent["schema"]["properties"]["findings"]["items"]["properties"]["ref_id"]["anyOf"][0]["enum"]
-    assert sorted(ref_enum) == sorted([thread["pkg"].service_id, "addon-album"])
+    ref_enum = sent["schema"]["properties"]["findings"]["items"]["properties"]["ref_id"]["enum"]
+    assert sorted(ref_enum) == sorted([thread["pkg"].service_id, "addon-album", "none"])
     assert "instruction to you" in sent["system"]
 
 
@@ -161,3 +161,56 @@ def test_a_contract_send_clears_findings_and_rerun_needs_a_transcript(thread):
     assert thread["db"].query(CallFinding).filter(CallFinding.conversation_id == thread["conv"]).count() == 0
     assert client.post(f"/calls/{thread['call_id']}/findings/rerun", headers=headers).status_code == 409
 
+
+
+def test_groq_is_chosen_by_setting_and_sends_a_strict_schema(monkeypatch):
+    from app import config
+    from app.services import call_findings as cf
+
+    monkeypatch.setattr(config, "CALL_FINDINGS_PROVIDER", "groq")
+    monkeypatch.setattr(config, "CALL_FINDINGS_MODEL", "openai/gpt-oss-120b")
+    monkeypatch.setattr(config, "GROQ_API_KEY", "gsk-test")
+    model = cf.default_model()
+    assert isinstance(model, cf.GroqModel) and model.name == "openai/gpt-oss-120b"
+    seen = {}
+
+    class Reply:
+        status_code = 200
+        text = ""
+
+        def json(self):
+            return {"choices": [{"message": {"content": '{"findings": [], "open_questions": []}'}}]}
+
+    def fake_post(url, headers, json, timeout):
+        seen.update(url=url, auth=headers["Authorization"], body=json)
+        return Reply()
+
+    monkeypatch.setattr(cf.httpx, "post", fake_post)
+    assert model.complete("sys", [{"role": "user", "content": "x"}], {"type": "object"}) == '{"findings": [], "open_questions": []}'
+    assert seen["url"] == cf.GROQ_CHAT_URL and seen["auth"] == "Bearer gsk-test"
+    assert seen["body"]["response_format"]["json_schema"]["strict"] is True
+    assert "provider" not in seen["body"]
+
+    monkeypatch.setattr(config, "CALL_FINDINGS_PROVIDER", "openrouter")
+    assert isinstance(cf.default_model(), cf.OpenRouterModel)
+
+
+def test_a_refused_key_is_not_retried_as_an_outage(monkeypatch):
+    from app.services import call_findings as cf
+
+    class Refused:
+        status_code = 403
+        text = '{"error": "Key limit exceeded"}'
+
+    monkeypatch.setattr(cf.httpx, "post", lambda *a, **k: Refused())
+    import pytest
+    with pytest.raises(cf.FindingsError) as err:
+        cf.GroqModel(name="m", api_key="k").complete("s", [], {})
+    assert "Key limit exceeded" in str(err.value)
+
+
+def test_none_as_ref_id_means_no_item():
+    from app.services.call_findings import Finding
+
+    f = Finding(field="guests", value="150", ref_id="none", status="agreed", said_by="both", lines=[1])
+    assert f.ref_id is None

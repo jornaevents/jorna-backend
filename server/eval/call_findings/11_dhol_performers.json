@@ -1,0 +1,69 @@
+{
+  "name": "Dhol: two performers for the baraat (role-played, written by Claude)",
+  "today": "2026-12-03",
+  "inquiry": {
+    "date": "2027-05-22",
+    "event_type": "Baraat",
+    "location": "Edison, NJ",
+    "guests": null,
+    "package_id": "pkg-dhol-baraat",
+    "time_start": null,
+    "time_end": null,
+    "note": null
+  },
+  "agreed": [],
+  "packages": [
+    {
+      "id": "pkg-dhol-baraat",
+      "name": "Baraat Dhol",
+      "price": 300,
+      "unit": "performer",
+      "included_hours": 1,
+      "add_ons": []
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "client",
+      "at": "0:03",
+      "text": "We'd like two dhol players for the baraat."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:07",
+      "text": "That's $300 per performer, so two players."
+    },
+    {
+      "speaker": "client",
+      "at": "0:12",
+      "text": "Okay, two at $300 each."
+    },
+    {
+      "speaker": "client",
+      "at": "0:16",
+      "text": "The baraat starts at 4:30 and goes an hour."
+    },
+    {
+      "speaker": "vendor",
+      "at": "0:20",
+      "text": "4:30 to 5:30, got it."
+    }
+  ],
+  "expected": [
+    {
+      "field": "price",
+      "value": "300/item",
+      "status": "agreed"
+    },
+    {
+      "field": "times",
+      "value": "16:30-17:30",
+      "status": "agreed"
+    },
+    {
+      "field": "hours",
+      "value": "1",
+      "status": "agreed"
+    }
+  ]
+}
