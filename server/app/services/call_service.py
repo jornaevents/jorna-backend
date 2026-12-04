@@ -169,12 +169,20 @@ def _expire(call: Call, db: Session) -> list[dict]:
 # ── TURN ───────────────────────────────────────────────────────────────
 
 
+def _fixed_turn() -> list[dict]:
+    """A relay with a fixed username and password (TURN_URLS etc.), if set."""
+    if not (config.TURN_URLS and config.TURN_USERNAME and config.TURN_CREDENTIAL):
+        return []
+    return [{"urls": list(config.TURN_URLS), "username": config.TURN_USERNAME, "credential": config.TURN_CREDENTIAL}]
+
+
 def ice_servers() -> list[dict]:
-    """STUN always; Cloudflare TURN too when a key is set. A TURN failure
-    falls back to STUN rather than failing the call: most networks connect
-    directly."""
+    """STUN always, plus a TURN relay when one is set: Cloudflare (short-lived
+    credentials per call) or else a fixed relay. A Cloudflare failure falls
+    back to the fixed relay or STUN rather than failing the call: most
+    networks connect directly."""
     if not (config.CLOUDFLARE_TURN_KEY_ID and config.CLOUDFLARE_TURN_API_TOKEN):
-        return [STUN]
+        return [STUN, *_fixed_turn()]
     url = (
         "https://rtc.live.cloudflare.com/v1/turn/keys/"
         f"{config.CLOUDFLARE_TURN_KEY_ID}/credentials/generate-ice-servers"
@@ -195,7 +203,7 @@ def ice_servers() -> list[dict]:
         logger.warning("Cloudflare TURN answered without iceServers")
     except Exception as exc:  # noqa: BLE001 — STUN alone still connects most calls
         logger.warning("Couldn't get TURN credentials: %s", exc)
-    return [STUN]
+    return [STUN, *_fixed_turn()]
 
 
 # ── Calling ────────────────────────────────────────────────────────────

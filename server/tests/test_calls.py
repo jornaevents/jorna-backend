@@ -31,6 +31,9 @@ def world(monkeypatch):
     monkeypatch.setattr(config, "CALLS_ENABLED", True)
     monkeypatch.setattr(config, "CLOUDFLARE_TURN_KEY_ID", None)
     monkeypatch.setattr(config, "CLOUDFLARE_TURN_API_TOKEN", None)
+    monkeypatch.setattr(config, "TURN_URLS", [])
+    monkeypatch.setattr(config, "TURN_USERNAME", None)
+    monkeypatch.setattr(config, "TURN_CREDENTIAL", None)
     pushes = []
     monkeypatch.setattr(
         "app.utils.notifications.send_push_to_user",
@@ -253,3 +256,17 @@ def test_a_ringing_call_shows_for_the_person_called_anywhere(world):
     assert client.get("/calls/incoming", headers=make_auth_headers(world["host"])).json() == {"calls": []}
     _as(world, "vendor_user", f"/calls/{call_id}/answer", {"consent": False})
     assert client.get("/calls/incoming", headers=make_auth_headers(world["vendor_user"])).json() == {"calls": []}
+
+
+def test_a_fixed_relay_when_no_cloudflare_key(world, monkeypatch):
+    assert call_service.ice_servers() == [call_service.STUN]
+    monkeypatch.setattr(config, "TURN_URLS", ["turn:relay.example.com:3478", "turns:relay.example.com:443"])
+    monkeypatch.setattr(config, "TURN_USERNAME", "user-1")
+    monkeypatch.setattr(config, "TURN_CREDENTIAL", "pass-1")
+    assert call_service.ice_servers() == [
+        call_service.STUN,
+        {"urls": ["turn:relay.example.com:3478", "turns:relay.example.com:443"], "username": "user-1", "credential": "pass-1"},
+    ]
+    # Half-set is no relay, not a broken one.
+    monkeypatch.setattr(config, "TURN_CREDENTIAL", None)
+    assert call_service.ice_servers() == [call_service.STUN]
