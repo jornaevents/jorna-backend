@@ -1515,3 +1515,18 @@ So the backend also takes a fixed relay: `TURN_URLS` (comma-separated), `TURN_US
 Cloudflare doesn't answer). All three must be set, or there's no relay. These free tiers use
 one long-lived username and password, so it reaches the browsers of people in a call. That's
 how such relays work, and the most anyone can do with it is spend the free allowance.
+
+## 67. Call findings can run on Groq's free tier (2026-12-03)
+
+Staging's OpenRouter key has a $0 limit and no credits, so every findings request was
+refused ("Key limit exceeded"), and Llama 3.3 has no free version on OpenRouter any more.
+Paying needs a card on file, which the user wants to avoid (as with the call relay,
+#65). Groq's free tier needs no card and staging already has its key for
+transcription. Groq no longer offers Llama 3.3, but it enforces strict JSON schemas for
+`openai/gpt-oss-120b`, which is what the findings need (#64).
+
+So `CALL_FINDINGS_PROVIDER` picks who runs the model: `openrouter` (the default, Llama
+3.3) or `groq` (`openai/gpt-oss-120b` unless `CALL_FINDINGS_MODEL` says otherwise). On
+the free tier a rate limit is a retry, never a bill. The checks in code (#64) are the
+same whichever model answers. Each retry is now logged with its reason, so a refused key
+shows in the logs at the first attempt instead of the last.

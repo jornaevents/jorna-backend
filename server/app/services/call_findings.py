@@ -42,6 +42,7 @@ UNITS = ("event", "person", "hour", "day", "item")
 QUESTION = "question"
 MAX_ATTEMPTS = 5
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
 def _now() -> datetime:
@@ -232,45 +233,69 @@ class FindingsModel(Protocol):
         """The model's reply text (JSON)."""
 
 
+def _complete(url: str, api_key: str, label: str, body: dict) -> str:
+    """One OpenAI-style chat completion; the reply text. Rate limits and
+    outages are RetryLater, anything else refused is FindingsError."""
+    try:
+        res = httpx.post(url, headers={"Authorization": f"Bearer {api_key}", "X-Title": "Jorna"}, json=body, timeout=120)
+    except httpx.HTTPError as exc:
+        raise RetryLater(str(exc)) from exc
+    if res.status_code == 429 or res.status_code >= 500:
+        raise RetryLater(f"{label} answered {res.status_code}")
+    if res.status_code != 200:
+        raise FindingsError(f"{label} refused the request ({res.status_code}): {res.text[:300]}")
+    try:
+        return res.json()["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise RetryLater(f"{label}'s reply had no message") from exc
+
+
+def _schema_format(schema: dict) -> dict:
+    return {"type": "json_schema", "json_schema": {"name": "call_findings", "strict": True, "schema": schema}}
+
+
 class OpenRouterModel:
     """Llama 3.3 70B through OpenRouter. `require_parameters` routes only to
-    providers that enforce the JSON schema for it."""
+    providers that enforce the JSON schema for it. Needs credits on the key."""
 
     def __init__(self, name: str | None = None, api_key: str | None = None):
         self.name = name or config.CALL_FINDINGS_MODEL
         self.api_key = api_key if api_key is not None else (os.getenv("OPENROUTER_API_KEY") or "").strip()
 
     def complete(self, system: str, messages: list[dict], schema: dict) -> str:
-        try:
-            res = httpx.post(
-                OPENROUTER_URL,
-                headers={"Authorization": f"Bearer {self.api_key}", "X-Title": "Jorna"},
-                json={
-                    "model": self.name,
-                    "messages": [{"role": "system", "content": system}, *messages],
-                    "response_format": {
-                        "type": "json_schema",
-                        "json_schema": {"name": "call_findings", "strict": True, "schema": schema},
-                    },
-                    "provider": {"require_parameters": True},
-                    "temperature": 0,
-                    "max_tokens": 4000,
-                },
-                timeout=120,
-            )
-        except httpx.HTTPError as exc:
-            raise RetryLater(str(exc)) from exc
-        if res.status_code == 429 or res.status_code >= 500:
-            raise RetryLater(f"OpenRouter answered {res.status_code}")
-        if res.status_code != 200:
-            raise FindingsError(f"OpenRouter refused the request ({res.status_code})")
-        try:
-            return res.json()["choices"][0]["message"]["content"] or ""
-        except (KeyError, IndexError, TypeError, ValueError) as exc:
-            raise RetryLater("OpenRouter's reply had no message") from exc
+        return _complete(OPENROUTER_URL, self.api_key, "OpenRouter", {
+            "model": self.name,
+            "messages": [{"role": "system", "content": system}, *messages],
+            "response_format": _schema_format(schema),
+            "provider": {"require_parameters": True},
+            "temperature": 0,
+            "max_tokens": 4000,
+        })
+
+
+class GroqModel:
+    """gpt-oss-120b on Groq (DECISIONS #67): free tier, no card on file, and
+    Groq enforces the JSON schema for it (strict structured outputs). Llama
+    3.3 isn't offered there any more. A reasoning model: its thinking counts
+    against the token budget, hence the larger one."""
+
+    def __init__(self, name: str | None = None, api_key: str | None = None):
+        self.name = name or config.CALL_FINDINGS_MODEL
+        self.api_key = api_key if api_key is not None else (config.GROQ_API_KEY or "")
+
+    def complete(self, system: str, messages: list[dict], schema: dict) -> str:
+        return _complete(GROQ_CHAT_URL, self.api_key, "Groq", {
+            "model": self.name,
+            "messages": [{"role": "system", "content": system}, *messages],
+            "response_format": _schema_format(schema),
+            "temperature": 0,
+            "max_completion_tokens": 8000,
+        })
 
 
 def default_model() -> FindingsModel:
+    if config.CALL_FINDINGS_PROVIDER == "groq":
+        return GroqModel()
     return OpenRouterModel()
 
 
@@ -432,7 +457,7 @@ def findings_due(db: Session, model: FindingsModel | None = None) -> int:
     if not config.CALL_FINDINGS_ENABLED:
         return 0
     model = model or default_model()
-    if isinstance(model, OpenRouterModel) and not model.api_key:
+    if isinstance(model, (OpenRouterModel, GroqModel)) and not model.api_key:
         return 0
     now = _now()
     waiting = db.query(Call).filter(Call.findings_status == "pending").all()
@@ -452,6 +477,9 @@ def findings_due(db: Session, model: FindingsModel | None = None) -> int:
                     call.findings_status = "failed"
                     logger.warning("Giving up on findings for %s: %s", conversation_id, exc)
                 else:
+                    # Said each time, so a refused key shows in the logs
+                    # long before the last attempt.
+                    logger.warning("Findings for %s will be retried: %s", conversation_id, exc)
                     call.findings_next_at = now + timedelta(minutes=min(2 ** call.findings_attempts, 60))
             db.commit()
     return ran
