@@ -21,12 +21,13 @@ router = APIRouter(tags=["calls"])
 
 
 class StartCallRequest(BaseModel):
-    # The caller's answer to "this call will be recorded".
-    consent: bool
+    # Recording is the default (DECISIONS #68): the Terms say calls are
+    # recorded and every call shows a notice. False opts out.
+    consent: bool = True
 
 
 class AnswerCallRequest(BaseModel):
-    consent: bool
+    consent: bool = True
 
 
 class SignalRequest(BaseModel):
@@ -141,6 +142,14 @@ async def connected_route(call_id: str, current_user=Depends(get_current_user), 
     connected is ended after two minutes, so it can't block the chat."""
     _enabled()
     return await _run(call_service.mark_connected, call_id=call_id, user_id=current_user.user_id, db=db)
+
+
+@router.post("/calls/{call_id}/stop-recording", summary="Stop recording this call")
+async def stop_recording_route(call_id: str, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    """Either person, at any point while it rings or runs: the call goes on
+    unrecorded, and anything already uploaded from it is deleted."""
+    _enabled()
+    return await _run(call_service.stop_recording, call_id=call_id, user_id=current_user.user_id, db=db)
 
 
 @router.post("/calls/{call_id}/chunks", summary="Upload a piece of my recording")

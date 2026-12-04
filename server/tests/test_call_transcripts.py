@@ -192,3 +192,49 @@ def test_deleting_a_thread_takes_its_calls(world, store):
     assert db.query(Call).filter(Call.call_id == call_id).count() == 0
     assert db.query(CallConsent).filter(CallConsent.call_id == call_id).count() == 0
     assert store == {}
+
+
+def test_calls_are_recorded_by_default_with_the_notice_version(world, store):
+    _inquire(world)
+    res = client.post(f"/conversations/{world['conv']}/calls", json={}, headers=make_auth_headers(world["host"]))
+    call_id = res.json()["call"]["call_id"]
+    assert _as(world, "vendor_user", f"/calls/{call_id}/answer").json()["call"]["recording"] is True
+    versions = {c.consent_version for c in world["db"].query(CallConsent).filter(CallConsent.call_id == call_id)}
+    assert versions == {config.CALL_CONSENT_VERSION}
+
+
+def test_either_side_can_stop_recording_and_the_audio_goes(world, store):
+    _inquire(world)
+    call_id = _start(world).json()["call"]["call_id"]
+    _as(world, "vendor_user", f"/calls/{call_id}/answer")
+    up = client.post(
+        f"/calls/{call_id}/chunks", data={"seq": "0", "final": "false", "started_at_ms": str(T0)},
+        files={"file": ("a.webm", b"host-audio", "audio/webm")}, headers=make_auth_headers(world["host"]),
+    )
+    assert up.status_code == 200, up.text
+    assert store
+
+    res = _as(world, "vendor_user", f"/calls/{call_id}/stop-recording")
+    assert res.status_code == 200 and res.json()["call"]["recording"] is False
+    assert not store
+    db = world["db"]
+    db.expire_all()
+    assert db.query(CallRecordingChunk).filter(CallRecordingChunk.call_id == call_id).count() == 0
+    assert db.query(Call).filter(Call.call_id == call_id).first().transcript_status == "none"
+    stopped = db.query(CallConsent).filter(CallConsent.call_id == call_id, CallConsent.user_id == world["vendor_user"].user_id).one()
+    assert stopped.agreed is False
+    assert any(p.get("event") == "recording_stopped" for _, p in world["frames"])
+    # No more pieces, and a stranger can't stop anyone's recording.
+    again = client.post(
+        f"/calls/{call_id}/chunks", data={"seq": "1", "final": "false", "started_at_ms": str(T0)},
+        files={"file": ("a.webm", b"more", "audio/webm")}, headers=make_auth_headers(world["host"]),
+    )
+    assert again.status_code == 409
+    assert _as(world, "stranger", f"/calls/{call_id}/stop-recording").status_code == 404
+
+
+def test_the_caller_can_opt_out_while_it_rings(world, store):
+    _inquire(world)
+    call_id = _start(world).json()["call"]["call_id"]
+    assert _as(world, "host", f"/calls/{call_id}/stop-recording").status_code == 200
+    assert _as(world, "vendor_user", f"/calls/{call_id}/answer").json()["call"]["recording"] is False
