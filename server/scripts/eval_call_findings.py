@@ -12,10 +12,11 @@ doesn't fit.
 
 import json
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
-from app.services.call_findings import Line, ThreadContext, default_model, extract
+from app.services.call_findings import Line, RetryLater, ThreadContext, default_model, extract
 
 
 def _ms(at: str) -> int:
@@ -78,6 +79,18 @@ def score(case: dict, findings) -> Counter:
     return counts
 
 
+def _extract_patiently(ctx, model, tries: int = 6):
+    """Free tiers (Groq's) limit tokens per minute: a rate limit waits and
+    tries again rather than failing the case."""
+    for attempt in range(tries):
+        try:
+            return extract(ctx, model)
+        except RetryLater:
+            if attempt == tries - 1:
+                raise
+            time.sleep(20 * (attempt + 1))
+
+
 def main(folder: str) -> int:
     model = default_model()
     total: Counter = Counter()
@@ -85,7 +98,7 @@ def main(folder: str) -> int:
         case = json.loads(path.read_text())
         print(f"{path.name}: {case.get('name', '')}")
         try:
-            findings, questions = extract(context(case), model)
+            findings, questions = _extract_patiently(context(case), model)
         except Exception as exc:  # noqa: BLE001 — a failed case is a result too
             print(f"    failed: {exc}")
             total["failed_cases"] += 1
