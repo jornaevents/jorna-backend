@@ -668,32 +668,20 @@ def sync_event_venue(bundle_id: str | None, db: Session) -> None:
 # ── Pricing estimate (rate x quantity) ───────────────────────────────
 
 def _normalize_unit(price_unit: str | None) -> str | None:
-    """Map a service's price_unit to hour/day/event/person. Tolerates legacy
-    display strings ("Per Hour") and short codes ("hour")."""
-    if not price_unit:
-        return None
-    u = price_unit.strip().lower()
-    if u.startswith("per "):
-        u = u[4:].strip()
-    if u.startswith("hour"):
-        return "hour"
-    if u.startswith("day"):
-        return "day"
-    if u.startswith("event"):
-        return "event"
-    if u.startswith("person") or u in ("head", "plate", "guest", "pax"):
-        return "person"
-    if u.startswith(("performer", "dancer", "entertainer")):
-        return "performer"
-    return None
+    """Map a service's price_unit to person/hour/day/event/performer. Lives in
+    pricing.normalize_unit; kept here for the many callers that import it."""
+    from app.services.pricing import normalize_unit
+
+    return normalize_unit(price_unit)
 
 
 def canonical_price_unit(value: str | None) -> str | None:
-    """The one of the four this input means, or a refusal.
+    """The one of the five units this input means, or a refusal.
 
     Read forgivingly, stored canonical. Clients have been sending "Per Hour" and
     "per head" for years and there is no reason to break them — but what lands
-    in the column is one of person/hour/day/event and nothing else, so nothing
+    in the column is one of person/hour/day/event/performer and nothing else
+    (ck_services_price_unit), so nothing
     downstream has to have an opinion about a string again.
 
     None and empty stay None: a service that never said how it charges is
@@ -718,42 +706,17 @@ def canonical_price_unit(value: str | None) -> str | None:
 
 
 def _parse_clock(value: str | None) -> float | None:
-    """Parse a clock string ("5:00 PM", "17:00", "5 pm") to fractional hours
-    (0..24). Returns None for vague values ("evening", "TBD", "")."""
-    if not value:
-        return None
-    s = value.strip().lower()
-    if not s or s in ("tbd", "n/a"):
-        return None
-    import re
-    m = re.match(r"^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", s)
-    if not m:
-        return None
-    hour = int(m.group(1))
-    minute = int(m.group(2)) if m.group(2) else 0
-    ampm = m.group(3)
-    if ampm == "pm" and hour != 12:
-        hour += 12
-    elif ampm == "am" and hour == 12:
-        hour = 0
-    if hour > 24 or minute >= 60:
-        return None
-    return hour + minute / 60.0
+    """See pricing.parse_clock."""
+    from app.services.pricing import parse_clock
+
+    return parse_clock(value)
 
 
 def _parse_date(value: str | None):
-    """Parse an ISO-ish date (YYYY-MM-DD, optionally with time) to a date. None
-    for vague/unparseable values."""
-    if not value:
-        return None
-    s = value.strip()
-    if not s or s.upper() == "TBD":
-        return None
-    from datetime import date
-    try:
-        return date.fromisoformat(s[:10])
-    except ValueError:
-        return None
+    """See pricing.parse_date."""
+    from app.services.pricing import parse_date
+
+    return parse_date(value)
 
 
 def estimate_amount_cents(
@@ -771,48 +734,24 @@ def estimate_amount_cents(
     then leaves amount_cents nil and the booking prices at the flat rate.
 
     person -> guest_count; performer -> performer_count; day -> days in the
-    date range; hour -> hours in the event time window; event/unknown/missing-
-    data -> None (flat rate).
+    date range; hour -> hours in the event time window, with a package's
+    included hours as a base and extra hours at its overtime rate;
+    event/unknown/missing-data -> None (flat rate). The arithmetic is
+    pricing.rate_total_cents, the one pricer.
     """
-    if not service:
-        return None
-    unit = _normalize_unit(service.price_unit)
-    rate = service.price or 0.0
-    if unit is None or rate <= 0:
-        return None
+    from app.services.pricing import quantities, service_rate_total_cents
 
-    if unit == "person":
-        if guest_count and guest_count > 0:
-            return round(rate * guest_count * 100)
-        return None
-
-    if unit == "performer":
-        if performer_count and performer_count > 0:
-            return round(rate * performer_count * 100)
-        return None
-
-    if unit == "day":
-        start = _parse_date(date_iso)
-        if not start:
-            return None
-        end = _parse_date(date_end) or start
-        days = max((end - start).days + 1, 1)
-        return round(rate * days * 100)
-
-    if unit == "hour":
-        start = _parse_clock(time_start)
-        end = _parse_clock(time_end)
-        if start is None or end is None:
-            return None
-        hours = end - start
-        if hours <= 0:
-            hours += 24  # crosses midnight (e.g. 8 PM - 1 AM)
-        if hours <= 0 or hours > 24:
-            return None
-        return round(rate * hours * 100)
-
-    # "event" -> flat rate: leave amount nil so it prices at service.price.
-    return None
+    return service_rate_total_cents(
+        service,
+        quantities(
+            guest_count=guest_count,
+            performer_count=performer_count,
+            date_iso=date_iso,
+            date_end=date_end,
+            time_start=time_start,
+            time_end=time_end,
+        ),
+    )
 
 
 def resolve_total_cents(booking: Booking, service: Service | None) -> int | None:

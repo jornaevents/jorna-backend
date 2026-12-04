@@ -57,6 +57,7 @@ custom URL scheme can't be directly.
 | `countersign.py` | (no prefix) | `countersign_service.py` | The vendor's countersignature on a contract or document the client signed, declining to sign, and the countersign reminders — see DECISIONS #34 |
 | `email_verification.py` | `/auth/email` | `email_verification_service.py` | An account proves its email with a 6-digit code; Google sign-ins count as proved — see DECISIONS #44 |
 | (PDF routes in `contracts.py`, `guest_bookings.py`, `contract_documents.py`) | — | `pdf_service.py` | Contracts and attached documents as PDF downloads, from the signed snapshot once signed — see DECISIONS #22 |
+| (no routes) | — | `pricing.py` | The one pricer: what a package costs for one function (rate × guests / hours / days / performers, a per-hour package's included hours as a base with extra hours at its overtime rate). Booking totals, checkout, search estimates and the chatbot all price through it — see DECISIONS #69 |
 
 `auth_service.py` backs the `/auth/*` routes defined directly in `main.py`
 (no `auth.py` router file — this is a historical quirk, not a convention to

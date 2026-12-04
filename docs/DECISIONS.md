@@ -1499,7 +1499,6 @@ whole transcript. They're deleted with the transcripts when a contract version i
 behind `CALL_FINDINGS_ENABLED` until the evaluation set (`server/eval/call_findings`,
 `scripts/eval_call_findings.py`) scores well; until then transcripts wait as pending.
 
-
 ## 65. A fixed TURN relay with no card on file (2026-12-03)
 
 Calls between two different networks often need a TURN relay: on staging, two devices on
@@ -1566,3 +1565,23 @@ connects:
 The Terms and Privacy Policy are still drafts (`drafts/` in the web repo; /terms/ and
 /privacy/ answer 404), so until they're published the per-call notice is the only notice
 anyone gets.
+
+## 69. One pricer, and included hours are priced (2026-12-03)
+
+What a package costs for one function is worked out in one place,
+`app/services/pricing.py` (PR 1 of the Suggest vendors v2 plan). `estimate_amount_cents`
+and `resolve_total_cents` — and so checkout, change requests, the chatbot's bundles and a
+contract started from a booking — and the marketplace's search estimate all call it; the
+search estimate used to keep its own copy of the arithmetic. Suggestions will call it too.
+
+A per-hour package with `included_hours` now prices them: the rate × the included hours
+is a base a shorter function still pays, and hours past them go at the package's own
+`overtime_rate_cents`, else the hourly rate ($350/h with 4 h included: $1,400 for 3 h or
+4 h, $2,100 for 6 h, $2,200 for 6 h with a $400 overtime rate). Included hours on a flat,
+per-day or per-person package still only describe what it covers. The vendor-wide default
+overtime rate isn't used here: it's a contract term for unplanned overtime, not a price
+the vendor set on the package. Hours still unknown means no total, as before.
+
+`performer` was already a stored unit (`ck_services_price_unit`); only
+`canonical_price_unit`'s docstring said four. Not covered yet: add-ons, travel fees,
+tax and catering minimums.

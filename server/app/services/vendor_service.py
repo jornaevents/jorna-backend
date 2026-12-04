@@ -408,27 +408,28 @@ def _search_estimate(
     days: int | None = None,
     hours: float | None = None,
     performers: int | None = None,
+    included_hours: float | None = None,
+    overtime_rate_cents: int | None = None,
 ) -> float | None:
     """What a listing would cost for the event the client described, in dollars.
 
-    Reads the unit the way booking does (_normalize_unit) so the marketplace and
-    the booking agree on what "per head" means. A flat or unrecognised unit is
-    already a total, as in resolve_total_cents. A rate whose quantity wasn't
-    given returns None. So does an unpriced listing — $0 isn't a price to sort
-    to the top. Hours cap at 24, the longest window a booking accepts.
+    Priced by pricing.package_total_cents, the same pricer as the booking,
+    so the marketplace and the booking agree on what "per head" means and on
+    a package's included hours. A flat or unrecognised unit is already a
+    total. A rate whose quantity wasn't given returns None. So does an
+    unpriced listing — $0 isn't a price to sort to the top. Hours cap at 24,
+    the longest window a booking accepts.
     """
-    from app.services.booking_service import _normalize_unit
+    from app.services.pricing import Quantities, package_total_cents
 
-    rate = price or 0.0
-    if rate <= 0:
+    if (price or 0.0) <= 0:
         return None
-    unit = _normalize_unit(price_unit)
-    if unit in (None, "event"):
-        return rate
-    qty = {"person": guests, "day": days, "hour": hours, "performer": performers}[unit]
-    if not qty or qty <= 0 or (unit == "hour" and qty > 24):
-        return None
-    return round(rate * qty, 2)
+    cents = package_total_cents(
+        price, price_unit,
+        Quantities(guests=guests, performers=performers, days=days, hours=hours),
+        included_hours=included_hours, overtime_rate_cents=overtime_rate_cents,
+    )
+    return None if cents is None else round(cents / 100, 2)
 
 
 def search_vendors(
@@ -566,6 +567,7 @@ def search_vendors(
         estimated_total = _search_estimate(
             service.price, service.price_unit,
             guests=guests, days=days, hours=hours, performers=performers,
+            included_hours=service.included_hours, overtime_rate_cents=service.overtime_rate_cents,
         )
         # What the price bounds compare: the total when there is one, else the
         # bare rate — which is all they ever compared before quantities existed.
