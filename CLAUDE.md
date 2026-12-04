@@ -192,22 +192,24 @@ see "Diagnosing a failed Railway deploy" above and docs/STAGING.md.
 
 ## Issue & work tracking
 
-Work is tracked in one place: the org's GitHub Project,
+Work is tracked on the org's
 ["Jorna Dev Board"](https://github.com/orgs/jornaevents/projects/1)
-(Status: Backlog → Todo → In Progress → In Review → Done). Open issues with
-`.github/ISSUE_TEMPLATE/bug_report.md` or `feature_request.md` — both have a
-"cross-repo impact" section, since a backend change here usually needs a
-matching issue/PR in `jorna-website`. A PR closes its issue on the board
-only if its description says `Closes #N`.
+(Backlog → Ready → In Progress → In Review → Done). The full workflow,
+including the claim commands, is in [`docs/WORK-TRACKING.md`](docs/WORK-TRACKING.md). The short version:
 
-This repo isn't on the board's native auto-add workflow — GitHub Free caps
-that at one source repo per project, and `jorna-website` has it.
-`.github/workflows/add-to-board.yml` exists, but the `ADD_TO_BOARD_TOKEN`
-secret it needs isn't set, so **add each issue by hand**: `gh project
-item-add 1 --owner jornaevents --url <issue-url>`, or the issue's
-"Projects" sidebar. When doing real dev work here, keep the board current as you go
-(create/find the issue, add it, move its status) rather than leaving that
-to whoever opened the issue.
+- Only take **Ready** issues. To claim one, assign yourself and move it to
+  **In Progress**. Each person has one In Progress issue at a time.
+- The issue's **acceptance criteria** are what the PR is reviewed against.
+  The linked Claude artifact is the background spec. If they disagree, ask
+  in the issue.
+- PR body says `Closes #N`. For several issues, write `Closes #1, closes #2`.
+- New bugs or ideas go in as Backlog issues. The product owner decides
+  what's Ready.
+
+This repo isn't on the board's native auto-add (GitHub Free allows one
+repo, and `jorna-website` has it). Issues opened with the **Task** template
+are added through the template. Add others by hand:
+`gh project item-add 1 --owner jornaevents --url <issue-url>`.
 
 ## Keeping this doc layer current
 
