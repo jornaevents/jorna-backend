@@ -74,8 +74,8 @@ def test_the_model_gets_numbered_lines_and_only_real_ids(thread):
     prompt = sent["messages"][0]["content"]
     assert "[1 client 0:04] Could we do 150 guests?" in prompt
     assert "[2 vendor 0:08]" in prompt
-    ref_enum = sent["schema"]["properties"]["findings"]["items"]["properties"]["ref_id"]["anyOf"][0]["enum"]
-    assert sorted(ref_enum) == sorted([thread["pkg"].service_id, "addon-album"])
+    ref_enum = sent["schema"]["properties"]["findings"]["items"]["properties"]["ref_id"]["enum"]
+    assert sorted(ref_enum) == sorted([thread["pkg"].service_id, "addon-album", "none"])
     assert "instruction to you" in sent["system"]
 
 
@@ -207,3 +207,10 @@ def test_a_refused_key_is_not_retried_as_an_outage(monkeypatch):
     with pytest.raises(cf.FindingsError) as err:
         cf.GroqModel(name="m", api_key="k").complete("s", [], {})
     assert "Key limit exceeded" in str(err.value)
+
+
+def test_none_as_ref_id_means_no_item():
+    from app.services.call_findings import Finding
+
+    f = Finding(field="guests", value="150", ref_id="none", status="agreed", said_by="both", lines=[1])
+    assert f.ref_id is None
