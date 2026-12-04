@@ -220,10 +220,15 @@ def ice_servers() -> list[dict]:
 
 
 def _record_consent(call: Call, user_id: str, agreed: bool, db: Session) -> None:
-    db.add(CallConsent(
-        call_id=call.call_id, user_id=user_id, agreed=bool(agreed),
-        consent_version=config.CALL_CONSENT_VERSION, created_at=_now(),
-    ))
+    """One row per person per call: a later opt-out updates it."""
+    row = db.query(CallConsent).filter(CallConsent.call_id == call.call_id, CallConsent.user_id == user_id).first()
+    if row:
+        row.agreed, row.consent_version, row.created_at = bool(agreed), config.CALL_CONSENT_VERSION, _now()
+    else:
+        db.add(CallConsent(
+            call_id=call.call_id, user_id=user_id, agreed=bool(agreed),
+            consent_version=config.CALL_CONSENT_VERSION, created_at=_now(),
+        ))
 
 
 def active_call(*, conversation_id: str, caller_user_id: str, db: Session) -> tuple[dict | None, list[dict]]:
@@ -321,7 +326,7 @@ def answer_call(*, call_id: str, user_id: str, consent: bool, db: Session) -> tu
     caller_agreed = db.query(CallConsent.agreed).filter(
         CallConsent.call_id == call.call_id, CallConsent.user_id == call.caller_user_id,
     ).scalar()
-    # Both, or no recording at all (all-party consent).
+    # Recorded unless either opted out (DECISIONS #68).
     call.recording = bool(caller_agreed) and bool(consent)
     # Recorded calls wait for both sides' audio, then are transcribed
     # (call_transcription, DECISIONS #63).
@@ -366,6 +371,27 @@ def mark_connected(*, call_id: str, user_id: str, db: Session) -> tuple[dict, li
     if call.status == "live" and not call.connected_at:
         call.connected_at = _now()
         db.commit()
+    return {"call": call_dict(call)}, frames
+
+
+def stop_recording(*, call_id: str, user_id: str, db: Session) -> tuple[dict, list[dict]]:
+    """Either person opts out (DECISIONS #68), while it rings or runs. The call
+    goes on unrecorded; audio already uploaded is deleted and there's no
+    transcript. Recording never restarts for this call."""
+    from app.services.call_transcription import _drop_audio
+
+    call = _call_for(call_id, user_id, db)
+    frames = _expire(call, db)
+    if call.status not in ACTIVE:
+        raise CallError(409, f"This call is {call.status}.")
+    _record_consent(call, user_id, False, db)
+    call.recording = False
+    call.transcript_status = "none"
+    call.caller_upload_done_at = call.callee_upload_done_at = None
+    db.flush()
+    _drop_audio(call, db)
+    db.commit()
+    frames += [{"type": "call", "event": "recording_stopped", "call": call_dict(call)}]
     return {"call": call_dict(call)}, frames
 
 

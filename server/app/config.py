@@ -112,9 +112,10 @@ CLOUDFLARE_TURN_API_TOKEN: str | None = (os.getenv("CLOUDFLARE_TURN_API_TOKEN") 
 TURN_URLS: list[str] = [u.strip() for u in (os.getenv("TURN_URLS") or "").split(",") if u.strip()]
 TURN_USERNAME: str | None = (os.getenv("TURN_USERNAME") or "").strip() or None
 TURN_CREDENTIAL: str | None = (os.getenv("TURN_CREDENTIAL") or "").strip() or None
-# Which wording of the recording consent a person agreed to. Bump it when the
-# text in the web apps changes, so each consent record names what was shown.
-CALL_CONSENT_VERSION = "2026-12-03"
+# Which recording notice a person was shown (DECISIONS #68: notice on every
+# call, opt-out, backed by the Terms). Bump it when the text in the web apps
+# changes, so each consent record names what was shown.
+CALL_CONSENT_VERSION = "2026-12-04-notice"
 # Speech to text for recorded calls (DECISIONS #63): Groq's hosted Whisper.
 # Unset, recorded calls wait as pending until it is.
 GROQ_API_KEY: str | None = (os.getenv("GROQ_API_KEY") or "").strip() or None
