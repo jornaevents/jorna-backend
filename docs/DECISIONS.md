@@ -1499,3 +1499,19 @@ whole transcript. They're deleted with the transcripts when a contract version i
 behind `CALL_FINDINGS_ENABLED` until the evaluation set (`server/eval/call_findings`,
 `scripts/eval_call_findings.py`) scores well; until then transcripts wait as pending.
 
+
+## 65. A fixed TURN relay with no card on file (2026-12-03)
+
+Calls between two different networks often need a TURN relay: on staging, two devices on
+different networks exchanged the whole connection setup and still dropped, because no relay
+was set. Cloudflare's TURN is free up to 1,000 GB a month, then billed per GB, and its spending
+limits don't cover TURN, so nothing guarantees a card on file is never charged. A relay whose
+free tier needs no card (ExpressTURN, Metered Open Relay) can never bill: when its allowance
+runs out it stops relaying, and calls fall back to connecting directly, which most networks
+allow.
+
+So the backend also takes a fixed relay: `TURN_URLS` (comma-separated), `TURN_USERNAME` and
+`TURN_CREDENTIAL`, handed to both browsers next to STUN when no Cloudflare key is set (or when
+Cloudflare doesn't answer). All three must be set, or there's no relay. These free tiers use
+one long-lived username and password, so it reaches the browsers of people in a call. That's
+how such relays work, and the most anyone can do with it is spend the free allowance.
