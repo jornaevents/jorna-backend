@@ -1516,6 +1516,21 @@ Cloudflare doesn't answer). All three must be set, or there's no relay. These fr
 one long-lived username and password, so it reaches the browsers of people in a call. That's
 how such relays work, and the most anyone can do with it is spend the free allowance.
 
+## 66. A call that never connects doesn't block the chat (2026-12-03)
+
+On staging, a call was answered but the two browsers never connected, and neither
+hung it up on the server (a tab closed or refreshed mid-setup). The server kept it
+live for the four-hour limit, and since a chat holds one call at a time, nobody
+could call again. Now:
+
+- Each browser reports when its audio connects (`POST /calls/{id}/connected`,
+  stored as `calls.connected_at`).
+- A call answered but not connected within two minutes is ended, by the
+  15-second sweep or when anyone starts a new call in the chat.
+- The apps give up on their own after 30 seconds of "Connecting…".
+- A chat showing a call that this window isn't part of offers to end it and
+  call again. There's no rejoin: a fresh call is simpler and as quick.
+
 ## 67. Call findings can run on Groq's free tier (2026-12-03)
 
 Staging's OpenRouter key has a $0 limit and no credits, so every findings request was

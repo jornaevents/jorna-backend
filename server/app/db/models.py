@@ -1072,6 +1072,9 @@ class Call(Base):
     message_id = Column(String(36), nullable=True)
     created_at = Column(DateTime, nullable=False)
     answered_at = Column(DateTime, nullable=True)
+    # When either browser reported the audio connected (0099). Answered but
+    # never connected: ended after NEVER_CONNECTED (DECISIONS #66).
+    connected_at = Column(DateTime, nullable=True)
     ended_at = Column(DateTime, nullable=True)
     ended_by_user_id = Column(String(36), nullable=True)
     # The transcript (0097): none (not recorded) | pending | done | failed |
