@@ -58,6 +58,7 @@ def _service_dict(service: Service) -> dict:
         "service_key": service.service_key,
         "attributes": service.attributes or {},
         "vibe": service.vibe,
+        "vibes": service.vibes or [],
     }
 
 
@@ -91,6 +92,17 @@ def _require_venue_location(
         not location or venue_latitude is None or venue_longitude is None
     ):
         raise ServiceError(400, "Venue services require a location with map coordinates.")
+
+
+def _with_vibes(fields: dict) -> dict:
+    """Keep `vibes` and the older single `vibe` saying the same thing, in
+    place, and return *fields*. Vibe words sent win, and `vibe` becomes the
+    first of them; a `vibe` alone (an older client) becomes the whole list."""
+    if fields.get("vibes") is not None:
+        fields["vibe"] = fields["vibes"][0] if fields["vibes"] else None
+    elif "vibe" in fields:
+        fields["vibes"] = [fields["vibe"]] if fields["vibe"] else []
+    return fields
 
 
 def _with_address(fields: dict, current: Optional[Service] = None) -> dict:
@@ -158,6 +170,7 @@ def create_service(
     service_key: Optional[str] = None,
     attributes: Optional[dict] = None,
     vibe: Optional[str] = None,
+    vibes: Optional[list[str]] = None,
     address: Optional[dict] = None,
     db: Session,
 ) -> dict:
@@ -186,6 +199,7 @@ def create_service(
     })
     location, venue_latitude, venue_longitude = place["location"], place["venue_latitude"], place["venue_longitude"]
     _require_venue_location(category, location, venue_latitude, venue_longitude)
+    style = _with_vibes({"vibe": vibe, "vibes": vibes})
     service = Service(
         vendor_id=vendor.vendor_id,
         name=name,
@@ -216,7 +230,8 @@ def create_service(
         is_popular=is_popular,
         service_key=service_key,
         attributes=attributes,
-        vibe=vibe,
+        vibe=style["vibe"],
+        vibes=style["vibes"],
         **{c: place.get(c) for c in addr.COLUMNS},
     )
     _sells(vendor, service_key)
@@ -360,6 +375,7 @@ def update_service(*, user_id: str, service_id: str, update_data: dict, db: Sess
     _sells(vendor, update_data.get("service_key"))
 
     _with_address(update_data, service)
+    _with_vibes(update_data)
 
     def _merged(field):
         return update_data[field] if field in update_data else getattr(service, field)

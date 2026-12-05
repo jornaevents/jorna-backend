@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app import taxonomy
 from app.db.database import get_db
 from app.db.models import User, Vendor
 from app.dependencies import get_current_user
@@ -150,8 +151,14 @@ class UpdateVendorRequest(BaseModel):
     # Where the vendor travels from, as four fields (PR 2a). Private to the
     # vendor; geocoded for the pin search measures travel radius from.
     address: Optional[AddressIn] = None
+    # Up to three vibe words, and the traditions the vendor knows well (PR 2b).
+    # Keys from GET /taxonomy; null or [] clears them.
+    vibes: Optional[list[str]] = None
+    traditions: Optional[list[str]] = None
 
     _business_name = field_validator("business_name")(_clean_business_name)
+    _vibes = field_validator("vibes")(taxonomy.clean_vibes)
+    _traditions = field_validator("traditions")(taxonomy.clean_traditions)
 
     @field_validator("specializations")
     @classmethod

@@ -156,6 +156,10 @@ class Vendor(Base):
     address_city = Column(String(100), nullable=True)
     address_state = Column(String(2), nullable=True)
     address_zip = Column(String(10), nullable=True)
+    # Up to three vibe words and the traditions the vendor knows well (0101,
+    # app/taxonomy/data.py). Shown on the profile; suggestions match on them.
+    vibes = Column(JSON, nullable=True)
+    traditions = Column(JSON, nullable=True)
     google_access_token = Column(String(512), nullable=True)
     google_refresh_token = Column(String(512), nullable=True)
     calendar_id = Column(String(255), nullable=True)
@@ -339,6 +343,9 @@ class Service(Base):
     # The package's feel (0086): one of PACKAGE_VIBES in routers/services.py,
     # or null until the vendor picks one.
     vibe = Column(String(20), nullable=True)
+    # Up to three vibe words (0101). `vibe` above is kept as the first of
+    # them, for clients that read only that.
+    vibes = Column(JSON, nullable=True)
 
 
 class Booking(Base):
@@ -1315,6 +1322,8 @@ class Event(Base):
     guest_count = Column(Integer, nullable=True)
     budget = Column(Float, nullable=True)
     services_needed = Column(JSON, nullable=True)
+    # The traditions the celebration follows (0101, app/taxonomy/data.py).
+    traditions = Column(JSON, nullable=True)
     # The event's venue anchor — source of truth for GPS check-in. Synced from the
     # live venue-category booking (sync_event_venue); cleared when no venue is
     # booked, so removing/refunding the venue can't leave dependents checking in

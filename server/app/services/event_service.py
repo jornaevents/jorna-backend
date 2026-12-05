@@ -26,6 +26,7 @@ def _event_dict(event: Event) -> dict:
         "guest_count": event.guest_count,
         "budget": event.budget,
         "services_needed": event.services_needed,
+        "traditions": event.traditions or [],
         "venue_latitude": event.venue_latitude,
         "venue_longitude": event.venue_longitude,
         "address_latitude": event.address_latitude,
@@ -66,6 +67,7 @@ def create_event(
     guest_count: Optional[int] = None,
     budget: Optional[float] = None,
     services_needed: Optional[list[str]] = None,
+    traditions: Optional[list[str]] = None,
     db: Session,
 ) -> dict:
     event = Event(
@@ -79,6 +81,7 @@ def create_event(
         guest_count=guest_count,
         budget=budget,
         services_needed=services_needed,
+        traditions=traditions or None,
     )
     db.add(event)
     db.commit()

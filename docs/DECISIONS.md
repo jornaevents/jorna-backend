@@ -1602,3 +1602,16 @@ venues already required coordinates; that rule is unchanged. The vendor's street
 private: only its pin is used, for distance. The address isn't required yet;
 `address_complete` on `GET /vendors/me` lets the vendor app ask for it.
 
+## 71. Vibe words are a short fixed list, and `vibe` stays as the first (2026-12-05)
+
+Vendors and packages pick up to three vibe words, and vendors and events pick traditions
+(PR 2b of the Suggest vendors v2 plan). Both lists are fixed in `app/taxonomy/data.py` and
+served by `GET /taxonomy`, not free text: suggestions match a client's words against a
+vendor's, which only works if both chose from the same list. The vibe words are the six a
+package's single `vibe` (0086) already offered, so nothing a vendor picked is lost.
+
+`services.vibe` stays, as the first of `vibes`, for clients that read only that; writing either
+updates the other (`service_service._with_vibes`). `VIBE_GROUPS` names the groups where the
+look is what a client is choosing — venues, photo and video, decor, beauty, attire — where
+the suggestion score weighs vibe most.
+

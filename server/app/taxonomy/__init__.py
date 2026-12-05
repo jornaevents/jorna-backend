@@ -17,7 +17,10 @@ import hashlib
 import json
 import re
 
-from app.taxonomy.data import ATTRIBUTES, GROUP_LEGACY, GROUPS, LEGACY_BUNDLE_SLOTS, LEGACY_CATEGORIES, SERVICES
+from app.taxonomy.data import (
+    ATTRIBUTES, GROUP_LEGACY, GROUPS, LEGACY_BUNDLE_SLOTS, LEGACY_CATEGORIES, SERVICES, TRADITIONS, VIBE_GROUPS,
+    VIBE_WORDS,
+)
 
 _GROUPS = {g["key"]: g for g in GROUPS}
 _SERVICES = {s["key"]: s for s in SERVICES}
@@ -58,6 +61,9 @@ def _check() -> None:
     for slot, key in LEGACY_BUNDLE_SLOTS.items():
         if key not in _GROUPS and key not in _SERVICES:
             raise TaxonomyError(f"Bundle slot {slot} maps to unknown key {key}")
+    unknown = set(VIBE_GROUPS) - set(_GROUPS)
+    if unknown:
+        raise TaxonomyError(f"VIBE_GROUPS has unknown groups {unknown}")
 
 
 _check()
@@ -205,6 +211,9 @@ def _build_view() -> dict:
             for g in GROUPS
         ],
         "attributes": {k: _attribute_view(k) for k in ATTRIBUTES},
+        "vibe_words": VIBE_WORDS,
+        "vibe_groups": VIBE_GROUPS,
+        "traditions": TRADITIONS,
     }
     version = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:16]
     return {"version": version, **body}
@@ -218,6 +227,39 @@ def view() -> dict:
     any of it does (the endpoint's ETag)."""
     return _VIEW
 
+
+
+# ── Vibe words and traditions ─────────────────────────────────────────
+
+MAX_VIBES = 3
+_VIBE_KEYS = [w["key"] for w in VIBE_WORDS]
+_TRADITION_KEYS = [t["key"] for t in TRADITIONS]
+
+
+def _clean_words(values: list[str] | None, known: list[str], what: str) -> list[str]:
+    """Known keys, lowercased and de-duplicated in order. Raises on an
+    unknown one (a ValueError, so a request model turns it into a 422)."""
+    out: list[str] = []
+    for value in values or []:
+        key = value.strip().lower() if isinstance(value, str) else value
+        if key not in known:
+            raise TaxonomyError(f"Unknown {what} '{value}'")
+        if key not in out:
+            out.append(key)
+    return out
+
+
+def clean_vibes(values: list[str] | None) -> list[str]:
+    """Up to three vibe words (VIBE_WORDS)."""
+    out = _clean_words(values, _VIBE_KEYS, "vibe word")
+    if len(out) > MAX_VIBES:
+        raise TaxonomyError(f"Pick at most {MAX_VIBES} vibe words")
+    return out
+
+
+def clean_traditions(values: list[str] | None) -> list[str]:
+    """Traditions from TRADITIONS, any number."""
+    return _clean_words(values, _TRADITION_KEYS, "tradition")
 
 
 # ── A vendor's specialties and a package's service ───────────────────

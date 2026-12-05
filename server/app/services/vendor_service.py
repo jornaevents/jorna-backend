@@ -62,14 +62,17 @@ def apply_specialties(vendor: Vendor, *, specialties: list[str] | None, speciali
 
 
 def specialty_fields(vendor: Vendor) -> dict:
-    """specialties, and the categories that still need the vendor to say
-    which service (the "Pick your services" prompt)."""
+    """specialties, the categories that still need the vendor to say which
+    service (the "Pick your services" prompt), and the vibe words and
+    traditions the vendor describes themselves with."""
     pairs = vendor.specializations or (
         [{"category": vendor.category, "subcategory": vendor.subcategory}] if vendor.category else []
     )
     return {
         "specialties": vendor.specialties or [],
         "service_picks_needed": taxonomy.picks_needed(pairs, vendor.specialties),
+        "vibes": vendor.vibes or [],
+        "traditions": vendor.traditions or [],
     }
 
 
@@ -339,7 +342,7 @@ def update_vendor(*, user_id: str, update_data: dict, db: Session) -> dict:
                      "default_overtime_rate_cents", "default_addon_rate_cents",
                      "default_contract_terms", "default_guest_count_mode",
                      "years_experience", "contract_hold_days", "default_payment_plan",
-                     "negotiation_locks", "business_name"]:
+                     "negotiation_locks", "business_name", "vibes", "traditions"]:
             setattr(vendor, field, value)
     
     db.commit()

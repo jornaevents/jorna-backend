@@ -596,6 +596,17 @@ single|multi|number|bool, options?: [{key, label}], unit?}}}`, in browse order. 
 "<version>"` and `Cache-Control: public, max-age=300`; send the ETag back as `If-None-Match` to get
 a 304. `popular` is the order of the chips a picker shows before typing (null = not shown).
 
+Since 0101 (vibe words and traditions):
+
+- `GET /taxonomy` adds `vibe_words` and `traditions` (`[{key, label}]`) and `vibe_groups` (the
+  group keys whose look a client picks, where vibe words count in suggestions).
+- **Vendors** (`PATCH /vendors/me`) take `vibes` (up to 3 vibe words) and `traditions`; vendor
+  responses include both (`[]` when none). **Packages** (`POST /services`, `PATCH
+  /services/{id}`) take `vibes` (up to 3); `vibe` becomes the first of them, and a `vibe` alone
+  (older clients) becomes the whole list. **Events** (`POST /events`, `PATCH /events/{id}`) take
+  `traditions`. Keys are case-insensitive in; an unknown one or a fourth vibe word is a 422;
+  `null` or `[]` clears.
+
 Since 0100 (addresses as four fields):
 
 - An address is `{line1, city, state, zip}`: all four required, `state` a US code
