@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app import taxonomy
 from app.db.database import get_db
 from app.db.models import Service as ServiceModel, User, Vendor
 from app.dependencies import get_current_user, get_optional_user
@@ -108,6 +109,11 @@ class PackageDetails(BaseModel):
     service_key: Optional[str] = Field(default=None, max_length=50)
     attributes: Optional[dict] = None
     vibe: Optional[Literal[PACKAGE_VIBES]] = None
+    # Up to three vibe words (PR 2b); null or [] clears them. When sent, `vibe`
+    # becomes the first of them.
+    vibes: Optional[list[str]] = None
+
+    _vibes = field_validator("vibes")(taxonomy.clean_vibes)
 
     @field_validator("vibe", mode="before")
     @classmethod
@@ -259,6 +265,7 @@ def create_service_route(
             service_key=body.service_key,
             attributes=body.attributes,
             vibe=body.vibe,
+            vibes=body.vibes,
             address=body.address.model_dump() if body.address else None,
             db=db,
         )
