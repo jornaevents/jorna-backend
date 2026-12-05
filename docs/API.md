@@ -596,6 +596,26 @@ single|multi|number|bool, options?: [{key, label}], unit?}}}`, in browse order. 
 "<version>"` and `Cache-Control: public, max-age=300`; send the ETag back as `If-None-Match` to get
 a 304. `popular` is the order of the chips a picker shows before typing (null = not shown).
 
+Since 0100 (addresses as four fields):
+
+- An address is `{line1, city, state, zip}`: all four required, `state` a US code
+  (case-insensitive in, stored upper), `zip` 5 digits or ZIP+4. A bad or missing part is a 422
+  naming it. Saving one also sets the row's one-line `location` ("12 Maple Ave, Edison, NJ
+  08817") and looks up its pin with the Census geocoder, only when the address changed.
+- **Functions** (`POST /events/{id}/functions`, `PATCH /functions/{id}`) take `address` and
+  `guest_count` (1–100,000); `null` clears either. Responses add `address`, `guest_count`,
+  `latitude`, `longitude`. A geocoder that doesn't answer leaves the pin null; the save still
+  succeeds. A `location` edit alone (older clients) clears the four fields and the pin.
+- **Vendors** (`PATCH /vendors/me`) take `address`, where they travel from. It moves their pin
+  (`users.latitude/longitude`, which search uses); if the geocoder doesn't answer the old pin
+  stays. Private: `GET /vendors/me` adds `address` and `address_complete`; public vendor
+  responses don't include it.
+- **Packages** (`POST /services`, `PATCH /services/{id}`) take `address` and return it. For a
+  venue the looked-up pin fills `venue_latitude/venue_longitude` unless the request sent both;
+  one that can't be placed is the existing 400 about map coordinates. `location` alone still
+  works and clears the four fields.
+- `python -m scripts.backfill_pins [--apply]` looks up pins the geocoder missed at save time.
+
 Since 0082:
 
 - **Vendors** (`POST /vendors`, `PATCH /vendors/me`) take an optional `business_name` (≤120

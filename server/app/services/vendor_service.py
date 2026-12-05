@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app import taxonomy
 from app.config import ESCROW_ENABLED
 from app.db.models import Vendor, Service, User, Tag, VendorAvailability, vendor_tags
+from app.utils import address as addr
 from app.utils.location import calculate_distance_miles
 
 
@@ -230,7 +231,30 @@ def get_my_vendor(*, user_id: str, db: Session) -> dict:
         "contract_hold_days": v.contract_hold_days,
         "default_payment_plan": v.default_payment_plan,
         "negotiation_locks": v.negotiation_locks or [],
+        # Private: only this, the vendor's own profile, returns it. False
+        # until they've given one, so the dashboard can ask for it.
+        "address": addr.read(v),
+        "address_complete": addr.read(v) is not None,
     }
+
+
+def _set_base_address(vendor: Vendor, address: dict | None, db: Session) -> None:
+    """Store where the vendor travels from, and move their pin to it.
+
+    The pin is the account's latitude/longitude, set at sign-up and never
+    since: PATCH /users/me changes `location` but not the pin, so a vendor
+    who moved kept being measured from where they signed up. An address that
+    changed is looked up again; one the geocoder can't place (or a geocoder
+    that doesn't answer) keeps the previous pin rather than drop the vendor
+    from search, until the next save or scripts/backfill_pins.py.
+    """
+    if not addr.write(vendor, address) or not address:
+        return
+    found = addr.pin(address)
+    if found:
+        user = db.query(User).filter(User.user_id == vendor.user_id).first()
+        if user:
+            user.latitude, user.longitude = found
 
 
 def update_vendor(*, user_id: str, update_data: dict, db: Session) -> dict:
@@ -295,6 +319,9 @@ def update_vendor(*, user_id: str, update_data: dict, db: Session) -> dict:
         resulting_zelle = update_data.get("zelle_contact", vendor.zelle_contact)
         if not resulting_venmo and not resulting_zelle:
             raise VendorError(400, "Add a Venmo handle or Zelle contact so clients can pay you")
+
+    if "address" in update_data:
+        _set_base_address(vendor, update_data.pop("address"), db)
 
     if "specialties" in update_data or "specializations" in update_data:
         apply_specialties(

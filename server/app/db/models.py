@@ -148,6 +148,14 @@ class Vendor(Base):
     open_to_long_distance = Column(Boolean, nullable=False, default=False)
     open_to_price_negotiation = Column(Boolean, nullable=False, default=False)
     open_to_location_negotiation = Column(Boolean, nullable=False, default=False)
+    # Where the vendor travels from (0100), as four fields
+    # (app/utils/address.py). Private — often a home — so only the vendor's
+    # own profile returns it. Its pin goes on the account's latitude and
+    # longitude, which search already measures travel radius from.
+    address_line1 = Column(String(200), nullable=True)
+    address_city = Column(String(100), nullable=True)
+    address_state = Column(String(2), nullable=True)
+    address_zip = Column(String(10), nullable=True)
     google_access_token = Column(String(512), nullable=True)
     google_refresh_token = Column(String(512), nullable=True)
     calendar_id = Column(String(255), nullable=True)
@@ -290,6 +298,12 @@ class Service(Base):
     location = Column(String(255), nullable=True)
     venue_latitude = Column(Float, nullable=True)
     venue_longitude = Column(Float, nullable=True)
+    # A venue's address as four fields (0100, app/utils/address.py). When set,
+    # `location` above is its one-line form and the pin comes from it.
+    address_line1 = Column(String(200), nullable=True)
+    address_city = Column(String(100), nullable=True)
+    address_state = Column(String(2), nullable=True)
+    address_zip = Column(String(10), nullable=True)
     # Opt-in extras: a vendor can demand a guest/performer count even when the
     # price unit itself doesn't need one to compute a total (e.g. a flat-rate
     # caterer who still wants a headcount before deciding to accept). Additive
@@ -1343,6 +1357,17 @@ class EventFunction(Base):
     location = Column(String(255), nullable=True)
     sort_order = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    # Suggest vendors plan, PR 2 (0100). How many are coming to this one
+    # function — a per-person price is priced against it — and where it is,
+    # as four fields (app/utils/address.py), with its pin. Null address: the
+    # event's stands in.
+    guest_count = Column(Integer, nullable=True)
+    address_line1 = Column(String(200), nullable=True)
+    address_city = Column(String(100), nullable=True)
+    address_state = Column(String(2), nullable=True)
+    address_zip = Column(String(10), nullable=True)
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
 
 
 class Guest(Base):
