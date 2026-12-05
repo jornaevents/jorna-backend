@@ -88,7 +88,10 @@ copy for new resources).
 - `app/observability.py` — Sentry init + PII scrubbing. See `docs/ARCHITECTURE.md`.
 - `app/models/schemas.py`, `app/models/chatbot_schemas.py` — Pydantic
   request/response schemas (distinct from `db/models.py`'s SQLAlchemy models).
-- `app/utils/` — pure helpers: `calendar.py`, `location.py`, `notifications.py`.
+- `app/utils/` — pure helpers: `calendar.py`, `location.py`, `notifications.py`, and
+  `address.py` (a US address as street/city/state/ZIP: validation, the one-line form, the pin).
+- `server/scripts/backfill_pins.py` — looks up pins for addresses saved while the geocoder
+  didn't answer (dry run unless `--apply`).
 - `server/alembic/` — the live migration history (45 revisions). See
   `CLAUDE.md`'s critical rules for why the root `migrations/`/`alembic.ini`
   are a decoy.

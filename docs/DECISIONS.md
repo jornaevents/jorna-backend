@@ -1585,3 +1585,20 @@ the vendor set on the package. Hours still unknown means no total, as before.
 `performer` was already a stored unit (`ck_services_price_unit`); only
 `canonical_price_unit`'s docstring said four. Not covered yet: add-ons, travel fees,
 tax and catering minimums.
+
+## 70. Addresses are four fields, and a missing pin never fails a save (2026-12-05)
+
+Functions, vendors (where they travel from) and venue packages store an address as street,
+city, state and ZIP (`app/utils/address.py`, PR 2a of the Suggest vendors v2 plan) instead of
+one typed line: each part can be checked as it's entered, and the Census geocoder places a
+clean address reliably. `location` keeps the joined one-line form so every older reader,
+including `plan_readiness`, goes on working; a `location`-only edit from an older client
+clears the four fields so the two never disagree.
+
+The pin is looked up only when the address changes. If the geocoder doesn't answer, a
+function or vendor still saves — the function has no pin, the vendor keeps their old one —
+and `scripts/backfill_pins.py` fills the gaps later. A venue is the exception only because
+venues already required coordinates; that rule is unchanged. The vendor's street address is
+private: only its pin is used, for distance. The address isn't required yet;
+`address_complete` on `GET /vendors/me` lets the vendor app ask for it.
+

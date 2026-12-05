@@ -81,7 +81,9 @@ def test_search_vendors_exposes_payment_method():
     )
     db.add(svc); db.commit(); db.refresh(svc)
     try:
-        found = search_vendors(category="venue", db=db)
+        # By its own name: every venue the suite has made by now can push it
+        # past the first page of all venues.
+        found = search_vendors(service_name=svc.name, category="venue", db=db)
         row = next(r for r in found["items"] if r["vendor_id"] == vendor.vendor_id)
         assert row["payment_method"] == "manual"
     finally:

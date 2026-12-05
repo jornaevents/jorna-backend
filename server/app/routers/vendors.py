@@ -10,6 +10,7 @@ from app.db.database import get_db
 from app.db.models import User, Vendor
 from app.dependencies import get_current_user
 from app.limiter import limiter
+from app.utils.address import AddressIn
 from app.models.schemas import (
     CATEGORY_LABELS,
     SUBCATEGORY_LABELS,
@@ -146,6 +147,9 @@ class UpdateVendorRequest(BaseModel):
     contract_hold_days: Optional[int] = Field(default=None, ge=1, le=60)
     # Blank or null clears it, back to the person's own name.
     business_name: Optional[str] = Field(default=None, max_length=120)
+    # Where the vendor travels from, as four fields (PR 2a). Private to the
+    # vendor; geocoded for the pin search measures travel radius from.
+    address: Optional[AddressIn] = None
 
     _business_name = field_validator("business_name")(_clean_business_name)
 
