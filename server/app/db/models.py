@@ -1324,6 +1324,9 @@ class Event(Base):
     services_needed = Column(JSON, nullable=True)
     # The traditions the celebration follows (0101, app/taxonomy/data.py).
     traditions = Column(JSON, nullable=True)
+    # The vibe board photos the client hearted, up to 3 (0102). [] means they
+    # skipped it; null, not asked yet. Asked once per event.
+    vibe_picks = Column(JSON, nullable=True)
     # The event's venue anchor — source of truth for GPS check-in. Synced from the
     # live venue-category booking (sync_event_venue); cleared when no venue is
     # booked, so removing/refunding the venue can't leave dependents checking in
@@ -1445,3 +1448,23 @@ class UsageEvent(Base):
         Index("ix_usage_events_user_created", "user_id", "created_at"),
     )
 
+
+
+class VibeBoardImage(Base):
+    """One photo on the vibe board (0102, Suggest vendors plan PR 3). A client
+    hearts up to three; the vibe words on them are what suggestions match
+    against vendors' and packages' words. Loaded by scripts/seed_vibe_board.py.
+
+    A photo taken off the board is made inactive, not deleted, so an event
+    that hearted it keeps its words."""
+
+    __tablename__ = "vibe_board_images"
+
+    image_id = Column(String(36), primary_key=True, default=uuid_str)
+    image_url = Column(String(1000), nullable=False, unique=True)
+    # 1–3 vibe words (app/taxonomy/data.py VIBE_WORDS).
+    words = Column(JSON, nullable=False)
+    # Who took it, shown under the photo.
+    credit = Column(String(200), nullable=True)
+    sort_order = Column(Integer, nullable=False, default=0)
+    active = Column(Boolean, nullable=False, default=True)
