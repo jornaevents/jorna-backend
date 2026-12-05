@@ -1468,3 +1468,22 @@ class VibeBoardImage(Base):
     credit = Column(String(200), nullable=True)
     sort_order = Column(Integer, nullable=False, default=0)
     active = Column(Boolean, nullable=False, default=True)
+
+
+class SuggestionRun(Base):
+    """One Suggest vendors run (0103, DECISIONS #73): what was asked, what
+    was shown in what order, and what the client added or took off — to tune
+    the weights from real choices."""
+
+    __tablename__ = "suggestion_runs"
+
+    run_id = Column(String(36), primary_key=True, default=uuid_str)
+    user_id = Column(String(36), ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    event_id = Column(String(36), nullable=False, index=True)
+    function_id = Column(String(36), nullable=False)
+    inputs = Column(JSON, nullable=False)
+    # {slot: [service_id, …]}: the pick first, then the alternatives.
+    shown = Column(JSON, nullable=False)
+    # [{at, added: [service_id], removed: [booking_id]}]
+    actions = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

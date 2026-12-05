@@ -596,6 +596,22 @@ single|multi|number|bool, options?: [{key, label}], unit?}}}`, in browse order. 
 "<version>"` and `Cache-Control: public, max-age=300`; send the ETag back as `If-None-Match` to get
 a 304. `popular` is the order of the chips a picker shows before typing (null = not shown).
 
+Since 0103 (Suggest vendors v2; 404 until `SUGGESTIONS_ENABLED=true`):
+
+- `POST /events/{id}/suggestions` (owner, 20/minute) `{function_id, budget (dollars), slots:
+  [slot keys, e.g. "venue", "photography"], slot_budgets?: {slot: dollars}, performer_count?}` →
+  `{run_id, budget_cents, total_cents, over_cents, unpriced_slots, slots: [{slot, share_cents,
+  pick, alternatives}]}`. `pick` (null when nobody fits) and each alternative is `{service_id,
+  service_name, vendor_id, vendor_name, price, price_unit, price_cents (null: priced on request),
+  image_url, rating, num_reviews, score, matched_vibes, distance_miles, stretched,
+  usual_radius_miles, on_event}`. 400 when the function has no pin and the event no venue or
+  address pin, or for an unknown slot; 404 for someone else's event or function.
+- `POST /events/{id}/suggestions/accept` `{function_id, run_id?, add: [service_id], remove:
+  [booking_id], performer_count?}` → `{added: [{service_id, booking_id}], removed}`. Added
+  packages become draft bookings (not sent) on a draft plan named "<function> · suggested",
+  dated, timed and sized from the function. A removed draft is deleted; one already sent is
+  cancelled, as removing it from its plan does.
+
 Since 0102 (the vibe board):
 
 - `GET /vibe-board` (public) → `{images: [{image_id, image_url, words, credit}]}`, in board

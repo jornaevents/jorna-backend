@@ -90,6 +90,9 @@ copy for new resources).
   request/response schemas (distinct from `db/models.py`'s SQLAlchemy models).
 - `app/utils/` — pure helpers: `calendar.py`, `location.py`, `notifications.py`, and
   `address.py` (a US address as street/city/state/ZIP: validation, the one-line form, the pin).
+- `app/services/suggestion_service.py` + `suggestion_config.py` — Suggest vendors v2: filters,
+  scores and plan building for one function (`routers/suggestions.py`, DECISIONS #73). Every
+  weight and share is in the config file.
 - `server/scripts/seed_vibe_board.py` — makes the vibe board match `scripts/vibe_board.json`
   (dry run unless `--apply`); `app/services/vibe_board_service.py` serves it and turns a
   client's hearts into weighted words.
