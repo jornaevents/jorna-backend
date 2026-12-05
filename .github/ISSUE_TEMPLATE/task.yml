@@ -1,0 +1,51 @@
+name: Task
+description: Spec'd work for the Dev Board. Links a Claude artifact and lists acceptance criteria.
+title: ""
+projects: ["jornaevents/1"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The issue lands on the [Dev Board](https://github.com/orgs/jornaevents/projects/1) in Backlog.
+        Move it to **Ready**, and set Priority and Size, once the spec is final.
+        Share the artifact with the developers first. See `docs/WORK-TRACKING.md`.
+  - type: input
+    id: spec
+    attributes:
+      label: Spec
+      description: Link to the Claude artifact holding the full spec.
+      placeholder: https://claude.ai/artifact/...
+    validations:
+      required: false
+  - type: textarea
+    id: summary
+    attributes:
+      label: What and why
+      description: Two or three sentences, so someone can triage without opening the spec.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What the PR is reviewed against. Copy the key points from the spec, because the artifact can change after work starts.
+      value: |
+        - [ ]
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+    validations:
+      required: false
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Issues that must land first, such as the backend sub-issue for a web change. Also mark them as "blocked by" in the sidebar.
+      placeholder: jornaevents/jorna-backend#123
+    validations:
+      required: false
