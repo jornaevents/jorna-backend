@@ -1615,3 +1615,16 @@ updates the other (`service_service._with_vibes`). `VIBE_GROUPS` names the group
 look is what a client is choosing — venues, photo and video, decor, beauty, attire — where
 the suggestion score weighs vibe most.
 
+## 72. The vibe board is seeded from a file, and a client's hearts live on the event (2026-12-05)
+
+The board's photos (PR 3 of the Suggest vendors v2 plan) are reference data, loaded by
+`scripts/seed_vibe_board.py` from `scripts/vibe_board.json`, so a change is a reviewed commit
+and every environment gets the same board. The file is empty until the open question of which
+photos, and whose written permission, is settled; the flow treats an empty board as skipped.
+
+The client hearts up to three, once per event (`events.vibe_picks`), as the review asked. What
+is stored is the photos, not their words: the words are read when suggesting
+(`vibe_board_service.client_words`), each counted once per hearted photo that carries it. A
+photo taken off the board is made inactive rather than deleted, so an event that hearted it
+keeps its words.
+

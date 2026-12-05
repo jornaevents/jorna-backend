@@ -4,6 +4,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.db.models import Event
+from app.services.vibe_board_service import VibeBoardError, clean_picks
 
 
 class EventError(Exception):
@@ -27,6 +28,7 @@ def _event_dict(event: Event) -> dict:
         "budget": event.budget,
         "services_needed": event.services_needed,
         "traditions": event.traditions or [],
+        "vibe_picks": event.vibe_picks,
         "venue_latitude": event.venue_latitude,
         "venue_longitude": event.venue_longitude,
         "address_latitude": event.address_latitude,
@@ -108,6 +110,11 @@ def update_event(*, user_id: str, event_id: str, update_data: dict, db: Session)
             update_data["date_end"] = _end_date(start, update_data["date_end"])
         elif event.date_end and event.date_end <= (start or ""):
             update_data["date_end"] = None
+    if update_data.get("vibe_picks") is not None:
+        try:
+            update_data["vibe_picks"] = clean_picks(update_data["vibe_picks"], db)
+        except VibeBoardError as e:
+            raise EventError(400, str(e))
     for field, value in update_data.items():
         setattr(event, field, value)
 

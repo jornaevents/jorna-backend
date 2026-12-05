@@ -3,7 +3,7 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app import taxonomy
@@ -51,6 +51,9 @@ class UpdateEventRequest(BaseModel):
     address_longitude: Optional[float] = None
     # null or [] clears them.
     traditions: Optional[list[str]] = None
+    # The vibe board photos the client hearted (GET /vibe-board), up to 3;
+    # [] when they skipped it.
+    vibe_picks: Optional[list[str]] = Field(default=None, max_length=3)
 
     _traditions = field_validator("traditions")(taxonomy.clean_traditions)
 

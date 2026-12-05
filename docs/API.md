@@ -596,6 +596,15 @@ single|multi|number|bool, options?: [{key, label}], unit?}}}`, in browse order. 
 "<version>"` and `Cache-Control: public, max-age=300`; send the ETag back as `If-None-Match` to get
 a 304. `popular` is the order of the chips a picker shows before typing (null = not shown).
 
+Since 0102 (the vibe board):
+
+- `GET /vibe-board` (public) → `{images: [{image_id, image_url, words, credit}]}`, in board
+  order. Empty until the photos are loaded (`python -m scripts.seed_vibe_board --apply`, from
+  `scripts/vibe_board.json`).
+- `PATCH /events/{id}` takes `vibe_picks`: up to 3 `image_id`s the client hearted (more is a
+  422; one not on the board is a 400; duplicates are dropped). `[]` means they skipped the board;
+  `null`, not asked. Event responses include it.
+
 Since 0101 (vibe words and traditions):
 
 - `GET /taxonomy` adds `vibe_words` and `traditions` (`[{key, label}]`) and `vibe_groups` (the
