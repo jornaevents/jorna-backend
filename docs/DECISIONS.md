@@ -1628,3 +1628,35 @@ is stored is the photos, not their words: the words are read when suggesting
 photo taken off the board is made inactive rather than deleted, so an event that hearted it
 keeps its words.
 
+## 73. Suggest vendors scores packages for one function and builds one plan (2026-12-05)
+
+PR 4 of the Suggest vendors v2 plan, with the Dec 3 review's changes:
+`app/services/suggestion_service.py`, behind `SUGGESTIONS_ENABLED`. The old bundle builder
+(`POST /chatbot/bundles`) stays for the legacy `/plan` page.
+
+- **Filters.** An active package of a service the slot takes; a vendor free on the function's
+  date, where only a *confirmed* booking blocks (approved or paid, no contract or a signed one),
+  so unlike the marketplace's date filter an unsigned contract's hold doesn't; and in range — a
+  venue within `VENUE_MAX_DISTANCE_MILES` (50, unchanged) of where it stands, anyone else within
+  their travel radius or open to long distance. A vendor or venue with no pin is left out (no
+  0.5 fallback): PR 2a lets them add a street address. A slot with nobody in range is searched
+  once more at 1.5× and the pick says it's a stretch.
+- **Score.** Budget 0.38, access 0.30, vibe 0.17 in the look-led groups (0.05 catering, 0
+  elsewhere, 0 when the client skipped the board), reviews 0.15; weight a slot doesn't give vibe
+  is shared out in proportion. Budget is 1 at or under the slot's share, 0 at 30% over, 0.35 for
+  a price on request. Vibe is the share of the client's word weight (from their hearts) the
+  package's words cover — the vendor's words when the package has none. Reviews are the package's
+  own rating, smoothed toward 4.0. A vendor who knows all the client's traditions gets +0.08,
+  some +0.04.
+- **Plan.** The best per slot (one vendor per plan); while more than 10% over budget, the swap
+  that loses least; then, while money is left, the swap with the best gain per dollar, only if
+  it gains at least 0.05 and fits. Three alternatives per slot. A price-on-request pick stays out
+  of the total and is named in `unpriced_slots`.
+- **Functions vs slots.** A vendor already on the event in a slot is offered first; in
+  photography, videography, DJ and decor they are the only one offered, so a wedding keeps one
+  photographer across its functions.
+- **Shares.** Each slot's typical share of the budget is a starting value in
+  `suggestion_config.BUDGET_SHARES`, not from the plan, which left them open.
+- Each run is logged (`suggestion_runs`: inputs, what was shown in what order, what was added or
+  taken off) to tune these from real choices.
+
