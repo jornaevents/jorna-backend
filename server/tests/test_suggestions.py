@@ -387,3 +387,22 @@ def test_a_photographer_already_on_the_event_is_the_only_one_offered_again(enabl
     offered = {o["vendor_id"] for o in [body["pick"], *body["alternatives"]] if o}
     assert offered == {chosen.vendor_id}
     assert body["pick"]["on_event"] is True
+
+
+def test_a_cancelled_or_refunded_vendor_doesnt_count_as_on_the_event(enabled, host, db):
+    gone = _vendor(db, pin=host.pin)
+    gone_package = _package(db, gone, price=3000)
+    other = _vendor(db, pin=host.pin)
+    _package(db, other, price=1000)
+    [added] = _accept(host, add=[gone_package.service_id]).json()["added"]
+
+    booking = db.get(Booking, added["booking_id"])
+    # The refunded one is moved off the date: an approved booking still holds
+    # its date (commits_vendor_date), which is a separate rule.
+    for status, payment, date in (("cancelled", "unpaid", DATE), ("approved", "refunded", "2099-01-01")):
+        booking.status, booking.payment_status, booking.date_iso = status, payment, date
+        db.commit()
+        body = _suggest(host).json()["slots"][0]
+        offered = {o["vendor_id"] for o in [body["pick"], *body["alternatives"]] if o}
+        assert {gone.vendor_id, other.vendor_id} <= offered, status
+        assert not any(o["on_event"] for o in [body["pick"], *body["alternatives"]] if o)

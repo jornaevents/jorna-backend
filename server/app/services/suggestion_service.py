@@ -370,12 +370,23 @@ def _anchor(fn: EventFunction, event: Event) -> tuple[float, float]:
 
 def _event_vendors(event: Event, db: Session) -> list[tuple[str, str | None]]:
     """(vendor_id, service_key) for every live booking on the event's plans,
-    sent or not."""
+    sent or not. Dead ones (declined, cancelled, refunded) don't count, by the
+    same rule as the booking's `is_dead`: a photographer the client cancelled
+    mustn't become the only one offered."""
+    from app.services.booking_service import (
+        _DEAD_BOOKING_STATUSES,
+        _DEAD_VENUE_PAYMENT_STATUSES,
+    )
+
     return (
         db.query(Booking.vendor_id, Service.service_key)
         .join(Bundle, Booking.bundle_id == Bundle.bundle_id)
         .join(Service, Booking.service_id == Service.service_id)
-        .filter(Bundle.event_id == event.event_id, Booking.status != "rejected")
+        .filter(
+            Bundle.event_id == event.event_id,
+            Booking.status.notin_(_DEAD_BOOKING_STATUSES),
+            Booking.payment_status.notin_(_DEAD_VENUE_PAYMENT_STATUSES),
+        )
         .all()
     )
 
