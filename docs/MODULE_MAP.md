@@ -53,7 +53,7 @@ custom URL scheme can't be directly.
 | `contract_documents.py` | (no prefix) | `document_service.py` | Addenda and cancellation agreements attached to a signed booking, signed on the public link — see DECISIONS #21 |
 | (proposal routes in `contracts.py`, `guest_bookings.py`) | — | `proposal_service.py` | The client's change proposals on an unsigned contract, and the vendor's accept / decline / revise; each side's saved draft — see DECISIONS #23, #24 |
 | (negotiation routes in `contracts.py`, `guest_bookings.py`) | — | `field_negotiation_service.py` | Field-by-field contract negotiation in strict turns: per-field accept / counter / keep, settling into revisions, vendor locks, the signing gate — see DECISIONS #26 |
-| `taxonomy.py` | (no prefix) | `app/taxonomy/` | The service taxonomy every picker reads (`GET /taxonomy`), and the mapping from today's category/subcategory — see DECISIONS #35 |
+| `taxonomy.py` | (no prefix) | `app/taxonomy/` | The service taxonomy every picker reads (`GET /taxonomy`), the mapping from today's category/subcategory — see DECISIONS #35 — and the vibe words and traditions (#71) |
 | `countersign.py` | (no prefix) | `countersign_service.py` | The vendor's countersignature on a contract or document the client signed, declining to sign, and the countersign reminders — see DECISIONS #34 |
 | `email_verification.py` | `/auth/email` | `email_verification_service.py` | An account proves its email with a 6-digit code; Google sign-ins count as proved — see DECISIONS #44 |
 | (PDF routes in `contracts.py`, `guest_bookings.py`, `contract_documents.py`) | — | `pdf_service.py` | Contracts and attached documents as PDF downloads, from the signed snapshot once signed — see DECISIONS #22 |
@@ -88,7 +88,16 @@ copy for new resources).
 - `app/observability.py` — Sentry init + PII scrubbing. See `docs/ARCHITECTURE.md`.
 - `app/models/schemas.py`, `app/models/chatbot_schemas.py` — Pydantic
   request/response schemas (distinct from `db/models.py`'s SQLAlchemy models).
-- `app/utils/` — pure helpers: `calendar.py`, `location.py`, `notifications.py`.
+- `app/utils/` — pure helpers: `calendar.py`, `location.py`, `notifications.py`, and
+  `address.py` (a US address as street/city/state/ZIP: validation, the one-line form, the pin).
+- `app/services/suggestion_service.py` + `suggestion_config.py` — Suggest vendors v2: filters,
+  scores and plan building for one function (`routers/suggestions.py`, DECISIONS #73). Every
+  weight and share is in the config file.
+- `server/scripts/seed_vibe_board.py` — makes the vibe board match `scripts/vibe_board.json`
+  (dry run unless `--apply`); `app/services/vibe_board_service.py` serves it and turns a
+  client's hearts into weighted words.
+- `server/scripts/backfill_pins.py` — looks up pins for addresses saved while the geocoder
+  didn't answer (dry run unless `--apply`).
 - `server/alembic/` — the live migration history (45 revisions). See
   `CLAUDE.md`'s critical rules for why the root `migrations/`/`alembic.ini`
   are a decoy.

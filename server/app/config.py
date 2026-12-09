@@ -95,6 +95,11 @@ FIELD_NEGOTIATION: bool = os.getenv("FIELD_NEGOTIATION", "false").strip().lower(
 # while off, whatever a page sends is still checked and recorded.
 SIGNING_REQUIRE_CODE: bool = os.getenv("SIGNING_REQUIRE_CODE", "false").strip().lower() == "true"
 
+# Suggest vendors v2 (DECISIONS #73): POST /events/{id}/suggestions and
+# /suggestions/accept. Off until it looks right on staging; the endpoints
+# answer 404 meanwhile. The old bundle builder is untouched either way.
+SUGGESTIONS_ENABLED: bool = os.getenv("SUGGESTIONS_ENABLED", "false").strip().lower() == "true"
+
 # Audio calls inside a vendor–client chat (DECISIONS #62). Off until the legal
 # review of recording consent is done; the endpoints answer 404 meanwhile.
 CALLS_ENABLED: bool = os.getenv("CALLS_ENABLED", "false").strip().lower() == "true"

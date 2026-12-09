@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.dependencies import get_current_user
 from app.limiter import limiter
+from app.utils.address import AddressIn
 from app.services.guest_service import (
     GuestError,
     add_function,
@@ -50,6 +51,10 @@ class FunctionIn(BaseModel):
     time_start: Optional[str] = None
     time_end: Optional[str] = None
     location: Optional[str] = None
+    # How many are coming to this function, and where it is (PR 2a). The
+    # address, when given, also becomes `location`'s one-line form.
+    guest_count: Optional[int] = Field(default=None, ge=1, le=100_000)
+    address: Optional[AddressIn] = None
 
 
 class FunctionPatch(BaseModel):
@@ -58,6 +63,9 @@ class FunctionPatch(BaseModel):
     time_start: Optional[str] = None
     time_end: Optional[str] = None
     location: Optional[str] = None
+    # null clears either.
+    guest_count: Optional[int] = Field(default=None, ge=1, le=100_000)
+    address: Optional[AddressIn] = None
 
 
 class GuestIn(BaseModel):
@@ -174,7 +182,9 @@ def create_function(
         return add_function(
             event_id=event_id, user_id=current_user.user_id, name=body.name,
             date_iso=body.date_iso, time_start=body.time_start,
-            time_end=body.time_end, location=body.location, db=db,
+            time_end=body.time_end, location=body.location,
+            guest_count=body.guest_count,
+            address=body.address.model_dump() if body.address else None, db=db,
         )
     except GuestError as e:
         raise _fail(e)

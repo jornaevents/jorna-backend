@@ -3,9 +3,10 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app import taxonomy
 from app.db.database import get_db
 from app.db.models import User
 from app.dependencies import get_current_user
@@ -28,6 +29,10 @@ class CreateEventRequest(BaseModel):
     guest_count: Optional[int] = None
     budget: Optional[float] = None
     services_needed: Optional[list[str]] = None
+    # The traditions it follows, keys from GET /taxonomy (PR 2b).
+    traditions: Optional[list[str]] = None
+
+    _traditions = field_validator("traditions")(taxonomy.clean_traditions)
 
 
 class UpdateEventRequest(BaseModel):
@@ -44,6 +49,13 @@ class UpdateEventRequest(BaseModel):
     # which are derived from a booked venue and are not client-settable.
     address_latitude: Optional[float] = None
     address_longitude: Optional[float] = None
+    # null or [] clears them.
+    traditions: Optional[list[str]] = None
+    # The vibe board photos the client hearted (GET /vibe-board), up to 3;
+    # [] when they skipped it.
+    vibe_picks: Optional[list[str]] = Field(default=None, max_length=3)
+
+    _traditions = field_validator("traditions")(taxonomy.clean_traditions)
 
 
 # ── Routes ────────────────────────────────────────────────────────────
@@ -68,6 +80,7 @@ def create_event_route(
             guest_count=body.guest_count,
             budget=body.budget,
             services_needed=body.services_needed,
+            traditions=body.traditions,
             db=db,
         )
     except EventError as e:

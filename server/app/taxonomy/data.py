@@ -338,3 +338,38 @@ GROUP_LEGACY: dict[str, str] = {
     "after_event": "post_wedding",
     "more": "other",
 }
+
+# ── Style and traditions (Suggest vendors v2, PR 2b) ─────────────────
+
+# Words a vendor or a package picks, up to three, to say what it feels like.
+# The same six a package's single `vibe` (0086) already offered.
+VIBE_WORDS: list[dict] = [
+    {"key": "elegant", "label": "Elegant"},
+    {"key": "traditional", "label": "Traditional"},
+    {"key": "modern", "label": "Modern"},
+    {"key": "fusion", "label": "Fusion"},
+    {"key": "playful", "label": "Playful"},
+    {"key": "minimal", "label": "Minimal"},
+]
+
+# The groups whose look a client is choosing, where vibe words count when
+# suggesting vendors. A DJ's or a caterer's vibe words are still shown.
+VIBE_GROUPS: list[str] = ["venues", "photo_video", "decor_florals", "beauty", "attire_jewelry"]
+
+# Traditions a client's event follows and a vendor knows well.
+TRADITIONS: list[dict] = [
+    {"key": "punjabi", "label": "Punjabi"},
+    {"key": "gujarati", "label": "Gujarati"},
+    {"key": "marathi", "label": "Marathi"},
+    {"key": "bengali", "label": "Bengali"},
+    {"key": "tamil", "label": "Tamil"},
+    {"key": "telugu", "label": "Telugu"},
+    {"key": "malayali", "label": "Malayali"},
+    {"key": "sindhi", "label": "Sindhi"},
+    {"key": "pakistani", "label": "Pakistani"},
+    {"key": "sikh", "label": "Sikh"},
+    {"key": "muslim", "label": "Muslim"},
+    {"key": "hindu", "label": "Hindu"},
+    {"key": "christian", "label": "Christian"},
+    {"key": "fusion", "label": "Fusion or interfaith"},
+]

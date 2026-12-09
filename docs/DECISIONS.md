@@ -1585,3 +1585,78 @@ the vendor set on the package. Hours still unknown means no total, as before.
 `performer` was already a stored unit (`ck_services_price_unit`); only
 `canonical_price_unit`'s docstring said four. Not covered yet: add-ons, travel fees,
 tax and catering minimums.
+
+## 70. Addresses are four fields, and a missing pin never fails a save (2026-12-05)
+
+Functions, vendors (where they travel from) and venue packages store an address as street,
+city, state and ZIP (`app/utils/address.py`, PR 2a of the Suggest vendors v2 plan) instead of
+one typed line: each part can be checked as it's entered, and the Census geocoder places a
+clean address reliably. `location` keeps the joined one-line form so every older reader,
+including `plan_readiness`, goes on working; a `location`-only edit from an older client
+clears the four fields so the two never disagree.
+
+The pin is looked up only when the address changes. If the geocoder doesn't answer, a
+function or vendor still saves — the function has no pin, the vendor keeps their old one —
+and `scripts/backfill_pins.py` fills the gaps later. A venue is the exception only because
+venues already required coordinates; that rule is unchanged. The vendor's street address is
+private: only its pin is used, for distance. The address isn't required yet;
+`address_complete` on `GET /vendors/me` lets the vendor app ask for it.
+
+## 71. Vibe words are a short fixed list, and `vibe` stays as the first (2026-12-05)
+
+Vendors and packages pick up to three vibe words, and vendors and events pick traditions
+(PR 2b of the Suggest vendors v2 plan). Both lists are fixed in `app/taxonomy/data.py` and
+served by `GET /taxonomy`, not free text: suggestions match a client's words against a
+vendor's, which only works if both chose from the same list. The vibe words are the six a
+package's single `vibe` (0086) already offered, so nothing a vendor picked is lost.
+
+`services.vibe` stays, as the first of `vibes`, for clients that read only that; writing either
+updates the other (`service_service._with_vibes`). `VIBE_GROUPS` names the groups where the
+look is what a client is choosing — venues, photo and video, decor, beauty, attire — where
+the suggestion score weighs vibe most.
+
+## 72. The vibe board is seeded from a file, and a client's hearts live on the event (2026-12-05)
+
+The board's photos (PR 3 of the Suggest vendors v2 plan) are reference data, loaded by
+`scripts/seed_vibe_board.py` from `scripts/vibe_board.json`, so a change is a reviewed commit
+and every environment gets the same board. The file is empty until the open question of which
+photos, and whose written permission, is settled; the flow treats an empty board as skipped.
+
+The client hearts up to three, once per event (`events.vibe_picks`), as the review asked. What
+is stored is the photos, not their words: the words are read when suggesting
+(`vibe_board_service.client_words`), each counted once per hearted photo that carries it. A
+photo taken off the board is made inactive rather than deleted, so an event that hearted it
+keeps its words.
+
+## 73. Suggest vendors scores packages for one function and builds one plan (2026-12-05)
+
+PR 4 of the Suggest vendors v2 plan, with the Dec 3 review's changes:
+`app/services/suggestion_service.py`, behind `SUGGESTIONS_ENABLED`. The old bundle builder
+(`POST /chatbot/bundles`) stays for the legacy `/plan` page.
+
+- **Filters.** An active package of a service the slot takes; a vendor free on the function's
+  date, where only a *confirmed* booking blocks (approved or paid, no contract or a signed one),
+  so unlike the marketplace's date filter an unsigned contract's hold doesn't; and in range — a
+  venue within `VENUE_MAX_DISTANCE_MILES` (50, unchanged) of where it stands, anyone else within
+  their travel radius or open to long distance. A vendor or venue with no pin is left out (no
+  0.5 fallback): PR 2a lets them add a street address. A slot with nobody in range is searched
+  once more at 1.5× and the pick says it's a stretch.
+- **Score.** Budget 0.38, access 0.30, vibe 0.17 in the look-led groups (0.05 catering, 0
+  elsewhere, 0 when the client skipped the board), reviews 0.15; weight a slot doesn't give vibe
+  is shared out in proportion. Budget is 1 at or under the slot's share, 0 at 30% over, 0.35 for
+  a price on request. Vibe is the share of the client's word weight (from their hearts) the
+  package's words cover — the vendor's words when the package has none. Reviews are the package's
+  own rating, smoothed toward 4.0. A vendor who knows all the client's traditions gets +0.08,
+  some +0.04.
+- **Plan.** The best per slot (one vendor per plan); while more than 10% over budget, the swap
+  that loses least; then, while money is left, the swap with the best gain per dollar, only if
+  it gains at least 0.05 and fits. Three alternatives per slot. A price-on-request pick stays out
+  of the total and is named in `unpriced_slots`.
+- **Functions vs slots.** A vendor already on the event in a slot is offered first; in
+  photography, videography, DJ and decor they are the only one offered, so a wedding keeps one
+  photographer across its functions.
+- **Shares.** Each slot's typical share of the budget is a starting value in
+  `suggestion_config.BUDGET_SHARES`, not from the plan, which left them open.
+- Each run is logged (`suggestion_runs`: inputs, what was shown in what order, what was added or
+  taken off) to tune these from real choices.
+

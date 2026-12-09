@@ -148,6 +148,18 @@ class Vendor(Base):
     open_to_long_distance = Column(Boolean, nullable=False, default=False)
     open_to_price_negotiation = Column(Boolean, nullable=False, default=False)
     open_to_location_negotiation = Column(Boolean, nullable=False, default=False)
+    # Where the vendor travels from (0100), as four fields
+    # (app/utils/address.py). Private — often a home — so only the vendor's
+    # own profile returns it. Its pin goes on the account's latitude and
+    # longitude, which search already measures travel radius from.
+    address_line1 = Column(String(200), nullable=True)
+    address_city = Column(String(100), nullable=True)
+    address_state = Column(String(2), nullable=True)
+    address_zip = Column(String(10), nullable=True)
+    # Up to three vibe words and the traditions the vendor knows well (0101,
+    # app/taxonomy/data.py). Shown on the profile; suggestions match on them.
+    vibes = Column(JSON, nullable=True)
+    traditions = Column(JSON, nullable=True)
     google_access_token = Column(String(512), nullable=True)
     google_refresh_token = Column(String(512), nullable=True)
     calendar_id = Column(String(255), nullable=True)
@@ -290,6 +302,12 @@ class Service(Base):
     location = Column(String(255), nullable=True)
     venue_latitude = Column(Float, nullable=True)
     venue_longitude = Column(Float, nullable=True)
+    # A venue's address as four fields (0100, app/utils/address.py). When set,
+    # `location` above is its one-line form and the pin comes from it.
+    address_line1 = Column(String(200), nullable=True)
+    address_city = Column(String(100), nullable=True)
+    address_state = Column(String(2), nullable=True)
+    address_zip = Column(String(10), nullable=True)
     # Opt-in extras: a vendor can demand a guest/performer count even when the
     # price unit itself doesn't need one to compute a total (e.g. a flat-rate
     # caterer who still wants a headcount before deciding to accept). Additive
@@ -325,6 +343,9 @@ class Service(Base):
     # The package's feel (0086): one of PACKAGE_VIBES in routers/services.py,
     # or null until the vendor picks one.
     vibe = Column(String(20), nullable=True)
+    # Up to three vibe words (0101). `vibe` above is kept as the first of
+    # them, for clients that read only that.
+    vibes = Column(JSON, nullable=True)
 
 
 class Booking(Base):
@@ -1301,6 +1322,11 @@ class Event(Base):
     guest_count = Column(Integer, nullable=True)
     budget = Column(Float, nullable=True)
     services_needed = Column(JSON, nullable=True)
+    # The traditions the celebration follows (0101, app/taxonomy/data.py).
+    traditions = Column(JSON, nullable=True)
+    # The vibe board photos the client hearted, up to 3 (0102). [] means they
+    # skipped it; null, not asked yet. Asked once per event.
+    vibe_picks = Column(JSON, nullable=True)
     # The event's venue anchor — source of truth for GPS check-in. Synced from the
     # live venue-category booking (sync_event_venue); cleared when no venue is
     # booked, so removing/refunding the venue can't leave dependents checking in
@@ -1343,6 +1369,17 @@ class EventFunction(Base):
     location = Column(String(255), nullable=True)
     sort_order = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    # Suggest vendors plan, PR 2 (0100). How many are coming to this one
+    # function — a per-person price is priced against it — and where it is,
+    # as four fields (app/utils/address.py), with its pin. Null address: the
+    # event's stands in.
+    guest_count = Column(Integer, nullable=True)
+    address_line1 = Column(String(200), nullable=True)
+    address_city = Column(String(100), nullable=True)
+    address_state = Column(String(2), nullable=True)
+    address_zip = Column(String(10), nullable=True)
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
 
 
 class Guest(Base):
@@ -1411,3 +1448,42 @@ class UsageEvent(Base):
         Index("ix_usage_events_user_created", "user_id", "created_at"),
     )
 
+
+
+class VibeBoardImage(Base):
+    """One photo on the vibe board (0102, Suggest vendors plan PR 3). A client
+    hearts up to three; the vibe words on them are what suggestions match
+    against vendors' and packages' words. Loaded by scripts/seed_vibe_board.py.
+
+    A photo taken off the board is made inactive, not deleted, so an event
+    that hearted it keeps its words."""
+
+    __tablename__ = "vibe_board_images"
+
+    image_id = Column(String(36), primary_key=True, default=uuid_str)
+    image_url = Column(String(1000), nullable=False, unique=True)
+    # 1–3 vibe words (app/taxonomy/data.py VIBE_WORDS).
+    words = Column(JSON, nullable=False)
+    # Who took it, shown under the photo.
+    credit = Column(String(200), nullable=True)
+    sort_order = Column(Integer, nullable=False, default=0)
+    active = Column(Boolean, nullable=False, default=True)
+
+
+class SuggestionRun(Base):
+    """One Suggest vendors run (0103, DECISIONS #73): what was asked, what
+    was shown in what order, and what the client added or took off — to tune
+    the weights from real choices."""
+
+    __tablename__ = "suggestion_runs"
+
+    run_id = Column(String(36), primary_key=True, default=uuid_str)
+    user_id = Column(String(36), ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    event_id = Column(String(36), nullable=False, index=True)
+    function_id = Column(String(36), nullable=False)
+    inputs = Column(JSON, nullable=False)
+    # {slot: [service_id, …]}: the pick first, then the alternatives.
+    shown = Column(JSON, nullable=False)
+    # [{at, added: [service_id], removed: [booking_id]}]
+    actions = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
