@@ -369,26 +369,47 @@ def _anchor(fn: EventFunction, event: Event) -> tuple[float, float]:
 
 
 def _event_vendors(event: Event, db: Session) -> list[tuple[str, str | None]]:
-    """(vendor_id, service_key) for every live booking on the event's plans,
-    sent or not. Dead ones (declined, cancelled, refunded) don't count, by the
-    same rule as the booking's `is_dead`: a photographer the client cancelled
-    mustn't become the only one offered."""
+    """(vendor_id, service_key) for every live booking on the event, sent or
+    not: those on its plans, and contracts sent in a chat about it (they have
+    no plan; the thread carries the event). Dead ones (declined, cancelled,
+    refunded) don't count, by the same rule as the booking's `is_dead`: a
+    photographer the client cancelled mustn't become the only one offered."""
+    from app.db.models import Conversation
     from app.services.booking_service import (
         _DEAD_BOOKING_STATUSES,
         _DEAD_VENUE_PAYMENT_STATUSES,
     )
 
-    return (
+    live = and_(
+        Booking.status.notin_(_DEAD_BOOKING_STATUSES),
+        Booking.payment_status.notin_(_DEAD_VENUE_PAYMENT_STATUSES),
+    )
+    on_plans = (
         db.query(Booking.vendor_id, Service.service_key)
         .join(Bundle, Booking.bundle_id == Bundle.bundle_id)
         .join(Service, Booking.service_id == Service.service_id)
-        .filter(
-            Bundle.event_id == event.event_id,
-            Booking.status.notin_(_DEAD_BOOKING_STATUSES),
-            Booking.payment_status.notin_(_DEAD_VENUE_PAYMENT_STATUSES),
-        )
-        .all()
+        .filter(Bundle.event_id == event.event_id, live)
     )
+    in_chat = (
+        db.query(Booking.vendor_id, Service.service_key)
+        .join(Conversation, or_(
+            Booking.conversation_id == Conversation.conversation_id,
+            Conversation.booking_id == Booking.booking_id,
+        ))
+        .join(Service, Booking.service_id == Service.service_id)
+        .filter(Conversation.event_id == event.event_id, Booking.user_id == event.user_id, live)
+    )
+    return list(dict.fromkeys([*on_plans.all(), *in_chat.all()]))
+
+
+def _slots_taken(event: Event, db: Session) -> dict[str, set[str]]:
+    """One-per-event slot → the vendors already on the event in it."""
+    taken: dict[str, set[str]] = {}
+    for vendor_id, key in _event_vendors(event, db):
+        for slot in cfg.ONE_PER_EVENT:
+            if key in taxonomy.slot_services(slot):
+                taken.setdefault(slot, set()).add(vendor_id)
+    return taken
 
 
 def _option_dict(o: Option) -> dict:
@@ -533,6 +554,20 @@ def accept(
         services = {s.service_id: s for s in db.query(Service).filter(Service.service_id.in_(add))}
         if missing := [sid for sid in add if sid not in services or services[sid].status != "active"]:
             raise SuggestionError(404, f"Package not available: {missing[0]}")
+        # One photographer (videographer, DJ, decorator) per event, however
+        # it's asked: the page hides a second, and this refuses one.
+        taken = _slots_taken(event, db)
+        for service_id in dict.fromkeys(add):
+            service = services[service_id]
+            for slot in cfg.ONE_PER_EVENT:
+                if service.service_key not in taxonomy.slot_services(slot):
+                    continue
+                others = taken.get(slot, set()) - {service.vendor_id}
+                if others:
+                    raise SuggestionError(
+                        409, f"This event already has a {slot.replace('_', ' ')} vendor. Take them off first.",
+                    )
+                taken.setdefault(slot, set()).add(service.vendor_id)
         bundle = _draft_bundle(event, fn, user_id, db)
         date_iso = fn.date_iso or event.date_iso
         date_end = None if fn.date_iso else event.date_end

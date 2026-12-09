@@ -57,7 +57,9 @@ def suggest_route(
 
 
 @router.post("/{event_id}/suggestions/accept", summary="Add suggested packages to the event, or take them off")
+@limiter.limit("30/minute")
 def accept_route(
+    request: Request,
     event_id: str,
     body: AcceptRequest,
     current_user: User = Depends(get_current_user),

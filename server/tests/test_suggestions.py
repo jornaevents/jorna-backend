@@ -406,3 +406,41 @@ def test_a_cancelled_or_refunded_vendor_doesnt_count_as_on_the_event(enabled, ho
         offered = {o["vendor_id"] for o in [body["pick"], *body["alternatives"]] if o}
         assert {gone.vendor_id, other.vendor_id} <= offered, status
         assert not any(o["on_event"] for o in [body["pick"], *body["alternatives"]] if o)
+
+
+def test_a_photographer_booked_by_chat_contract_counts_as_on_the_event(enabled, host, db):
+    from datetime import datetime
+
+    from app.db.models import Conversation
+
+    chosen = _vendor(db, pin=host.pin)
+    chosen_package = _package(db, chosen, price=3000)
+    _package(db, _vendor(db, pin=host.pin), price=1000)
+    # A contract sent in Messages: no plan, the thread carries the event.
+    thread = Conversation(
+        subject_type="enquiry", vendor_id=chosen.vendor_id, client_user_id=host.user_id,
+        event_id=host.event_id, type="direct", name="Chat", created_at=datetime.utcnow(),
+    )
+    db.add(thread)
+    db.flush()
+    db.add(Booking(
+        user_id=host.user_id, vendor_id=chosen.vendor_id, service_id=chosen_package.service_id,
+        date_iso=DATE, time_start="TBD", time_end="TBD", status="pending", location="Fairbanks, AK",
+        conversation_id=thread.conversation_id,
+    ))
+    db.commit()
+
+    body = _suggest(host).json()["slots"][0]
+    offered = {o["vendor_id"] for o in [body["pick"], *body["alternatives"]] if o}
+    assert offered == {chosen.vendor_id}
+
+
+def test_accept_refuses_a_second_photographer(enabled, host, db):
+    first = _package(db, _vendor(db, pin=host.pin), price=3000)
+    second = _package(db, _vendor(db, pin=host.pin), price=1000)
+    assert _accept(host, add=[first.service_id]).status_code == 200
+    r = _accept(host, add=[second.service_id])
+    assert r.status_code == 409 and "photography" in r.text
+    # Both at once is refused too, and nothing is added.
+    other_host_pkg = _package(db, _vendor(db, pin=host.pin), price=900)
+    assert _accept(host, add=[second.service_id, other_host_pkg.service_id]).status_code == 409
