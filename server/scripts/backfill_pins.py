@@ -9,14 +9,19 @@ without --apply.
     python -m scripts.backfill_pins            # what it would change
     python -m scripts.backfill_pins --apply    # change it
 
-Vendors are only checked for a missing pin: one whose pin is stale (they
-moved while the geocoder was down) is fixed by saving their address again.
+Every vendor always has a pin (from sign-up), so a missing one can't tell
+a stale pin apart: each vendor with an address is looked up again, and moved
+when their pin is more than a mile from it.
 """
 import sys
 
 from app.db.database import SessionLocal
 from app.db.models import EventFunction, Service, User, Vendor
 from app.utils import address as addr
+from app.utils.location import calculate_distance_miles
+
+# A vendor pin this far from their address is moved to it.
+STALE_MILES = 1.0
 
 
 def backfill(db, *, apply: bool) -> dict:
@@ -42,11 +47,14 @@ def backfill(db, *, apply: bool) -> dict:
                 service.venue_latitude, service.venue_longitude = pin
 
     rows = db.query(Vendor, User).join(User, Vendor.user_id == User.user_id).filter(
-        Vendor.address_line1.isnot(None), User.latitude.is_(None),
+        Vendor.address_line1.isnot(None),
     )
     for vendor, user in rows:
         pin = addr.pin(addr.read(vendor))
-        if pin:
+        if pin and (
+            user.latitude is None or user.longitude is None
+            or calculate_distance_miles(user.latitude, user.longitude, *pin) > STALE_MILES
+        ):
             found["vendors"] += 1
             if apply:
                 user.latitude, user.longitude = pin

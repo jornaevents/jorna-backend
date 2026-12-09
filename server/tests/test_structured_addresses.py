@@ -1,8 +1,8 @@
 """Addresses as street, city, state and ZIP, and their pins (PR 2a).
 
 What matters: a bad part is refused by name, the one-line `location` older
-readers use follows the four fields, the pin is looked up only when the
-address changed, and a geocoder that doesn't answer never fails a save.
+readers use follows the four fields, the pin is looked up on every save that
+gives an address, and a geocoder that doesn't answer never fails a save.
 """
 import uuid
 
@@ -192,6 +192,32 @@ def test_a_vendor_keeps_their_pin_when_the_geocoder_does_not_answer(vendor, geoc
 
 def _venue_body(**extra):
     return {"name": "Hall", "price": 5000, "category": "venue", **extra}
+
+
+def test_saving_the_same_address_again_fixes_a_missed_pin(vendor, geocoder):
+    geocoder["state"]["answer"] = None
+    client.patch("/vendors/me", headers=vendor["headers"], json={"address": EDISON})
+    geocoder["state"]["answer"] = PIN
+    r = client.patch("/vendors/me", headers=vendor["headers"], json={"address": EDISON})
+    assert r.status_code == 200
+    db = TestingSessionLocal()
+    user = db.query(User).filter(User.user_id == vendor["user_id"]).first()
+    assert (user.latitude, user.longitude) == PIN
+    db.close()
+
+
+def test_backfill_moves_a_stale_vendor_pin(vendor, geocoder):
+    geocoder["state"]["answer"] = None
+    client.patch("/vendors/me", headers=vendor["headers"], json={"address": EDISON})
+    geocoder["state"]["answer"] = PIN
+
+    db = TestingSessionLocal()
+    assert backfill(db, apply=False)["vendors"] >= 1
+    backfill(db, apply=True)
+    db.expire_all()
+    user = db.query(User).filter(User.user_id == vendor["user_id"]).first()
+    assert (user.latitude, user.longitude) == PIN
+    db.close()
 
 
 def test_a_venue_address_sets_its_location_and_pin(vendor, geocoder):
