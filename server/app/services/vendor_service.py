@@ -243,12 +243,14 @@ def _set_base_address(vendor: Vendor, address: dict | None, db: Session) -> None
 
     The pin is the account's latitude/longitude, set at sign-up and never
     since: PATCH /users/me changes `location` but not the pin, so a vendor
-    who moved kept being measured from where they signed up. An address that
-    changed is looked up again; one the geocoder can't place (or a geocoder
-    that doesn't answer) keeps the previous pin rather than drop the vendor
-    from search, until the next save or scripts/backfill_pins.py.
+    who moved kept being measured from where they signed up. Every save that
+    gives an address looks it up again, changed or not, so saving the same
+    address once the geocoder answers fixes a pin it missed. One the geocoder
+    can't place keeps the previous pin rather than drop the vendor from
+    search; scripts/backfill_pins.py moves it later.
     """
-    if not addr.write(vendor, address) or not address:
+    addr.write(vendor, address)
+    if not address:
         return
     found = addr.pin(address)
     if found:
