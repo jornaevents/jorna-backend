@@ -355,6 +355,9 @@ class Booking(Base):
     status = Column(String(50), nullable=False, default="pending")
 
     bundle_id = Column(String(36), ForeignKey("bundles.bundle_id"), nullable=True, index=True)
+    # Direct contracts carry the event from their inquiry or chat. Plan
+    # bookings can still resolve the event through their bundle.
+    event_id = Column(String(36), ForeignKey("events.event_id", ondelete="SET NULL"), nullable=True, index=True)
 
     venue_latitude = Column(Float, nullable=True)
     venue_longitude = Column(Float, nullable=True)
@@ -878,6 +881,7 @@ class Lead(Base):
     # the client it's about, and where the conversation is.
     user_id = Column(String(36), ForeignKey("users.user_id"), nullable=True)
     conversation_id = Column(String(36), ForeignKey("conversations.conversation_id"), nullable=True, index=True)
+    event_id = Column(String(36), ForeignKey("events.event_id", ondelete="SET NULL"), nullable=True, index=True)
     # What the event is and roughly how many guests, as the client gave them
     # on the inquiry form or the vendor typed them (0077).
     event_type = Column(String(50), nullable=True)

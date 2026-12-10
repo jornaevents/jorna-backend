@@ -16,7 +16,7 @@ from html import escape
 from sqlalchemy.orm import Session
 
 from app.config import CLIENT_WEB_APP_URL, WEB_APP_URL
-from app.db.models import Booking, ContractTemplate, Conversation, Lead, Service, User, Vendor
+from app.db.models import Booking, Bundle, ContractTemplate, Conversation, Lead, Service, User, Vendor
 from app.models.schemas import BookingStatus, PaymentStatus, RejectionReason
 from app.services import contract_document as doc
 from app.services.booking_service import HOLDING_CONTRACT_STATUSES, vendor_has_conflicting_booking
@@ -112,6 +112,7 @@ def _contract_dict(booking: Booking, service: Service | None, vendor: Vendor, db
     items = booking.line_items or []
     return {
         "booking_id": booking.booking_id,
+        "event_id": booking.event_id,
         "vendor_id": booking.vendor_id,
         "service_id": booking.service_id,
         "service_name": service.name if service else None,
@@ -367,7 +368,7 @@ def _email_client(booking: Booking, vendor: Vendor, db: Session) -> bool:
 NEEDS_CHAT = "Send contracts from your client's chat on Jorna — start it from Messages or their lead"
 
 
-def _client_from_thread(conversation_id: str, vendor: Vendor, db: Session) -> User:
+def _client_from_thread(conversation_id: str, vendor: Vendor, db: Session) -> tuple[User, Conversation]:
     """The client on one of this vendor's threads (DECISIONS #48)."""
     conv = db.query(Conversation).filter(Conversation.conversation_id == conversation_id).first()
     if not conv or conv.vendor_id != vendor.vendor_id or not conv.client_user_id:
@@ -375,7 +376,7 @@ def _client_from_thread(conversation_id: str, vendor: Vendor, db: Session) -> Us
     client = db.query(User).filter(User.user_id == conv.client_user_id).first()
     if not client:
         raise ContractError(400, "That conversation isn't with one of your clients")
-    return client
+    return client, conv
 
 
 def _deliver(booking: Booking, vendor: Vendor, db: Session, *, resend: bool = False) -> bool:
@@ -470,6 +471,7 @@ def create_contract(
     conversation_id: str | None = None,
     client_user_id: str | None = None,
     from_conversation_id: str | None = None,
+    source_lead: Lead | None = None,
 ) -> dict:
     """A vendor authors the whole booking for one of their clients — the
     one on `conversation_id` (Send contract in Messages) or `client_user_id`
@@ -521,11 +523,20 @@ def create_contract(
 
     if not draft:
         _check_dates(date_iso, date_end)
-    client = (
-        _client_from_thread(conversation_id, vendor, db) if conversation_id
-        else db.query(User).filter(User.user_id == client_user_id).first() if client_user_id
-        else None
-    )
+    thread = None
+    if conversation_id or from_conversation_id:
+        client, thread = _client_from_thread(conversation_id or from_conversation_id, vendor, db)
+    else:
+        client = db.get(User, client_user_id) if client_user_id else None
+
+    event_id = thread.event_id if thread else None
+    if source_lead is not None:
+        if source_lead.user_id and (client is None or client.user_id != source_lead.user_id):
+            raise ContractError(400, "That conversation isn't with the lead's client")
+        if source_lead.event_id and thread and thread.event_id not in (None, source_lead.event_id):
+            raise ContractError(400, "That conversation isn't for the lead's event")
+        if source_lead.event_id or source_lead.source == "inquiry_form":
+            event_id = source_lead.event_id
     if client is not None and client.user_id == vendor.user_id:
         raise ContractError(400, "You can't send a contract to yourself")
     if not draft and client is None:
@@ -548,6 +559,7 @@ def create_contract(
         # Where its card goes (DECISIONS #61): the thread it was sent from,
         # or the thread of the lead it was made from.
         conversation_id=conversation_id or from_conversation_id,
+        event_id=event_id,
         service_id=primary_service_id,
         date_iso=date_iso,
         date_end=date_end,
@@ -598,6 +610,10 @@ def create_contract(
     sent = None
     if not draft:
         doc.record(db, booking, "sent", "vendor", {"hold_expires_at": _iso(booking.hold_expires_at)})
+    if source_lead is not None:
+        source_lead.converted_booking_id = booking.booking_id
+        source_lead.status = "won"
+        source_lead.updated_at = _now()
     claim_open_leads(booking, db)
     db.commit()
     if not draft:
@@ -1344,6 +1360,7 @@ def _lead_dict(lead: Lead) -> dict:
         "name": lead.name,
         "phone": lead.phone,
         "email": lead.email,
+        "event_id": lead.event_id,
         "event_date_iso": lead.event_date_iso,
         "event_type": lead.event_type,
         "guest_count": lead.guest_count,
@@ -1440,8 +1457,9 @@ def list_leads(*, vendor_id: str, caller_user_id: str, db: Session) -> dict:
     return {"items": [_lead_dict(l) for l in leads], "total": len(leads)}
 
 
-def _own_lead(*, lead_id: str, caller_user_id: str, db: Session) -> Lead:
-    lead = db.query(Lead).filter(Lead.lead_id == lead_id).first()
+def _own_lead(*, lead_id: str, caller_user_id: str, db: Session, lock: bool = False) -> Lead:
+    query = db.query(Lead).filter(Lead.lead_id == lead_id)
+    lead = (query.with_for_update(of=Lead) if lock else query).first()
     if not lead:
         raise ContractError(404, "Lead not found")
     _own_vendor(vendor_id=lead.vendor_id, caller_user_id=caller_user_id, db=db)
@@ -1539,8 +1557,15 @@ def claim_open_leads(booking: Booking, db: Session) -> None:
         Lead.converted_booking_id.is_(None),
         Lead.status.notin_(("won", "lost")),
     ).all()
+    event_id = booking.event_id
+    if booking.bundle_id:
+        event_id = db.query(Bundle.event_id).filter_by(bundle_id=booking.bundle_id).scalar() or event_id
     now = datetime.now(timezone.utc)
     for lead in candidates:
+        if (lead.event_id or lead.source == "inquiry_form") and lead.event_id != event_id:
+            continue
+        if lead.user_id and booking.user_id and lead.user_id != booking.user_id:
+            continue
         same = (
             (email and (lead.email or "").strip().lower() == email)
             or (phone and _phone_key(lead.phone) == phone)
@@ -1596,7 +1621,7 @@ def convert_lead(*, lead_id: str, caller_user_id: str, db: Session, **contract_f
     arguments, minus the vendor. The lead row is kept afterward (not
     deleted) as the vendor's own record of how this client was won — see
     converted_booking_id."""
-    lead = _own_lead(lead_id=lead_id, caller_user_id=caller_user_id, db=db)
+    lead = _own_lead(lead_id=lead_id, caller_user_id=caller_user_id, db=db, lock=True)
     if lead.converted_booking_id:
         return _convert_again(lead, caller_user_id, contract_fields, db)
 
@@ -1611,11 +1636,6 @@ def convert_lead(*, lead_id: str, caller_user_id: str, db: Session, **contract_f
     if lead.conversation_id and not contract_fields.get("conversation_id"):
         contract_fields["from_conversation_id"] = lead.conversation_id
 
-    contract = create_contract(
-        vendor_id=lead.vendor_id, caller_user_id=caller_user_id, db=db, **contract_fields,
+    return create_contract(
+        vendor_id=lead.vendor_id, caller_user_id=caller_user_id, source_lead=lead, db=db, **contract_fields,
     )
-    lead.converted_booking_id = contract["booking_id"]
-    lead.status = "won"
-    lead.updated_at = datetime.now(timezone.utc)
-    db.commit()
-    return contract

@@ -503,6 +503,7 @@ def _last_activity(conv: Conversation, db: Session):
 
 def client_thread(
     *, vendor_id: str, client_user_id: str, event_id: str | None, db: Session,
+    reuse_named_thread: bool = True,
 ) -> Conversation | None:
     """This client's question thread with this vendor for this event, if
     there is one (DECISIONS #61).
@@ -529,18 +530,19 @@ def client_thread(
             db.commit()
             db.refresh(loose)
         return loose
-    if loose is not None or not threads:
+    if loose is not None or not threads or not reuse_named_thread:
         return loose
     return max(threads, key=lambda c: _last_activity(c, db))
 
 
 def detach_events(event_ids, db: Session) -> None:
-    """Before events are deleted: their chats stay, with no event. Postgres
+    """Before events are deleted: their chats, leads and bookings stay. Postgres
     does this itself (ON DELETE SET NULL); SQLite, which the tests run on,
     doesn't enforce foreign keys. Doesn't commit."""
-    db.query(Conversation).filter(Conversation.event_id.in_(event_ids)).update(
-        {Conversation.event_id: None}, synchronize_session=False
-    )
+    for model in (Conversation, Lead, Booking):
+        db.query(model).filter(model.event_id.in_(event_ids)).update(
+            {model.event_id: None}, synchronize_session=False
+        )
 
 
 def _own_event(event_id: str | None, caller_user_id: str, db: Session) -> str | None:
@@ -554,7 +556,7 @@ def _own_event(event_id: str | None, caller_user_id: str, db: Session) -> str | 
 
 def open_enquiry(
     *, vendor_id: str, content: str, caller_user_id: str, service_id: str | None = None,
-    db: Session, event_id: str | None = None,
+    db: Session, event_id: str | None = None, reuse_named_thread: bool = True,
 ) -> dict:
     """Open — or reuse — the thread between this client and this vendor for
     one of the client's events (DECISIONS #61), or with no event yet.
@@ -578,6 +580,7 @@ def open_enquiry(
 
     existing = client_thread(
         vendor_id=vendor_id, client_user_id=caller_user_id, event_id=event_id, db=db,
+        reuse_named_thread=reuse_named_thread,
     )
 
     if existing:
@@ -646,9 +649,9 @@ def booking_thread(booking: Booking, vendor_user: User, db: Session) -> Conversa
     In order: the booking's own thread; the thread its contract was written
     in, or its lead's; the client's question thread with this vendor for the
     booking's event (DECISIONS #61); and only then a new one."""
-    event_id = None
+    event_id = booking.event_id
     if booking.bundle_id:
-        event_id = db.query(Bundle.event_id).filter(Bundle.bundle_id == booking.bundle_id).scalar()
+        event_id = db.query(Bundle.event_id).filter(Bundle.bundle_id == booking.bundle_id).scalar() or event_id
     conv = db.query(Conversation).filter(
         Conversation.subject_type == SUBJECT_BOOKING,
         Conversation.booking_id == booking.booking_id,

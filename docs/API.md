@@ -650,6 +650,31 @@ that runs across several; responses include it. Null, blank or the same day as `
 one-day event (stored null). An end before the start, or not a date, is 400. Moving `date_iso` past
 the stored end clears the end.
 
+## Event vendors (0100)
+
+`POST /vendors/{vendor_id}/inquiries` accepts `event_id` or null. A supplied
+event must belong to the signed-in client. The inquiry lead stores the event,
+and converting that lead to a contract carries the same ID to the booking.
+Contracts created directly from an event chat inherit that chat's event.
+Older inquiries and standalone contracts are linked by migration 0100 when
+exactly one event has the same owner and start date.
+
+`GET /events/{event_id}/vendors` returns 404 for a missing or unowned event.
+The response has `event_id`, `vendors`, `open_categories`, `category_count`,
+`booked_category_count`, and `committed_cents`. Plan picks, event-linked leads,
+and bookings share one row per vendor and service category. The most advanced
+record wins, with `stage` set to `inquiry`, `negotiation`, or `booked`. Distinct
+vendors can still appear in the same category. Unsent vendor contracts are
+private, and closed bookings do not count toward category coverage or totals.
+
+Each row includes the vendor and service IDs and names, category, source,
+price in cents (or a rate and unit when a total cannot be calculated), and the
+IDs needed to open the plan pick, conversation, inquiry, or booking. Signed
+manual bookings include the vendor's payment handles. `next_action` is null
+when the client is waiting, or has a `kind` of `send_inquiry`, `reply`,
+`review_contract`, `review_changes`, or `pay` with the corresponding target
+and any available deadline or installment details.
+
 ## Saved vendors (0088)
 
 A signed-in client's shortlist, for Explore's hearts and Compare.

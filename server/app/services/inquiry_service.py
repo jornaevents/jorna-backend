@@ -26,7 +26,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.config import CLIENT_WEB_APP_URL, WEB_APP_URL
-from app.db.models import GroupMessage, Lead, Service, User, Vendor
+from app.db.models import Conversation, GroupMessage, Lead, Service, User, Vendor
 from app.services.booking_service import _normalize_unit
 from app.services.plan_readiness import _ZIP, US_STATE_CODES
 from app.services.contract_service import ContractError, _check_lead
@@ -168,6 +168,7 @@ def _inquiry_meta(lead: Lead, checked: dict, service: Service, note: str | None)
     """What the chat card shows, and the lead it opens."""
     return {
         "lead_id": lead.lead_id,
+        "event_id": lead.event_id,
         "service_id": service.service_id,
         "service_name": service.name,
         "event_type": checked["event_type"],
@@ -187,6 +188,7 @@ def send_inquiry(
     location_kind: str | None = None, location_street: str | None = None, location_city: str | None = None,
     location_state: str | None = None, location_zip: str | None = None,
     time_start: str | None = None, time_end: str | None = None, event_id: str | None = None,
+    reuse_named_thread: bool = True,
 ) -> dict:
     vendor, vendor_user = _open_vendor(vendor_id, db)
     vendor_name = _vendor_name(vendor_user)
@@ -246,11 +248,12 @@ def send_inquiry(
             # The package rides along as the message's reference card.
             service_id=service.service_id,
             event_id=event_id,
+            reuse_named_thread=reuse_named_thread,
         )
     except ConversationError as e:
         raise InquiryError(e.status_code, e.detail)
 
-    lead = _lead_for(vendor.vendor_id, caller, thread["conversation_id"], checked, service, name, note, now, db)
+    lead = _lead_for(vendor.vendor_id, caller, thread["conversation_id"], event_id, checked, service, name, note, now, db)
     # The card needs the lead, and the lead needs the thread: so the message
     # is posted first and told which lead it is afterwards.
     message = thread["message"]
@@ -266,15 +269,19 @@ def send_inquiry(
 
 
 def _lead_for(
-    vendor_id: str, caller: User, conversation_id: str, checked: dict, service: Service,
+    vendor_id: str, caller: User, conversation_id: str, event_id: str | None, checked: dict, service: Service,
     name: str, note: str | None, now: datetime, db: Session,
 ) -> Lead:
     """Their open lead on this thread, brought up to date and back to "needs
     you" — a second inquiry is the same client asking again, not a new one —
     or a new lead."""
+    # Unassigned inquiries can continue a named chat. Keep their leads
+    # separate, and serialize simultaneous writes on the same thread.
+    db.query(Conversation.conversation_id).filter_by(conversation_id=conversation_id).with_for_update().one()
     lead = db.query(Lead).filter(
         Lead.vendor_id == vendor_id,
         Lead.conversation_id == conversation_id,
+        Lead.event_id == event_id,
         Lead.converted_booking_id.is_(None),
         Lead.status.notin_(("won", "lost")),
     ).first()
@@ -286,6 +293,7 @@ def _lead_for(
             Lead.vendor_id == vendor_id,
             Lead.conversation_id.is_(None),
             Lead.user_id.is_(None),
+            Lead.event_id.is_(None),
             func.lower(Lead.email) == (caller.email or "").lower(),
             Lead.converted_booking_id.is_(None),
             Lead.status.notin_(("won", "lost")),
@@ -293,6 +301,7 @@ def _lead_for(
         if lead:
             lead.conversation_id = conversation_id
             lead.user_id = caller.user_id
+            lead.event_id = event_id
     if lead:
         for field in ("phone", "event_date_iso", "event_type", "event_location", "guest_count", "time_start", "time_end"):
             if checked[field] is not None:
@@ -311,7 +320,7 @@ def _lead_for(
             guest_count=checked["guest_count"], event_location=checked["event_location"],
             service_id=service.service_id, note=note, status="new", source="inquiry_form",
             time_start=checked["time_start"], time_end=checked["time_end"],
-            user_id=caller.user_id, conversation_id=conversation_id, created_at=now, updated_at=now,
+            user_id=caller.user_id, conversation_id=conversation_id, event_id=event_id, created_at=now, updated_at=now,
         )
         db.add(lead)
     db.commit()

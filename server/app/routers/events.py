@@ -10,6 +10,7 @@ from app.db.database import get_db
 from app.db.models import User
 from app.dependencies import get_current_user
 from app.services.event_service import EventError, create_event, update_event, list_events, delete_event
+from app.services.event_vendor_service import list_event_vendors
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -81,6 +82,18 @@ def list_events_route(
 ):
     """Return all events belonging to the authenticated user."""
     return list_events(user_id=current_user.user_id, db=db)
+
+
+@router.get("/{event_id}/vendors", summary="List an event's vendors and client actions")
+def list_event_vendors_route(
+    event_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return list_event_vendors(event_id=event_id, user_id=current_user.user_id, db=db)
+    except EventError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
 
 
 @router.delete("/{event_id}", summary="Delete an event", status_code=204)
