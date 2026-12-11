@@ -1,14 +1,14 @@
 """Persist the client event on direct inquiries and contracts.
 
-Revision ID: 0100_event_vendor_links
-Revises: 0099_call_connected_at
+Revision ID: 0104_event_vendor_links
+Revises: 0103_suggestion_runs
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0100_event_vendor_links"
-down_revision = "0099_call_connected_at"
+revision = "0104_event_vendor_links"
+down_revision = "0103_suggestion_runs"
 branch_labels = None
 depends_on = None
 

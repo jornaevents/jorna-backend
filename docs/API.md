@@ -706,13 +706,13 @@ that runs across several; responses include it. Null, blank or the same day as `
 one-day event (stored null). An end before the start, or not a date, is 400. Moving `date_iso` past
 the stored end clears the end.
 
-## Event vendors (0100)
+## Event vendors (0104)
 
 `POST /vendors/{vendor_id}/inquiries` accepts `event_id` or null. A supplied
 event must belong to the signed-in client. The inquiry lead stores the event,
 and converting that lead to a contract carries the same ID to the booking.
 Contracts created directly from an event chat inherit that chat's event.
-Older inquiries and standalone contracts are linked by migration 0100 when
+Older inquiries and standalone contracts are linked by migration 0104 when
 exactly one event has the same owner and start date.
 
 `GET /events/{event_id}/vendors` returns 404 for a missing or unowned event.

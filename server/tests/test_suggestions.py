@@ -444,3 +444,17 @@ def test_accept_refuses_a_second_photographer(enabled, host, db):
     # Both at once is refused too, and nothing is added.
     other_host_pkg = _package(db, _vendor(db, pin=host.pin), price=900)
     assert _accept(host, add=[second.service_id, other_host_pkg.service_id]).status_code == 409
+
+
+def test_a_direct_contract_on_the_event_counts_as_on_the_event(enabled, host, db):
+    chosen = _vendor(db, pin=host.pin)
+    chosen_package = _package(db, chosen, price=3000)
+    _package(db, _vendor(db, pin=host.pin), price=1000)
+    db.add(Booking(
+        user_id=host.user_id, vendor_id=chosen.vendor_id, service_id=chosen_package.service_id,
+        date_iso=DATE, time_start="TBD", time_end="TBD", status="pending", location="Fairbanks, AK",
+        event_id=host.event_id,
+    ))
+    db.commit()
+    body = _suggest(host).json()["slots"][0]
+    assert {o["vendor_id"] for o in [body["pick"], *body["alternatives"]] if o} == {chosen.vendor_id}

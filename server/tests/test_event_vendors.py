@@ -143,7 +143,7 @@ def test_contract_from_an_event_chat_appears_without_a_plan_or_lead(world, monke
 
 
 def test_backfill_matches_only_unique_owner_and_exact_date():
-    path = Path(__file__).resolve().parents[1] / "alembic/versions/0100_event_vendor_links.py"
+    path = Path(__file__).resolve().parents[1] / "alembic/versions/0104_event_vendor_links.py"
     spec = spec_from_file_location("event_vendor_links", path)
     migration = module_from_spec(spec)
     spec.loader.exec_module(migration)
@@ -174,3 +174,34 @@ def test_backfill_matches_only_unique_owner_and_exact_date():
         assert db.exec_driver_sql("SELECT event_id FROM bookings ORDER BY booking_id").scalars().all() == [
             "b", None, None, None, "c",
         ]
+
+
+def test_a_draft_stays_private_and_claims_no_lead_for_another_event(world, monkeypatch):
+    db, event, birthday = world["db"], world["wedding"], world["birthday"]
+    world["host"].email_verified_at = datetime.now(timezone.utc)
+    db.commit()
+    monkeypatch.setattr(limiter, "enabled", False)
+    monkeypatch.setattr("app.services.inquiry_service.send_email", lambda **_: {"success": True})
+    monkeypatch.setattr(contract_service, "send_email", lambda **_: {"success": True})
+    assert _inquire(world, birthday.event_id, birthday.date_iso).status_code == 201
+    birthday_lead = db.query(Lead).filter_by(user_id=world["host"].user_id, event_id=birthday.event_id).one()
+
+    thread = conversation_service.open_enquiry(
+        vendor_id=world["caterer"].vendor_id, content="Wedding catering?",
+        caller_user_id=world["host"].user_id, event_id=event.event_id, db=db,
+    )
+    contract = contract_service.create_contract(
+        vendor_id=world["caterer"].vendor_id, caller_user_id=world["caterer_user"].user_id,
+        conversation_id=thread["conversation_id"], service_id=world["menu"].service_id,
+        date_iso=event.date_iso, date_end=None, time_start="10:00", time_end="18:00",
+        location="Edison, NJ", amount_cents=250000, draft=True, db=db,
+    )
+    # The vendor's unsent draft isn't shown to the client.
+    assert _vendors(world).json()["vendors"] == []
+
+    contract_service.send_contract(
+        booking_id=contract["booking_id"], caller_user_id=world["caterer_user"].user_id, db=db,
+    )
+    db.refresh(birthday_lead)
+    # Same client and vendor, but the wedding's contract isn't the birthday's lead.
+    assert birthday_lead.converted_booking_id is None and birthday_lead.status != "won"
