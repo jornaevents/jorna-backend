@@ -68,6 +68,7 @@ async def send_inquiry_route(
             send_inquiry,
             vendor_id=vendor_id,
             caller=current_user,
+            reuse_named_thread="event_id" not in body.model_fields_set,
             **body.model_dump(exclude={"name", "email"}),
             db=db,
         )

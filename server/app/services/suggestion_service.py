@@ -370,8 +370,8 @@ def _anchor(fn: EventFunction, event: Event) -> tuple[float, float]:
 
 def _event_vendors(event: Event, db: Session) -> list[tuple[str, str | None]]:
     """(vendor_id, service_key) for every live booking on the event, sent or
-    not: those on its plans, and contracts sent in a chat about it (they have
-    no plan; the thread carries the event). Dead ones (declined, cancelled,
+    not: those on its plans, and direct contracts — by their own event (0104),
+    or by the chat they were sent in. Dead ones (declined, cancelled,
     refunded) don't count, by the same rule as the booking's `is_dead`: a
     photographer the client cancelled mustn't become the only one offered."""
     from app.db.models import Conversation
@@ -399,7 +399,12 @@ def _event_vendors(event: Event, db: Session) -> list[tuple[str, str | None]]:
         .join(Service, Booking.service_id == Service.service_id)
         .filter(Conversation.event_id == event.event_id, Booking.user_id == event.user_id, live)
     )
-    return list(dict.fromkeys([*on_plans.all(), *in_chat.all()]))
+    direct = (
+        db.query(Booking.vendor_id, Service.service_key)
+        .join(Service, Booking.service_id == Service.service_id)
+        .filter(Booking.event_id == event.event_id, Booking.user_id == event.user_id, live)
+    )
+    return list(dict.fromkeys([*on_plans.all(), *in_chat.all(), *direct.all()]))
 
 
 def _slots_taken(event: Event, db: Session) -> dict[str, set[str]]:

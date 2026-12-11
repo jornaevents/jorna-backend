@@ -366,6 +366,7 @@ def lead_from_conversation(*, conversation_id: str, caller_user_id: str, db: Ses
         source="messages",
         user_id=client_id,
         conversation_id=conversation_id,
+        event_id=conv.event_id,
         created_at=now,
         updated_at=now,
     )

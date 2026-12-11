@@ -317,9 +317,8 @@ def _booking_dict(booking: Booking, db: Session) -> dict:
     vendor = db.query(Vendor).filter(Vendor.vendor_id == booking.vendor_id).first()
     client = db.query(User).filter(User.user_id == booking.user_id).first()
     vendor_user = db.query(User).filter(User.user_id == vendor.user_id).first() if vendor else None
-    # Bookings link to events via their bundle — surface event_id/event_name so the
-    # client's event-detail view can match bookings and show the real event name.
     bundle = db.query(Bundle).filter(Bundle.bundle_id == booking.bundle_id).first() if booking.bundle_id else None
+    direct_event = db.get(Event, booking.event_id) if not bundle and booking.event_id else None
     service = db.query(Service).filter(Service.service_id == booking.service_id).first()
     # Effective total (cents) via the single resolver: stored amount, else a
     # recomputed rate x quantity estimate, else the flat price for event-priced
@@ -365,8 +364,8 @@ def _booking_dict(booking: Booking, db: Session) -> dict:
         # alongside the request, before they accept/decline.
         "client_note": booking.client_note,
         "bundle_id": booking.bundle_id,
-        "event_id": bundle.event_id if bundle else None,
-        "event_name": bundle.event_name if bundle else None,
+        "event_id": bundle.event_id if bundle else direct_event.event_id if direct_event else None,
+        "event_name": bundle.event_name if bundle else direct_event.name if direct_event else None,
         "date_iso": booking.date_iso,
         "date_end": booking.date_end,
         "time_start": booking.time_start,
