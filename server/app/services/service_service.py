@@ -7,6 +7,7 @@ from app import taxonomy
 from app.db.models import Booking, Service, Vendor, User
 from app.services.storage_service import delete_service_image, delete_service_video
 from app.services.names import vendor_display_name
+from app.utils import address as addr
 
 
 class ServiceError(Exception):
@@ -40,6 +41,7 @@ def _service_dict(service: Service) -> dict:
         "location": service.location,
         "venue_latitude": service.venue_latitude,
         "venue_longitude": service.venue_longitude,
+        "address": addr.read(service),
         "require_guest_count": service.require_guest_count,
         "require_performer_count": service.require_performer_count,
         "status": service.status or "active",
@@ -56,6 +58,7 @@ def _service_dict(service: Service) -> dict:
         "service_key": service.service_key,
         "attributes": service.attributes or {},
         "vibe": service.vibe,
+        "vibes": service.vibes or [],
     }
 
 
@@ -89,6 +92,42 @@ def _require_venue_location(
         not location or venue_latitude is None or venue_longitude is None
     ):
         raise ServiceError(400, "Venue services require a location with map coordinates.")
+
+
+def _with_vibes(fields: dict) -> dict:
+    """Keep `vibes` and the older single `vibe` saying the same thing, in
+    place, and return *fields*. Vibe words sent win, and `vibe` becomes the
+    first of them; a `vibe` alone (an older client) becomes the whole list."""
+    if fields.get("vibes") is not None:
+        fields["vibe"] = fields["vibes"][0] if fields["vibes"] else None
+    elif "vibe" in fields:
+        fields["vibes"] = [fields["vibe"]] if fields["vibe"] else []
+    return fields
+
+
+def _with_address(fields: dict, current: Optional[Service] = None) -> dict:
+    """Turn a create or update's `address` (four fields, app/utils/address.py)
+    into the columns it sets, in place, and return *fields*.
+
+    A new address also becomes `location`'s one-line form, and, unless the
+    client sent its own coordinates, is geocoded for the venue's pin. A venue
+    whose address can't be placed on the map then fails the venue rule below,
+    as it would with no coordinates today. An older client editing `location`
+    alone clears the four fields, which no longer describe it.
+    """
+    old = addr.read(current) if current is not None else None
+    if "address" not in fields:
+        if old and fields.get("location") is not None and fields["location"] != addr.one_line(old):
+            fields.update(dict.fromkeys(addr.COLUMNS))
+        return fields
+    new = fields.pop("address") or None
+    keys = ("line1", "city", "state", "zip")
+    fields.update(zip(addr.COLUMNS, (new[k] for k in keys) if new else (None,) * 4))
+    if new and new != old:
+        fields["location"] = addr.one_line(new)
+        if fields.get("venue_latitude") is None or fields.get("venue_longitude") is None:
+            fields["venue_latitude"], fields["venue_longitude"] = addr.pin(new) or (None, None)
+    return fields
 
 
 def _service_with_vendor_dict(service: Service, vendor: Vendor, user: User) -> dict:
@@ -131,6 +170,8 @@ def create_service(
     service_key: Optional[str] = None,
     attributes: Optional[dict] = None,
     vibe: Optional[str] = None,
+    vibes: Optional[list[str]] = None,
+    address: Optional[dict] = None,
     db: Session,
 ) -> dict:
     """Create a service for the vendor linked to *user_id*. Raises 403 if not a vendor.
@@ -152,7 +193,13 @@ def create_service(
     if not service_key:
         service_key = taxonomy.package_service(category, subcategory, vendor.specialties)
     attributes = _clean_attributes(service_key, attributes)
+    place = _with_address({
+        "location": location, "venue_latitude": venue_latitude,
+        "venue_longitude": venue_longitude, "address": address,
+    })
+    location, venue_latitude, venue_longitude = place["location"], place["venue_latitude"], place["venue_longitude"]
     _require_venue_location(category, location, venue_latitude, venue_longitude)
+    style = _with_vibes({"vibe": vibe, "vibes": vibes})
     service = Service(
         vendor_id=vendor.vendor_id,
         name=name,
@@ -183,7 +230,9 @@ def create_service(
         is_popular=is_popular,
         service_key=service_key,
         attributes=attributes,
-        vibe=vibe,
+        vibe=style["vibe"],
+        vibes=style["vibes"],
+        **{c: place.get(c) for c in addr.COLUMNS},
     )
     _sells(vendor, service_key)
     db.add(service)
@@ -324,6 +373,9 @@ def update_service(*, user_id: str, service_id: str, update_data: dict, db: Sess
         # Another service's details don't apply to this one.
         update_data["attributes"] = None
     _sells(vendor, update_data.get("service_key"))
+
+    _with_address(update_data, service)
+    _with_vibes(update_data)
 
     def _merged(field):
         return update_data[field] if field in update_data else getattr(service, field)

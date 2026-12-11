@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app import taxonomy
 from app.config import ESCROW_ENABLED
 from app.db.models import Vendor, Service, User, Tag, VendorAvailability, vendor_tags
+from app.utils import address as addr
 from app.utils.location import calculate_distance_miles
 
 
@@ -61,14 +62,17 @@ def apply_specialties(vendor: Vendor, *, specialties: list[str] | None, speciali
 
 
 def specialty_fields(vendor: Vendor) -> dict:
-    """specialties, and the categories that still need the vendor to say
-    which service (the "Pick your services" prompt)."""
+    """specialties, the categories that still need the vendor to say which
+    service (the "Pick your services" prompt), and the vibe words and
+    traditions the vendor describes themselves with."""
     pairs = vendor.specializations or (
         [{"category": vendor.category, "subcategory": vendor.subcategory}] if vendor.category else []
     )
     return {
         "specialties": vendor.specialties or [],
         "service_picks_needed": taxonomy.picks_needed(pairs, vendor.specialties),
+        "vibes": vendor.vibes or [],
+        "traditions": vendor.traditions or [],
     }
 
 
@@ -230,7 +234,32 @@ def get_my_vendor(*, user_id: str, db: Session) -> dict:
         "contract_hold_days": v.contract_hold_days,
         "default_payment_plan": v.default_payment_plan,
         "negotiation_locks": v.negotiation_locks or [],
+        # Private: only this, the vendor's own profile, returns it. False
+        # until they've given one, so the dashboard can ask for it.
+        "address": addr.read(v),
+        "address_complete": addr.read(v) is not None,
     }
+
+
+def _set_base_address(vendor: Vendor, address: dict | None, db: Session) -> None:
+    """Store where the vendor travels from, and move their pin to it.
+
+    The pin is the account's latitude/longitude, set at sign-up and never
+    since: PATCH /users/me changes `location` but not the pin, so a vendor
+    who moved kept being measured from where they signed up. Every save that
+    gives an address looks it up again, changed or not, so saving the same
+    address once the geocoder answers fixes a pin it missed. One the geocoder
+    can't place keeps the previous pin rather than drop the vendor from
+    search; scripts/backfill_pins.py moves it later.
+    """
+    addr.write(vendor, address)
+    if not address:
+        return
+    found = addr.pin(address)
+    if found:
+        user = db.query(User).filter(User.user_id == vendor.user_id).first()
+        if user:
+            user.latitude, user.longitude = found
 
 
 def update_vendor(*, user_id: str, update_data: dict, db: Session) -> dict:
@@ -296,6 +325,9 @@ def update_vendor(*, user_id: str, update_data: dict, db: Session) -> dict:
         if not resulting_venmo and not resulting_zelle:
             raise VendorError(400, "Add a Venmo handle or Zelle contact so clients can pay you")
 
+    if "address" in update_data:
+        _set_base_address(vendor, update_data.pop("address"), db)
+
     if "specialties" in update_data or "specializations" in update_data:
         apply_specialties(
             vendor,
@@ -312,7 +344,7 @@ def update_vendor(*, user_id: str, update_data: dict, db: Session) -> dict:
                      "default_overtime_rate_cents", "default_addon_rate_cents",
                      "default_contract_terms", "default_guest_count_mode",
                      "years_experience", "contract_hold_days", "default_payment_plan",
-                     "negotiation_locks", "business_name"]:
+                     "negotiation_locks", "business_name", "vibes", "traditions"]:
             setattr(vendor, field, value)
     
     db.commit()

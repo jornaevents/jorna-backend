@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.db.models import Event, EventFunction, Guest, GuestInvite
+from app.utils import address as addr
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +101,7 @@ def list_functions(
 def add_function(
     *, event_id: str, user_id: str, name: str, date_iso: str | None,
     time_start: str | None, time_end: str | None, location: str | None, db: Session,
+    guest_count: int | None = None, address: dict | None = None,
 ) -> dict:
     _own_event(event_id, user_id, db)
     if not (name or "").strip():
@@ -118,9 +120,11 @@ def add_function(
         time_start=time_start or None,
         time_end=time_end or None,
         location=location or None,
+        guest_count=guest_count,
         sort_order=(highest.sort_order + 1) if highest else 0,
         created_at=datetime.now(timezone.utc),
     )
+    _set_address(fn, address)
     db.add(fn)
     db.commit()
     db.refresh(fn)
@@ -136,6 +140,18 @@ def update_function(*, function_id: str, user_id: str, updates: dict, db: Sessio
     for field in ("name", "date_iso", "time_start", "time_end", "location"):
         if field in updates and updates[field] is not None:
             setattr(fn, field, updates[field] or None)
+    # New fields: an explicit null clears them.
+    if "guest_count" in updates:
+        fn.guest_count = updates["guest_count"]
+    if "address" in updates:
+        _set_address(fn, updates["address"])
+    elif updates.get("location") is not None:
+        # An older client edited the one-line location: the four fields and
+        # their pin no longer describe it.
+        old = addr.read(fn)
+        if old and fn.location != addr.one_line(old):
+            addr.write(fn, None)
+            fn.latitude = fn.longitude = None
     db.commit()
     db.refresh(fn)
     return _function_dict(fn)
@@ -166,6 +182,22 @@ def delete_function(*, function_id: str, user_id: str, db: Session) -> None:
     db.commit()
 
 
+def _set_address(fn: EventFunction, address: dict | None) -> None:
+    """Store a function's address, its one-line `location` and its pin.
+
+    Only an address that changed is looked up again. A geocoder that doesn't
+    answer leaves the function with its address and no pin.
+    """
+    old = addr.read(fn)
+    if not addr.write(fn, address):
+        return
+    if address:
+        fn.location = addr.one_line(address)
+    elif old and fn.location == addr.one_line(old):
+        fn.location = None
+    fn.latitude, fn.longitude = addr.pin(address) or (None, None)
+
+
 def _function_dict(fn: EventFunction) -> dict:
     return {
         "function_id": fn.function_id,
@@ -175,6 +207,10 @@ def _function_dict(fn: EventFunction) -> dict:
         "time_start": fn.time_start,
         "time_end": fn.time_end,
         "location": fn.location,
+        "guest_count": fn.guest_count,
+        "address": addr.read(fn),
+        "latitude": fn.latitude,
+        "longitude": fn.longitude,
         "sort_order": fn.sort_order,
     }
 

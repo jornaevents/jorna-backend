@@ -596,6 +596,62 @@ single|multi|number|bool, options?: [{key, label}], unit?}}}`, in browse order. 
 "<version>"` and `Cache-Control: public, max-age=300`; send the ETag back as `If-None-Match` to get
 a 304. `popular` is the order of the chips a picker shows before typing (null = not shown).
 
+Since 0103 (Suggest vendors v2; 404 until `SUGGESTIONS_ENABLED=true`):
+
+- `POST /events/{id}/suggestions` (owner, 20/minute) `{function_id, budget (dollars), slots:
+  [slot keys, e.g. "venue", "photography"], slot_budgets?: {slot: dollars}, performer_count?}` →
+  `{run_id, budget_cents, total_cents, over_cents, unpriced_slots, slots: [{slot, share_cents,
+  pick, alternatives}]}`. `pick` (null when nobody fits) and each alternative is `{service_id,
+  service_name, vendor_id, vendor_name, price, price_unit, price_cents (null: priced on request),
+  image_url, rating, num_reviews, score, matched_vibes, distance_miles, stretched,
+  usual_radius_miles, on_event}`. 400 when the function has no pin and the event no venue or
+  address pin, or for an unknown slot; 404 for someone else's event or function.
+- `POST /events/{id}/suggestions/accept` `{function_id, run_id?, add: [service_id], remove:
+  [booking_id], performer_count?}` → `{added: [{service_id, booking_id}], removed}`. Added
+  packages become draft bookings (not sent) on a draft plan named "<function> · suggested",
+  dated, timed and sized from the function. A removed draft is deleted; one already sent is
+  cancelled, as removing it from its plan does.
+
+Since 0102 (the vibe board):
+
+- `GET /vibe-board` (public) → `{images: [{image_id, image_url, words, credit}]}`, in board
+  order. Empty until the photos are loaded (`python -m scripts.seed_vibe_board --apply`, from
+  `scripts/vibe_board.json`).
+- `PATCH /events/{id}` takes `vibe_picks`: up to 3 `image_id`s the client hearted (more is a
+  422; one not on the board is a 400; duplicates are dropped). `[]` means they skipped the board;
+  `null`, not asked. Event responses include it.
+
+Since 0101 (vibe words and traditions):
+
+- `GET /taxonomy` adds `vibe_words` and `traditions` (`[{key, label}]`) and `vibe_groups` (the
+  group keys whose look a client picks, where vibe words count in suggestions).
+- **Vendors** (`PATCH /vendors/me`) take `vibes` (up to 3 vibe words) and `traditions`; vendor
+  responses include both (`[]` when none). **Packages** (`POST /services`, `PATCH
+  /services/{id}`) take `vibes` (up to 3); `vibe` becomes the first of them, and a `vibe` alone
+  (older clients) becomes the whole list. **Events** (`POST /events`, `PATCH /events/{id}`) take
+  `traditions`. Keys are case-insensitive in; an unknown one or a fourth vibe word is a 422;
+  `null` or `[]` clears.
+
+Since 0100 (addresses as four fields):
+
+- An address is `{line1, city, state, zip}`: all four required, `state` a US code
+  (case-insensitive in, stored upper), `zip` 5 digits or ZIP+4. A bad or missing part is a 422
+  naming it. Saving one also sets the row's one-line `location` ("12 Maple Ave, Edison, NJ
+  08817") and looks up its pin with the Census geocoder, only when the address changed.
+- **Functions** (`POST /events/{id}/functions`, `PATCH /functions/{id}`) take `address` and
+  `guest_count` (1–100,000); `null` clears either. Responses add `address`, `guest_count`,
+  `latitude`, `longitude`. A geocoder that doesn't answer leaves the pin null; the save still
+  succeeds. A `location` edit alone (older clients) clears the four fields and the pin.
+- **Vendors** (`PATCH /vendors/me`) take `address`, where they travel from. It moves their pin
+  (`users.latitude/longitude`, which search uses); if the geocoder doesn't answer the old pin
+  stays. Private: `GET /vendors/me` adds `address` and `address_complete`; public vendor
+  responses don't include it.
+- **Packages** (`POST /services`, `PATCH /services/{id}`) take `address` and return it. For a
+  venue the looked-up pin fills `venue_latitude/venue_longitude` unless the request sent both;
+  one that can't be placed is the existing 400 about map coordinates. `location` alone still
+  works and clears the four fields.
+- `python -m scripts.backfill_pins [--apply]` looks up pins the geocoder missed at save time.
+
 Since 0082:
 
 - **Vendors** (`POST /vendors`, `PATCH /vendors/me`) take an optional `business_name` (≤120
