@@ -1660,3 +1660,17 @@ PR 4 of the Suggest vendors v2 plan, with the Dec 3 review's changes:
 - Each run is logged (`suggestion_runs`: inputs, what was shown in what order, what was added or
   taken off) to tune these from real choices.
 
+
+## 74. A vendor can choose to take overlapping bookings, with no limit (2026-12-22)
+
+A venue with several halls (Oasis Palace, six halls) rents them out at the same time, but one
+approved, signed or held booking blocked the whole vendor for its hours. `vendors.allows_overlapping_bookings`
+(0105, off by default, `PATCH /vendors/me`) turns that off for one vendor: `commits_vendor_date`
+and Suggest vendors' `_confirmed` leave out every booking of such a vendor, so nothing blocks
+them — approving, sending or changing a contract, checkout, guest bookings, the calendar, the
+marketplace date filter, the bundle builder and Suggest vendors all treat them as free.
+
+There is no limit and no per-package check, even for the same hall twice: the vendor turns a
+clash down themselves. Chosen over blocking per package (each hall blocks only itself), a
+count of events at once, and per-package blocking for every vendor (which would let a DJ with
+two packages be booked twice for one night). Every other vendor is unchanged.

@@ -238,6 +238,12 @@ class Vendor(Base):
     # (contract_service.DEFAULT_HOLD_DAYS). See docs/DECISIONS.md #15.
     contract_hold_days = Column(Integer, nullable=True)
 
+    # The vendor can run several events at once — a venue with more than one
+    # hall. When on, none of their bookings take a date away from another
+    # client: overlapping bookings are allowed, even for the same package, and
+    # turning a clash down is the vendor's call (0105, DECISIONS #74).
+    allows_overlapping_bookings = Column(Boolean, nullable=False, default=False, server_default=false())
+
     # The e-records consent this vendor gave when they first countersigned
     # (0078, DECISIONS #34): asked once per wording (esign_consent.VERSION),
     # then copied into each countersignature's evidence.

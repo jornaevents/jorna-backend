@@ -146,6 +146,9 @@ class UpdateVendorRequest(BaseModel):
     )
     years_experience: Optional[int] = Field(default=None, ge=0, le=99)
     contract_hold_days: Optional[int] = Field(default=None, ge=1, le=60)
+    # Several events at once (a venue with more than one hall): bookings that
+    # overlap are allowed and nothing blocks a date (DECISIONS #74).
+    allows_overlapping_bookings: Optional[bool] = None
     # Blank or null clears it, back to the person's own name.
     business_name: Optional[str] = Field(default=None, max_length=120)
     # Where the vendor travels from, as four fields (PR 2a). Private to the

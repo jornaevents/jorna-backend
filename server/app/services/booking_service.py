@@ -5,6 +5,7 @@ import uuid
 from datetime import date, datetime, timezone
 
 from sqlalchemy import and_, case, or_
+from sqlalchemy import select as db_select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -66,6 +67,13 @@ def _schedule_view(booking: Booking) -> list[dict] | None:
     return schedule_view(booking)
 
 
+def overlap_allowed_vendor_ids():
+    """SQL: ids of vendors who take overlapping bookings (DECISIONS #74).
+    Their bookings never block a date, so every availability check leaves
+    them out through this."""
+    return db_select(Vendor.vendor_id).where(Vendor.allows_overlapping_bookings.is_(True))
+
+
 def commits_vendor_date(now: datetime | None = None):
     """SQL condition: this booking takes its vendor's date away from anyone else.
 
@@ -80,10 +88,15 @@ def commits_vendor_date(now: datetime | None = None):
 
     Every availability question — double-booking, the calendar, the bundle
     builder — asks through this, so they can't disagree about a held date.
+
+    A vendor who takes overlapping bookings (Vendor.allows_overlapping_bookings,
+    a venue with several halls) has no booking that commits their date: they
+    stay free for everyone, and turning a clash down is theirs to do (#74).
     """
     now = now or datetime.now(timezone.utc).replace(tzinfo=None)
     return and_(
         Booking.status.in_(LOCKED_BOOKING_STATUSES),
+        Booking.vendor_id.notin_(overlap_allowed_vendor_ids()),
         or_(
             Booking.contract_token.is_(None),
             Booking.signed_at.isnot(None),

@@ -518,6 +518,9 @@ Vendor routes (403 for another vendor's contract):
   settled; the contract's value only if they never asked.
 - `PATCH /vendors/me` `{negotiation_locks: ["prices"|"event"|"policies"|"clauses"]}`;
   copied onto each contract when it's first sent.
+- `PATCH /vendors/me` `{allows_overlapping_bookings: bool}` (default false; `GET /vendors/me`
+  returns it): when true, none of the vendor's bookings block a date, so overlapping bookings
+  are allowed with no limit (a venue renting several halls at once). DECISIONS #74.
 
 ## PDF downloads
 
