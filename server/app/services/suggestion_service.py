@@ -114,10 +114,12 @@ def _confirmed():
     bookings block a suggestion). Approved or paid, with no contract or a
     signed one. An unsigned contract's hold doesn't count, unlike for the
     marketplace's date filter (booking_service.commits_vendor_date)."""
-    from app.services.booking_service import LOCKED_BOOKING_STATUSES
+    from app.services.booking_service import LOCKED_BOOKING_STATUSES, overlap_allowed_vendor_ids
 
+    # A vendor who takes overlapping bookings is never busy (DECISIONS #74).
     return and_(
         Booking.status.in_(LOCKED_BOOKING_STATUSES),
+        Booking.vendor_id.notin_(overlap_allowed_vendor_ids()),
         or_(Booking.contract_token.is_(None), Booking.signed_at.isnot(None)),
     )
 

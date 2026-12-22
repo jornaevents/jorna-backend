@@ -232,6 +232,7 @@ def get_my_vendor(*, user_id: str, db: Session) -> dict:
         "default_guest_count_mode": v.default_guest_count_mode,
         "years_experience": v.years_experience,
         "contract_hold_days": v.contract_hold_days,
+        "allows_overlapping_bookings": bool(v.allows_overlapping_bookings),
         "default_payment_plan": v.default_payment_plan,
         "negotiation_locks": v.negotiation_locks or [],
         # Private: only this, the vendor's own profile, returns it. False
@@ -344,7 +345,10 @@ def update_vendor(*, user_id: str, update_data: dict, db: Session) -> dict:
                      "default_overtime_rate_cents", "default_addon_rate_cents",
                      "default_contract_terms", "default_guest_count_mode",
                      "years_experience", "contract_hold_days", "default_payment_plan",
+                     "allows_overlapping_bookings",
                      "negotiation_locks", "business_name", "vibes", "traditions"]:
+            if field == "allows_overlapping_bookings" and value is None:
+                continue  # not nullable: null means "leave it"
             setattr(vendor, field, value)
     
     db.commit()

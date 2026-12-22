@@ -205,3 +205,74 @@ def test_ai_builder_excludes_approved_vendor(seeded_db):
     # A range that misses the booked day leaves the vendor available.
     free = ChatbotState(date_range=DateRange(start="2026-11-01", end="2026-11-03"))
     assert vendor.vendor_id not in _get_booked_vendor_ids(free, db)
+
+
+# ── Vendors who take overlapping bookings (DECISIONS #74) ─────────────
+
+def _allow_overlap(seeded_db):
+    resp = client.patch(
+        "/vendors/me", json={"allows_overlapping_bookings": True},
+        headers=make_auth_headers(seeded_db["vendor_user"]),
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["allows_overlapping_bookings"] is True
+    seeded_db["db"].refresh(seeded_db["vendor"])
+
+
+def test_overlap_setting_defaults_off_and_null_leaves_it(seeded_db):
+    headers = make_auth_headers(seeded_db["vendor_user"])
+    assert client.get("/vendors/me", headers=headers).json()["allows_overlapping_bookings"] is False
+    _allow_overlap(seeded_db)
+    resp = client.patch("/vendors/me", json={"allows_overlapping_bookings": None}, headers=headers)
+    assert resp.status_code == 200
+    assert resp.json()["allows_overlapping_bookings"] is True
+
+
+def test_overlap_vendor_can_approve_same_time_same_package(seeded_db):
+    db, vendor, service = seeded_db["db"], seeded_db["vendor"], seeded_db["service"]
+    _allow_overlap(seeded_db)
+    _booking(db, user_id=seeded_db["user"].user_id, vendor_id=vendor.vendor_id,
+             service_id=service.service_id, date_iso="2026-09-01", status="approved")
+    pending = _booking(db, user_id=seeded_db["other_user"].user_id, vendor_id=vendor.vendor_id,
+                       service_id=service.service_id, date_iso="2026-09-01", status="pending")
+
+    assert vendor_has_conflicting_booking(
+        vendor_id=vendor.vendor_id, date_iso="2026-09-01", date_end=None, db=db,
+        time_start="10:00", time_end="12:00",
+    ) is None
+    resp = client.put(
+        f"/bookings/{pending.booking_id}/status", json={"status": "approved"},
+        headers=make_auth_headers(seeded_db["vendor_user"]),
+    )
+    assert resp.status_code == 200, resp.text
+
+
+def test_overlap_vendor_stays_free_everywhere(seeded_db):
+    """The calendar, the AI builder and Suggest vendors all leave them free."""
+    from app.services.suggestion_service import Ask, busy_vendor_ids
+
+    db, vendor, service = seeded_db["db"], seeded_db["vendor"], seeded_db["service"]
+    _booking(db, user_id=seeded_db["user"].user_id, vendor_id=vendor.vendor_id,
+             service_id=service.service_id, date_iso="2026-10-15", status="approved")
+    state = ChatbotState(event_date="2026-10-15")
+    assert vendor.vendor_id in _get_booked_vendor_ids(state, db)
+
+    _allow_overlap(seeded_db)
+    assert vendor.vendor_id not in _get_booked_vendor_ids(state, db)
+    assert vendor.vendor_id not in busy_vendor_ids(Ask(anchor=(0.0, 0.0), budget_cents=0, shares={}, date_iso="2026-10-15"), db)
+    cal = client.get(
+        f"/vendors/{vendor.vendor_id}/availability"
+        "?start_date=2026-10-01T00:00:00Z&end_date=2026-10-31T23:59:59Z"
+    )
+    assert cal.status_code == 200
+    assert cal.json()["internal_busy_times"] == []
+
+
+def test_other_vendors_still_blocked(seeded_db):
+    """Turning it on for one vendor changes nothing for anyone else."""
+    db, vendor, service = seeded_db["db"], seeded_db["vendor"], seeded_db["service"]
+    _booking(db, user_id=seeded_db["user"].user_id, vendor_id=vendor.vendor_id,
+             service_id=service.service_id, date_iso="2026-09-01", status="approved")
+    assert vendor_has_conflicting_booking(
+        vendor_id=vendor.vendor_id, date_iso="2026-09-01", date_end=None, db=db,
+    ) is not None
