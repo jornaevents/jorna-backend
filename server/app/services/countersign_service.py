@@ -68,26 +68,26 @@ def _own_vendor(vendor_id: str, caller_user_id: str, db: Session) -> Vendor:
 def consent_view(vendor: Vendor) -> dict:
     """What the countersign screen needs to ask: the words, and whether
     this vendor has already agreed to this version of them."""
-    return {**esign_consent.view(), "given": vendor.esign_consent_version == esign_consent.VERSION}
+    return {**esign_consent.vendor_view(), "given": vendor.esign_consent_version == esign_consent.VENDOR_VERSION}
 
 
 def _consent(vendor: Vendor, consent: bool, consent_version: str | None) -> dict:
     """The vendor's e-records consent for this signature: remembered from
     an earlier one, or given now (and remembered from then on)."""
-    if vendor.esign_consent_version == esign_consent.VERSION:
+    if vendor.esign_consent_version == esign_consent.VENDOR_VERSION:
         return {
-            "version": esign_consent.VERSION,
-            "text": esign_consent.TEXT,
+            "version": esign_consent.VENDOR_VERSION,
+            "text": esign_consent.VENDOR_TEXT,
             "accepted_at": vendor.esign_consent_at.isoformat() if vendor.esign_consent_at else None,
         }
     if not consent:
         raise CountersignError(400, "Tick the box to agree to sign electronically")
-    if consent_version != esign_consent.VERSION:
+    if consent_version != esign_consent.VENDOR_VERSION:
         raise CountersignError(409, "The signing terms on this page are out of date. Reload and sign again")
     now = _now()
-    vendor.esign_consent_version = esign_consent.VERSION
+    vendor.esign_consent_version = esign_consent.VENDOR_VERSION
     vendor.esign_consent_at = now
-    return {"version": esign_consent.VERSION, "text": esign_consent.TEXT, "accepted_at": now.isoformat()}
+    return {"version": esign_consent.VENDOR_VERSION, "text": esign_consent.VENDOR_TEXT, "accepted_at": now.isoformat()}
 
 
 def _evidence(vendor: Vendor, user: User | None, client: dict | None, consent: dict) -> dict:

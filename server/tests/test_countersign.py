@@ -17,7 +17,7 @@ from tests.test_guest_booking_flow import (  # noqa: F401 — _isolate is an aut
     _setup_vendor,
 )
 
-CONSENT = {"consent": True, "consent_version": esign_consent.VERSION}
+CONSENT = {"consent": True, "consent_version": esign_consent.VENDOR_VERSION}
 
 
 @pytest.fixture
@@ -128,7 +128,7 @@ def test_the_vendor_countersigns_once_with_consent_and_its_booked(outbox):
     chat = new_chat(v["headers"])
     c = _create_contract(v, conversation_id=chat)
     mine = client.get(f"/contracts/{c['booking_id']}", headers=v["headers"]).json()
-    assert mine["vendor_esign_consent"] == {**esign_consent.view(), "given": False}
+    assert mine["vendor_esign_consent"] == {**esign_consent.vendor_view(), "given": False}
     signed = _client_signs(c)
     client_sha = signed["signed_snapshot_sha256"]
 
@@ -163,7 +163,7 @@ def test_the_vendor_countersigns_once_with_consent_and_its_booked(outbox):
     assert counter["signer_name"] == "Arjun Kapoor"
     assert counter["evidence"]["user_agent"] == "Vendor Chrome"
     assert counter["evidence"]["signed_in_as"]["user_id"] == v["vendor_user_id"]
-    assert counter["evidence"]["consent"]["version"] == esign_consent.VERSION
+    assert counter["evidence"]["consent"]["version"] == esign_consent.VENDOR_VERSION
     # The client's signature is still there, under the same fingerprint as signed.
     assert b.signed_snapshot["signer_name"] == "Priya Mehta"
     assert b.vendor_seen_at is not None
@@ -420,3 +420,12 @@ def test_cancelling_a_signed_booking_takes_a_reason_the_client_sees():
     assert seen["signed_at"] and seen["rejected_reason"] == "vendor_withdrew"
     assert seen["vendor_decline_note"] == "Family emergency"
     assert [e.detail for e in _events(c["booking_id"], "cancelled")] == [{"reason": "Family emergency"}]
+
+
+def test_the_vendor_consents_in_their_own_words_and_the_client_in_theirs():
+    """Walkthrough #28: the client's last sentence ("…with my vendor") read
+    wrong to the vendor signing. Each side has its own words and version."""
+    assert esign_consent.VENDOR_TEXT.endswith("up to date in my Jorna account.")
+    assert esign_consent.TEXT.endswith("up to date with my vendor.")
+    assert esign_consent.VENDOR_VERSION != esign_consent.VERSION
+    assert len(esign_consent.VENDOR_VERSION) <= 20  # vendors.esign_consent_version

@@ -810,6 +810,22 @@ def post_offer_message(
         logger.warning("Couldn't post offer message for booking %s: %s", booking_id, exc)
 
 
+def _mark_read_up_to_now(conversation_id: str, user_id: str, db: Session) -> None:
+    unread = (
+        db.query(GroupMessage.message_id)
+        .outerjoin(
+            GroupMessageRead,
+            (GroupMessageRead.message_id == GroupMessage.message_id) & (GroupMessageRead.user_id == user_id),
+        )
+        .filter(GroupMessage.conversation_id == conversation_id, GroupMessageRead.read_id.is_(None))
+        .all()
+    )
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    for (message_id,) in unread:
+        db.add(GroupMessageRead(message_id=message_id, user_id=user_id, read_at=now))
+    db.commit()
+
+
 def post_contract_message(
     *, booking_id: str, sender_user_id: str, content: str, meta: dict | None, db: Session
 ) -> str | None:
@@ -835,6 +851,10 @@ def post_contract_message(
             meta={**(meta or {}), **_booking_ref(booking)},
             skip_limits=True,
         )
+        # Sending a contract is answering the thread: what came before it
+        # (often the client's inquiry, read from Leads, never from the chat)
+        # stops counting as unread for the sender (walkthrough #23).
+        _mark_read_up_to_now(thread["conversation_id"], sender_user_id, db)
         return thread["conversation_id"]
     except Exception as exc:
         logger.warning("Couldn't post contract message for booking %s: %s", booking_id, exc)

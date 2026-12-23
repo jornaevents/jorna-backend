@@ -394,7 +394,11 @@ def _deliver(booking: Booking, vendor: Vendor, db: Session, *, resend: bool = Fa
     conversation_id = post_contract_message(
         booking_id=booking.booking_id, sender_user_id=vendor.user_id,
         content=f"{vendor_name} sent you {what} to review and sign.",
-        meta={"contract_status": booking.contract_status}, db=db,
+        # The card shows what and when without opening it (walkthrough #17).
+        meta={
+            "contract_status": booking.contract_status, "amount_cents": booking.amount_cents,
+            "date_iso": booking.date_iso, "date_end": booking.date_end,
+        }, db=db,
     )
     # Each contract version sent clears the thread's call transcripts
     # (DECISIONS #63): what was said is in the contract now, or isn't.
