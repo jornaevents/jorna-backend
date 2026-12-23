@@ -124,7 +124,10 @@ Booking items also carry `client_note`, `time_start`, `time_end` and
   `event_location`, `service_id` and `service_name` (#46; the vendor can
   PATCH `event_location`); lead items in the pipeline have them as
   `event_name`, `guest_count`, `lead_source`, `location`,
-  `service_name` and `service_id`.
+  `service_name` and `service_id`, plus `time_start`/`time_end`,
+  `estimated_value_cents` (the package priced for the lead's guests and
+  hours; null for a rate whose quantity isn't known) and `package_capacity`
+  (a venue package's `capacity` attribute, or null) (DECISIONS #75).
 - `POST /vendors/{vendor_id}/inquiries` — Bearer JWT, the inquiry form
   (DECISIONS #32, #45). The sender is a client account with a confirmed email
   (#44); name and email come from it (a `name`/`email` in the body is

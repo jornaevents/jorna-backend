@@ -1674,3 +1674,19 @@ There is no limit and no per-package check, even for the same hall twice: the ve
 clash down themselves. Chosen over blocking per package (each hall blocks only itself), a
 count of events at once, and per-package blocking for every vendor (which would let a DJ with
 two packages be booked twice for one night). Every other vendor is unchanged.
+
+## 75. An inquiry keeps what the client said, and a first one makes their event (2026-12-22)
+
+A staging walkthrough found an inquiry losing things on the way to the vendor (fix plan in the
+"Staging walkthrough: fix plan" doc). Lead items in the pipeline now carry the inquiry's
+`time_start`/`time_end`, an `estimated_value_cents` (the package's `service_total_cents` for
+the lead's guests and hours) and the package's `capacity` as `package_capacity`, so the web app
+can warn when the guests outnumber the room.
+
+On a venue package's form with no place given, the event is at the package's own `location`
+(venue packages always have one); a place the client did give still wins. An inquiry with no
+`event_id` joins the client's event with the same date and event type; failing that, a client
+with no events at all gets one made from the inquiry (name and type from `event_type`, plus
+date, place and guests). A client who has events and picked "Not for an event yet" keeps that
+choice. Before, a new client's inquiry, and the contract that followed, belonged to no event and
+My Events stayed empty.

@@ -12,6 +12,7 @@ import pytest
 from app.db.models import (
     Conversation,
     ConversationMember,
+    Event,
     GroupMessage,
     GroupMessageRead,
     Lead,
@@ -55,6 +56,8 @@ def _isolate():
         db.query(Vendor).filter(Vendor.vendor_id.in_(_created["vendors"])).delete(synchronize_session=False)
     if _created["users"]:
         db.query(UserBlock).filter(UserBlock.blocker_user_id.in_(_created["users"])).delete(synchronize_session=False)
+        # An inquiry with no event makes one (inquiry_service._event_for).
+        db.query(Event).filter(Event.user_id.in_(_created["users"])).delete(synchronize_session=False)
         db.query(User).filter(User.user_id.in_(_created["users"])).delete(synchronize_session=False)
     db.commit()
     db.close()
