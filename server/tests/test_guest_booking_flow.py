@@ -299,7 +299,13 @@ def test_sending_puts_it_in_the_chat_and_emails_the_client_to_look_there():
     ).one()
     assert card.meta["booking_id"] == sent["booking_id"]
     assert "sent you a contract" in card.content
+    # What and when, for the card (walkthrough #17).
+    booking = db.query(Booking).filter(Booking.booking_id == sent["booking_id"]).one()
+    assert card.meta["amount_cents"] == booking.amount_cents and card.meta["date_iso"] == booking.date_iso
     db.close()
+    # Sending it answered the client's "Hello!": nothing in the thread is
+    # unread for the vendor any more (walkthrough #23).
+    assert client.get("/conversations/unread-count", headers=v["headers"]).json()["unread_count"] == 0
     kinds = [e["kind"] for e in client.get(f"/contracts/{sent['booking_id']}", headers=v["headers"]).json()["timeline"]]
     assert "posted_to_chat" in kinds and "emailed" in kinds
 

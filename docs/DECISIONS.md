@@ -1690,3 +1690,16 @@ with no events at all gets one made from the inquiry (name and type from `event_
 date, place and guests). A client who has events and picked "Not for an event yet" keeps that
 choice. Before, a new client's inquiry, and the contract that followed, belonged to no event and
 My Events stayed empty.
+
+## 76. The vendor consents in their own words; a sent contract answers the thread (2026-12-22)
+
+The countersignature asked the vendor to agree to the client's e-records consent, which ends
+"I'll keep my email address up to date with my vendor". The vendor now gets
+`esign_consent.VENDOR_TEXT` ("…up to date in my Jorna account"), versioned on its own as
+`VENDOR_VERSION`, so each vendor is asked once more and clients are not asked again. Pending
+counsel's review, like the client's text.
+
+A contract sent in the chat marks everything before it in the thread read for the vendor:
+sending it from Leads answers the client's inquiry, which was otherwise left unread because the
+vendor never opened the chat. The chat card's meta also carries `amount_cents`, `date_iso` and
+`date_end`, so the client's card can say what and when without opening the contract.
