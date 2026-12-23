@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Booking, Bundle, Conversation, ConversationMember, Lead, User, Vendor
 from app.models.schemas import BookingStatus, RejectionReason
 from app.services.booking_service import _booking_dict, sent_to_vendor
+from app.services.pricing import quantities, service_total_cents
 from app.utils.timeutil import utc_iso
 
 
@@ -174,6 +175,29 @@ def _booking_item(b: Booking, d: dict, conversation_id: str | None, outcome: str
     }
 
 
+def _lead_estimate_cents(lead: Lead) -> int | None:
+    """The package they asked about, priced for what they told us: a flat
+    package its price, a per-guest one times the guests, an hourly one times
+    the hours. None with no package, or a rate whose quantity isn't known."""
+    if lead.service is None:
+        return None
+    q = quantities(
+        guest_count=lead.guest_count, date_iso=lead.event_date_iso,
+        time_start=lead.time_start, time_end=lead.time_end,
+    )
+    return service_total_cents(lead.service, q)
+
+
+def package_capacity(service) -> int | None:
+    """A venue package's guest capacity (its "capacity" attribute), so the
+    lead and the contract can say when the guests outnumber the room."""
+    value = (getattr(service, "attributes", None) or {}).get("capacity") if service else None
+    try:
+        return int(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _lead_item(lead: Lead) -> dict:
     # A lead marked lost is closed, so it's archived like a declined request.
     outcome = "not_going_ahead" if lead.status == "lost" else None
@@ -203,7 +227,7 @@ def _lead_item(lead: Lead) -> dict:
         "service_name": lead.service.name if lead.service else None,
         # So "Create contract" can start from the package they asked about.
         "service_id": lead.service_id,
-        "estimated_value_cents": None,
+        "estimated_value_cents": _lead_estimate_cents(lead),
         "contract_status": None,
         "hold_expires_at": None,
         "attention": attention,
@@ -217,6 +241,9 @@ def _lead_item(lead: Lead) -> dict:
         "lead_status": lead.status,
         "lead_source": lead.source or "manual",
         "guest_count": lead.guest_count,
+        "time_start": lead.time_start,
+        "time_end": lead.time_end,
+        "package_capacity": package_capacity(lead.service),
     }
 
 

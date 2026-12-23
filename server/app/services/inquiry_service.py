@@ -26,7 +26,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.config import CLIENT_WEB_APP_URL, WEB_APP_URL
-from app.db.models import Conversation, GroupMessage, Lead, Service, User, Vendor
+from app.db.models import Conversation, Event, GroupMessage, Lead, Service, User, Vendor
 from app.services.booking_service import _normalize_unit
 from app.services.plan_readiness import _ZIP, US_STATE_CODES
 from app.services.contract_service import ContractError, _check_lead
@@ -206,6 +206,12 @@ def send_inquiry(
         raise InquiryError(422, "Add your event date")
     if not (event_type or "").strip():
         raise InquiryError(422, "Add what the event is")
+    service = _package(vendor_id, service_id, db)
+    # A venue's client is asking about that venue: with no place given, the
+    # event is where the package is (walkthrough #5).
+    venue_line = service.location if service.category == "venue" and (service.location or "").strip() else None
+    if venue_line and location_kind is None and not (event_location or "").strip():
+        event_location = venue_line
     event_location = _location(
         event_location, location_kind, location_street, location_city, location_state, location_zip,
     )
@@ -221,7 +227,6 @@ def send_inquiry(
     if bool(time_start) != bool(time_end):
         raise InquiryError(422, "Add both a start and an end time, or leave both out")
     checked["time_start"], checked["time_end"] = time_start or None, time_end or None
-    service = _package(vendor_id, service_id, db)
     if _normalize_unit(service.price_unit) == "person" and not checked["guest_count"]:
         raise InquiryError(422, f"Add a guest count — {service.name} is priced per guest")
 
@@ -240,6 +245,8 @@ def send_inquiry(
         is not None
     )
 
+    if event_id is None:
+        event_id = _event_for(caller.user_id, checked, db)
     details = _details_line(checked, service)
     try:
         thread = open_enquiry(
@@ -266,6 +273,33 @@ def send_inquiry(
     if not asked_before:
         _email_confirmation(caller.email, vendor_name, details, note, thread["conversation_id"])
     return {**reply, "conversation_id": thread["conversation_id"], "message": message}
+
+
+def _event_for(user_id: str, checked: dict, db: Session) -> str | None:
+    """An event for a client's first inquiry (walkthrough #9). A client with
+    no events at all has nothing to pick on the form, so the inquiry, and the
+    contract that follows, belonged to no event and My Events stayed empty.
+    The same celebration asked about again (same day, same kind) is that
+    event. Otherwise a client with events who chose "Not for an event yet"
+    keeps that choice."""
+    event_type = checked["event_type"]
+    same = db.query(Event.event_id).filter(
+        Event.user_id == user_id,
+        Event.date_iso == checked["event_date_iso"],
+        func.lower(Event.event_type) == event_type.lower(),
+    ).first()
+    if same:
+        return same[0]
+    if db.query(Event.event_id).filter(Event.user_id == user_id).first():
+        return None
+    event = Event(
+        user_id=user_id, name=event_type[:255], date_iso=checked["event_date_iso"],
+        location=checked["event_location"][:255], event_type=event_type[:100],
+        guest_count=checked["guest_count"],
+    )
+    db.add(event)
+    db.flush()
+    return event.event_id
 
 
 def _lead_for(
