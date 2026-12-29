@@ -119,3 +119,28 @@ def set_range(
     out = _dict(row) if row is not None else {"metro": metro, "service_key": service_key, "cleared": True}
     out["packages_repriced"] = len(covered)
     return out
+
+
+def published_prices(*, db: Session) -> list[dict]:
+    """The prices directory listings publish, per metro and service: what an
+    admin sets a typical range from."""
+    rows = (
+        db.query(Service.service_key, Service.price, Service.price_unit, Service.price_checked_on,
+                 Vendor.metro, Vendor.business_name)
+        .join(Vendor, Service.vendor_id == Vendor.vendor_id)
+        .filter(
+            Vendor.listing_type == "directory",
+            Service.price_source == PUBLISHED,
+            Service.status != "archived",
+        )
+        .all()
+    )
+    grouped: dict[tuple[str | None, str | None], list[dict]] = {}
+    for key, price, unit, checked, metro, name in rows:
+        grouped.setdefault((metro, key), []).append(
+            {"price": price, "price_unit": unit, "checked_on": checked, "business_name": name}
+        )
+    return [
+        {"metro": metro, "service_key": key, "prices": sorted(items, key=lambda i: i["price"] or 0)}
+        for (metro, key), items in sorted(grouped.items(), key=lambda kv: (kv[0][0] or "", kv[0][1] or ""))
+    ]

@@ -196,6 +196,12 @@ def list_typical_prices_route(db: Session = Depends(get_db), admin: User = Depen
     return tp.list_ranges(db=db)
 
 
+@router.get("/typical-prices/published", summary="Published directory prices per metro and service")
+def published_prices_route(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    """[{metro, service_key, prices: [{price, price_unit, checked_on, business_name}]}]"""
+    return tp.published_prices(db=db)
+
+
 @router.put("/typical-prices", summary="Set or clear one typical price range")
 def set_typical_price_route(
     body: TypicalPriceIn, db: Session = Depends(get_db), admin: User = Depends(get_current_admin),

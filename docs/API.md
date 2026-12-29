@@ -823,6 +823,8 @@ Admin only (403 otherwise):
 - `GET /admin/typical-prices` → `[{metro, service_key, service_label, price_unit, low, high, note,
   updated_at}]`. `PUT /admin/typical-prices` `{metro, service_key, low, high, price_unit?, note?}`
   sets one range (both null clears it) and returns it with `packages_repriced`.
+- `GET /admin/typical-prices/published` → `[{metro, service_key, prices: [{price, price_unit,
+  checked_on, business_name}]}]`: the published directory prices to set ranges from.
 - Packages everywhere (`/services/…`, search rows, suggestion options) carry `price_source`,
   `price_checked_on`, `price_low`, `price_high`; event board rows carry them under `price`
   (`source`, `low`, `high`). An `on_request` package has no `estimated_total` and no amount.

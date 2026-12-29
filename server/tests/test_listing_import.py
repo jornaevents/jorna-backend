@@ -297,3 +297,19 @@ def test_admin_package_price_sources(geocoder):
 
     typical = client.patch(f"/admin/packages/{made['service_id']}", json={"price_source": "typical"}, headers=headers).json()
     assert (typical["price_source"], typical["price"], typical["price_low"]) == ("typical", 30, 20)
+
+
+def test_published_prices_are_listed_for_setting_ranges(geocoder):
+    tag = _tag()
+    metro = f"m{tag}"
+    headers = _admin()
+    _import({"metro": metro, "vendors": [
+        _vendor(tag, "Pub One", city="Edison", state="NJ",
+                packages=[{"service_key": "catering", "price": 55, "price_unit": "person", "checked_on": "2026-12-01"}]),
+        _vendor(tag, "Pub Two", city="Edison", state="NJ", packages=[{"service_key": "catering"}]),
+    ]}, headers)
+    rows = client.get("/admin/typical-prices/published", headers=headers).json()
+    mine = next(r for r in rows if r["metro"] == metro)
+    assert mine["service_key"] == "catering"
+    assert [p["price"] for p in mine["prices"]] == [55]
+    assert client.get("/admin/typical-prices/published", headers=make_auth_headers(_user("p"))).status_code == 403
