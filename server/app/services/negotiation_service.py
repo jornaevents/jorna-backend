@@ -4,6 +4,7 @@ import logging
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
+from app.services import directory
 from app.db.models import Booking, Negotiation, NegotiationOffer, Service, User, Vendor
 from app.models.schemas import PaymentStatus
 
@@ -155,6 +156,7 @@ def start_negotiation(
     booking = db.query(Booking).filter(Booking.booking_id == booking_id).first()
     if not booking:
         raise NegotiationError(404, "Booking not found")
+    directory.refuse_directory_vendor_id(booking.vendor_id, db, NegotiationError)
     if booking.user_id is None:
         raise NegotiationError(400, "Negotiation isn't available for a guest booking")
     if booking.status not in ("pending", "approved"):

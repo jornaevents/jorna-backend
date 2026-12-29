@@ -121,6 +121,9 @@ class Tag(Base):
 
 class Vendor(Base):
     __tablename__ = "vendors"
+    __table_args__ = (
+        CheckConstraint("listing_type IN ('member', 'directory')", name="ck_vendors_listing_type"),
+    )
 
     vendor_id = Column(String(36), primary_key=True, default=uuid_str)
     user_id = Column(String(36), ForeignKey("users.user_id"), nullable=False, index=True)
@@ -249,6 +252,33 @@ class Vendor(Base):
     # then copied into each countersignature's evidence.
     esign_consent_version = Column(String(20), nullable=True)
     esign_consent_at = Column(DateTime, nullable=True)
+
+    # Directory listings (0106, DECISIONS #77): a vendor Jorna lists from
+    # public information before they join. "member" is every vendor who signed
+    # up; "directory" rows are owned by the house account
+    # (services/directory.py), take no inquiries, messages or contracts, and
+    # show their own contact details instead.
+    listing_type = Column(String(20), nullable=False, default="member", server_default="member")
+    # The business's own phone and email, for a directory listing. Handed out
+    # only through the contact endpoint, never on the public profile.
+    public_phone = Column(String(50), nullable=True)
+    public_email = Column(String(255), nullable=True)
+    website_url = Column(String(512), nullable=True)
+    # The vendor's own pin. Search and suggestions read it before the
+    # account's (services/directory.vendor_pin): every directory listing
+    # shares one account, so the account's pin can't place them.
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
+    # A hidden listing drops out of search, suggestions and its own page.
+    # Admins hide drafts until they're reviewed.
+    hidden_at = Column(DateTime, nullable=True)
+    # Admins only: where the facts came from, when they were last checked,
+    # and each fact's source link and date ([{"field", "url", "checked_on"}]).
+    admin_notes = Column(Text, nullable=True)
+    info_checked_on = Column(String(10), nullable=True)  # YYYY-MM-DD
+    sources = Column(JSON, nullable=True)
+    # The metro the listing belongs to ("nj", "bay_area"), for typical prices.
+    metro = Column(String(40), nullable=True)
 
     tags = relationship("Tag", secondary=vendor_tags, backref="vendors")
 

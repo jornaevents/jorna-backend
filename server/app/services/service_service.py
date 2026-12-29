@@ -4,6 +4,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from app import taxonomy
+from app.services import directory
 from app.db.models import Booking, Service, Vendor, User
 from app.services.storage_service import delete_service_image, delete_service_video
 from app.services.names import vendor_display_name
@@ -67,8 +68,9 @@ def _service_dict(service: Service) -> dict:
 # packages are the vendor's private ones (still usable in their contracts);
 # archived ones are retired. Lookups by id for an *existing* booking must not
 # use this — an archived package's bookings still need their row.
+# A hidden directory listing's packages are out too (DECISIONS #77).
 def listed(query):
-    return query.filter(Service.status == "active")
+    return query.filter(Service.status == "active", directory.visible_service())
 
 
 def format_experience(years: Optional[int]) -> str:
@@ -137,6 +139,7 @@ def _service_with_vendor_dict(service: Service, vendor: Vendor, user: User) -> d
     d["vendor_name"] = vendor_display_name(vendor, user)
     d["vendor_rating"] = vendor.rating if vendor else None
     d["vendor_pfp_url"] = user.pfp_url if user else None
+    d.update(directory.listing_fields(vendor))
     return d
 
 
@@ -172,15 +175,23 @@ def create_service(
     vibe: Optional[str] = None,
     vibes: Optional[list[str]] = None,
     address: Optional[dict] = None,
+    vendor_id: Optional[str] = None,
     db: Session,
 ) -> dict:
     """Create a service for the vendor linked to *user_id*. Raises 403 if not a vendor.
+
+    ``vendor_id`` is the admin path for a directory listing (DECISIONS #77):
+    every listing shares the house account, so "the caller's vendor" can't
+    name one. The admin router checks the caller is an admin.
 
     Service-first bundle matching keys off Service.category, so a service must
     always be categorized. When the client omits a category, fall back to the
     vendor's own category (and subcategory) so nothing is left uncategorized.
     """
-    vendor = db.query(Vendor).filter(Vendor.user_id == user_id).first()
+    if vendor_id is not None:
+        vendor = _directory_vendor(vendor_id, db)
+    else:
+        vendor = db.query(Vendor).filter(Vendor.user_id == user_id).first()
     if not vendor:
         raise ServiceError(403, "You must be a vendor to add services")
     if service_key:
@@ -283,7 +294,7 @@ def get_service(*, service_id: str, db: Session) -> dict:
         .filter(Service.service_id == service_id)
         .first()
     )
-    if not row:
+    if not row or (row[1] is not None and row[1].hidden_at is not None):
         raise ServiceError(404, "Service not found")
     service, vendor, user = row
     return _service_with_vendor_dict(service, vendor, user)
@@ -341,14 +352,18 @@ def _only_popular(db: Session, vendor_id: str, keep_id: str) -> None:
     ).update({Service.is_popular: False}, synchronize_session=False)
 
 
-def update_service(*, user_id: str, service_id: str, update_data: dict, db: Session) -> dict:
-    """Partially update a service. Raises 404 if not found, 403 if not the owner."""
+def update_service(
+    *, user_id: str, service_id: str, update_data: dict, db: Session, as_admin: bool = False,
+) -> dict:
+    """Partially update a service. Raises 404 if not found, 403 if not the owner.
+
+    ``as_admin`` lets an admin edit a directory listing's package (and only
+    those); the admin router checks the caller is an admin.
+    """
     service = db.query(Service).filter(Service.service_id == service_id).first()
     if not service:
         raise ServiceError(404, "Service not found")
-    vendor = db.query(Vendor).filter(Vendor.vendor_id == service.vendor_id).first()
-    if not vendor or vendor.user_id != user_id:
-        raise ServiceError(403, "Not authorized to edit this service")
+    vendor = _owning_vendor(service, user_id, db, as_admin=as_admin)
     # Enforce the venue-location rule on the merged result (the update may have
     # switched the category to "venue" or cleared a venue's location). Validate
     # before mutating so a rejected update leaves the row untouched.
@@ -426,10 +441,24 @@ def _delete_media_entry(entry) -> None:
         delete_service_image(entry)
 
 
-def _owning_vendor(service: Service, user_id: str, db: Session) -> Vendor:
+def _owning_vendor(service: Service, user_id: str, db: Session, as_admin: bool = False) -> Vendor:
     vendor = db.query(Vendor).filter(Vendor.vendor_id == service.vendor_id).first()
+    if as_admin:
+        # Admins edit directory listings' packages, never a member vendor's.
+        if not directory.is_directory(vendor):
+            raise ServiceError(403, "Not authorized to edit this service")
+        return vendor
     if not vendor or vendor.user_id != user_id:
         raise ServiceError(403, "Not authorized to edit this service")
+    return vendor
+
+
+def _directory_vendor(vendor_id: str, db: Session) -> Vendor:
+    vendor = db.query(Vendor).filter(Vendor.vendor_id == vendor_id).first()
+    if vendor is None:
+        raise ServiceError(404, "Listing not found")
+    if not directory.is_directory(vendor):
+        raise ServiceError(403, "Admins edit directory listings only")
     return vendor
 
 
@@ -481,7 +510,7 @@ def remove_service_video(*, user_id: str, service_id: str, video_url: str, db: S
     return result, thumbnail_url
 
 
-def delete_service(*, user_id: str, service_id: str, db: Session) -> bool:
+def delete_service(*, user_id: str, service_id: str, db: Session, as_admin: bool = False) -> bool:
     """Delete a service. Raises 404 if not found, 403 if not the owner.
 
     A package any booking still points at is archived instead: the booking's
@@ -493,7 +522,7 @@ def delete_service(*, user_id: str, service_id: str, db: Session) -> bool:
     service = db.query(Service).filter(Service.service_id == service_id).first()
     if not service:
         raise ServiceError(404, "Service not found")
-    _owning_vendor(service, user_id, db)
+    _owning_vendor(service, user_id, db, as_admin=as_admin)
     if db.query(Booking.booking_id).filter(Booking.service_id == service_id).first():
         service.status = "archived"
         db.commit()

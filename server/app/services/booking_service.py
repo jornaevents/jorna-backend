@@ -9,6 +9,7 @@ from sqlalchemy import select as db_select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.services import directory
 from app.utils.timeutil import utc_iso
 from app.config import ESCROW_ENABLED
 from app.db.models import Booking, Bundle, Event, User, Vendor, Service
@@ -297,6 +298,9 @@ def _dispatch_status_notification(
     event_name: str = "Event",
 ) -> dict:
     """Send push notifications for a booking status change (to all devices)."""
+    if directory.is_house_user(vendor_user):
+        # A directory listing's account is Jorna's own; nobody is there to tell.
+        return {}
     result = notify_booking_status_change(
         status=status,
         booking_id=booking.booking_id,
@@ -847,6 +851,7 @@ def create_booking(
     # hidden one is the vendor's private package, offered only by contract.
     if (service.status or "active") != "active":
         raise BookingError(409, "This package isn't available to book right now.")
+    directory.refuse_directory_vendor_id(service.vendor_id, db, BookingError)
 
     # Same guard as update_booking — see its comment. A booking created
     # straight from a service page (book/page.tsx) supplies date_iso up

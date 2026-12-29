@@ -25,6 +25,7 @@ from html import escape
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.services import directory
 from app.config import CLIENT_WEB_APP_URL, WEB_APP_URL
 from app.db.models import Conversation, Event, GroupMessage, Lead, Service, User, Vendor
 from app.services.booking_service import _normalize_unit
@@ -60,6 +61,7 @@ def _open_vendor(vendor_id: str, db: Session) -> tuple[Vendor, User | None]:
     )
     if not has_package:
         raise InquiryError(404, "We couldn't find that vendor")
+    directory.refuse_if_directory(vendor, InquiryError)
     return vendor, db.query(User).filter(User.user_id == vendor.user_id).first()
 
 

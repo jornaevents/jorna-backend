@@ -4,6 +4,7 @@ import logging
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
+from app.services import directory
 from app.utils.timeutil import utc_iso
 from app.db.models import Booking, Bundle, Event, Service, User, Vendor
 from app.models.schemas import PaymentStatus
@@ -978,6 +979,11 @@ def select_bundle(*, bundle_id: str, caller_user_id: str, db: Session) -> dict:
     if not bundle:
         raise BundleError(404, "Bundle not found")
     _assert_owns_bundle(bundle, caller_user_id)
+
+    # A directory listing can sit in a plan as a pick, but nothing is sent to
+    # it: the client contacts them directly (DECISIONS #77).
+    for booking in db.query(Booking).filter(Booking.bundle_id == bundle_id):
+        directory.refuse_directory_vendor_id(booking.vendor_id, db, BundleError)
 
     # Nothing incomplete reaches a vendor. The web has greyed out its send
     # button on this rule for as long as the button has existed, but only its

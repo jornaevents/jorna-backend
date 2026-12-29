@@ -3,6 +3,7 @@
 from sqlalchemy.orm import Session
 
 from app import taxonomy
+from app.services import directory
 from app.config import ESCROW_ENABLED
 from app.db.models import Vendor, Service, User, Tag, VendorAvailability, vendor_tags
 from app.utils import address as addr
@@ -145,9 +146,10 @@ def get_vendor(*, vendor_id: str, db: Session) -> dict:
         .filter(Vendor.vendor_id == vendor_id)
         .first()
     )
-    if not row:
+    if not row or row[0].hidden_at is not None:
         raise VendorError(404, "Vendor not found")
     v, u = row
+    listing = directory.is_directory(v)
     return {
         "vendor_id": v.vendor_id,
         "user_id": v.user_id,
@@ -165,11 +167,16 @@ def get_vendor(*, vendor_id: str, db: Session) -> dict:
         "business_name": v.business_name,
         "f_name": u.f_name,
         "l_name": u.l_name,
-        "location": u.location,
+        "location": directory.public_location(v, u),
         "pfp_url": u.pfp_url,
         # Public contact — surfaced on the storefront so clients can reach out.
-        "email": u.email,
-        "phone": u.phone,
+        # A directory listing's account is Jorna's house account, whose details
+        # aren't the business's; its own come from POST /vendors/{id}/contact.
+        "email": None if listing else u.email,
+        "phone": None if listing else u.phone,
+        **directory.listing_fields(v),
+        "website_url": v.website_url,
+        "contact_available": directory.contact_available(v),
         "tags": sorted(t.name for t in v.tags),
         "instagram_username": v.instagram_username,
         "instagram_tags": v.instagram_tags or [],
@@ -369,7 +376,7 @@ def list_vendors(
     """Return a paginated list of vendors with basic user info joined in."""
     from sqlalchemy import or_
 
-    query = db.query(Vendor, User).join(User, Vendor.user_id == User.user_id)
+    query = db.query(Vendor, User).join(User, Vendor.user_id == User.user_id).filter(directory.visible())
     # A vendor is in a category if they say so or if they sell something in it.
     # The second half is what keeps them findable now that signup no longer asks
     # — an unset category is stored as "other", which is a placeholder rather
@@ -425,9 +432,10 @@ def list_vendors(
             "business_name": v.business_name,
             "f_name": u.f_name,
             "l_name": u.l_name,
-            "location": u.location,
+            "location": directory.public_location(v, u),
             "pfp_url": u.pfp_url,
             "tags": [t.name for t in v.tags],
+            **directory.listing_fields(v),
             "payment_method": v.payment_method,
             "stripe_ready": v.stripe_onboarding_complete,
         }
@@ -511,8 +519,9 @@ def search_vendors(
         db.query(Vendor, Service, User)
         .join(Service, Vendor.vendor_id == Service.vendor_id)
         .join(User, Vendor.user_id == User.user_id)
-        # A search row is a bookable listing; hidden/archived packages aren't.
-        .filter(Service.status == "active")
+        # A search row is a bookable listing; hidden/archived packages aren't,
+        # and nor is anything of a hidden directory listing's.
+        .filter(Service.status == "active", directory.visible())
     )
     if service_name:
         query = query.filter(Service.name.ilike(f"%{service_name}%"))
@@ -593,11 +602,12 @@ def search_vendors(
                     continue
             else:
                 # Can't place a vendor with no coords relative to the event.
-                if user.latitude is None or user.longitude is None:
+                # A vendor's own pin comes first (every directory listing
+                # shares one account, so the account's can't place them).
+                pin_lat, pin_lng = directory.vendor_pin(vendor, user)
+                if pin_lat is None or pin_lng is None:
                     continue
-                distance_miles = calculate_distance_miles(
-                    latitude, longitude, user.latitude, user.longitude
-                )
+                distance_miles = calculate_distance_miles(latitude, longitude, pin_lat, pin_lng)
                 if not (vendor.open_to_long_distance or distance_miles <= vendor.travel_radius_miles):
                     continue
         estimated_total = _search_estimate(
@@ -644,7 +654,8 @@ def search_vendors(
                 # that actually describes what's being shown.
                 "service_rating": service.rating,
                 "service_num_reviews": service.num_reviews,
-                "location": user.location,
+                "location": directory.public_location(vendor, user),
+                **directory.listing_fields(vendor),
                 "pfp_url": user.pfp_url,
                 # This listing's own photo, not the vendor's avatar — a card
                 # leads with the service (see the comment above on why category

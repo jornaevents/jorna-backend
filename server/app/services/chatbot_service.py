@@ -14,6 +14,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from app.services import directory
 from app.services.names import vendor_display_name
 from app.models.chatbot_schemas import (
     BudgetTier,
@@ -496,7 +497,7 @@ def _candidate_service_rows(
         # who wants a negotiable service adds it manually via the bundle editor.
         .filter(Service.negotiable == False)  # noqa: E712 (SQL boolean compare)
         # Only packages a client can actually book (hidden/archived excluded).
-        .filter(Service.status == "active")
+        .filter(Service.status == "active", directory.visible())
     )
     rows = q.all()  # list of (Service, Vendor, User)
 
@@ -539,16 +540,15 @@ def _candidate_service_rows(
             #
             # /vendors/search has always excluded them for exactly this reason.
             # Two readings of one rule, and this was the permissive one.
-            rows = [
-                (s, v, u) for s, v, u in rows
-                if u.latitude is not None and u.longitude is not None
-                and (
-                    v.open_to_long_distance
-                    or calculate_distance_miles(
-                        state.latitude, state.longitude, u.latitude, u.longitude
-                    ) <= v.travel_radius_miles
-                )
-            ]
+            def _in_range(v, u) -> bool:
+                pin_lat, pin_lng = directory.vendor_pin(v, u)
+                if pin_lat is None or pin_lng is None:
+                    return False
+                return v.open_to_long_distance or calculate_distance_miles(
+                    state.latitude, state.longitude, pin_lat, pin_lng
+                ) <= v.travel_radius_miles
+
+            rows = [(s, v, u) for s, v, u in rows if _in_range(v, u)]
 
     # Drop vendors already booked on the event date
     if booked_vendor_ids:

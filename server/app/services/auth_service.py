@@ -11,6 +11,7 @@ import bcrypt
 import jwt
 from sqlalchemy.orm import Session
 
+from app.services.directory import is_house_user
 from app.config import (
     ALGORITHM,
     SECRET_KEY,
@@ -499,7 +500,8 @@ def request_password_reset(*, email: str, db: Session, client: str = "ios") -> d
     """
     generic = {"message": "If that email is registered, a password reset link has been sent."}
     user = db.query(User).filter(User.email == email.lower().strip()).first()
-    if not user:
+    if not user or is_house_user(user):
+        # The directory's house account never signs in (services/directory.py).
         return generic
 
     # Only the most recent link should be valid — drop any prior tokens.
@@ -616,7 +618,7 @@ def login_user(*, identifier: str, password: str, db: Session) -> dict:
     # The message stays generic for every failure (unknown address, wrong
     # password, Google-only account) so it can't be used to test whether an
     # email is registered; the Google hint is safe because everyone sees it.
-    if not user or not user.password or not bcrypt.checkpw(password.encode(), user.password.encode()):
+    if not user or is_house_user(user) or not user.password or not bcrypt.checkpw(password.encode(), user.password.encode()):
         raise AuthError(401, "Invalid credentials. If you signed up with Google, use Continue with Google.")
 
     access = _make_token(user.user_id, user.email, user.token_version)

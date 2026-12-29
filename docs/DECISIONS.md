@@ -1703,3 +1703,29 @@ A contract sent in the chat marks everything before it in the thread read for th
 sending it from Leads answers the client's inquiry, which was otherwise left unread because the
 vendor never opened the chat. The chat card's meta also carries `amount_cents`, `date_iso` and
 `date_end`, so the client's card can say what and when without opening the contract.
+
+## 77. Directory listings: Jorna lists vendors before they join (2026-12-29)
+
+Vendors see joining as a risk, so Jorna first lists them itself, from their own websites and
+public pages, and shows clients their contact details instead of an inquiry. Contacts are
+counted (PR 2) so a vendor can later be shown how many couples reached them. Plan: the
+"Jorna directory listings plan" artifact; issues backend #251–#254, web #398–#401.
+
+A listing is an ordinary `vendors` row with `listing_type = 'directory'` (0106), so search,
+packages, saving, compare and suggestions need almost no change. Every vendor row needs an
+account, so one house account (`directory@jorna.invalid`, no password, made on first use by
+`services/directory.house_account`) owns them all. The .invalid domain can't receive mail or be
+a Google account; login and password reset refuse it anyway. Because the account is shared:
+
+- each listing has its own pin (`vendors.latitude/longitude`), which search, Suggest vendors and
+  the bundle builder read before the account's (`directory.vendor_pin`);
+- the public profile never returns the account's email or phone; the business's own
+  (`public_phone`, `public_email`) go out only through the contact endpoint;
+- admin package edits go through a vendor-scoped path (`create_service(vendor_id=…)`,
+  `update_service/delete_service(as_admin=True)`), which reaches directory listings only.
+
+Inquiries, enquiries, bookings, negotiations and sending a plan are refused with one 409
+(`directory.refuse_if_directory`); bundle group chats and booking notifications skip listings.
+A plan may still hold a listing's package as a pick. `hidden_at` keeps drafts out of every
+client list (`directory.visible`, and `service_service.listed`). Business name is required.
+Admin notes, checked date and per-fact `sources` are admins-only.
