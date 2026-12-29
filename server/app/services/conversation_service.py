@@ -545,6 +545,13 @@ def detach_events(event_ids, db: Session) -> None:
         db.query(model).filter(model.event_id.in_(event_ids)).update(
             {model.event_id: None}, synchronize_session=False
         )
+    # Bookings made outside Jorna belong to the event and go with it
+    # (DECISIONS #77); listing contacts stay as counts without it.
+    from app.db.models import ListingContact, OutsideBooking
+    db.query(OutsideBooking).filter(OutsideBooking.event_id.in_(event_ids)).delete(synchronize_session=False)
+    db.query(ListingContact).filter(ListingContact.event_id.in_(event_ids)).update(
+        {ListingContact.event_id: None}, synchronize_session=False
+    )
 
 
 def _own_event(event_id: str | None, caller_user_id: str, db: Session) -> str | None:

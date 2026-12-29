@@ -1612,3 +1612,24 @@ class ListingOwnerRequest(Base):
     message = Column(Text, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     handled_at = Column(DateTime, nullable=True)
+
+
+class OutsideBooking(Base):
+    """A vendor the client booked outside Jorna (0109, DECISIONS #77): a
+    directory listing, or a vendor not on Jorna at all, typed in by name.
+    It fills its service slot on the event board and adds to the total."""
+
+    __tablename__ = "outside_bookings"
+
+    outside_booking_id = Column(String(36), primary_key=True, default=uuid_str)
+    event_id = Column(String(36), ForeignKey("events.event_id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String(36), ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    # A directory listing, or null for a vendor named in vendor_name.
+    vendor_id = Column(String(36), ForeignKey("vendors.vendor_id", ondelete="SET NULL"), nullable=True)
+    vendor_name = Column(String(120), nullable=True)
+    # The service slot it fills (a taxonomy service key).
+    service_key = Column(String(50), nullable=False)
+    price_cents = Column(Integer, nullable=True)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)

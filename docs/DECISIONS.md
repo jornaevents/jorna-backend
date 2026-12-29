@@ -1755,3 +1755,12 @@ text or email tap follows a reveal already counted. An event id is kept only if 
 caller's own. Admin stats are counts only. Deleting an account clears its `user_id` and keeps
 the counts; deleting a listing or vendor removes its rows. "Is this your business?" requests
 (`listing_owner_requests`) take a honeypot and a per-address limit like the inquiry form.
+
+**Contacted and Booked outside Jorna (0109).** A listing takes no booking, so the event board
+learns about it two ways. Every listing the client revealed or tapped *for this event* sits in
+the Inquiry column labelled Contacted (`source: "contacted"`), not a fourth column, so the
+board's layout doesn't change. A client marks a vendor booked in `outside_bookings`: a
+directory listing (member vendors are refused: they take bookings on Jorna) or a vendor not on
+Jorna, typed in by name. It fills its service slot as Booked (`source: "outside"`) and its price
+counts in `committed_cents`. A directory plan pick's action is `contact`, not `send_inquiry`.
+Outside bookings go with their event; listing contacts keep their counts without it.

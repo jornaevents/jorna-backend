@@ -36,7 +36,7 @@ from app.db.database import Base, engine, get_db
 from app.db import models  # noqa: F401 -- registers tables with Base
 from app.models.schemas import VendorCategory
 from app.dependencies import get_current_user
-from app.routers import admin, admin_listings, listings, usage, bundles, calls, calendar, bookings, change_requests, chatbot, checkin, contract_documents, contracts, conversations, countersign, email_verification, events, feed, guest_bookings, guests, inquiries, registry, saved_packages, saved_vendors, taxonomy, messages, moderation, negotiations, notifications, users, vendors, services, payments, reviews, vibe_board, suggestions
+from app.routers import admin, admin_listings, listings, outside_bookings, usage, bundles, calls, calendar, bookings, change_requests, chatbot, checkin, contract_documents, contracts, conversations, countersign, email_verification, events, feed, guest_bookings, guests, inquiries, registry, saved_packages, saved_vendors, taxonomy, messages, moderation, negotiations, notifications, users, vendors, services, payments, reviews, vibe_board, suggestions
 from app.services.auth_service import (
     AuthError,
     register_user,
@@ -533,6 +533,7 @@ app.include_router(moderation.router)
 app.include_router(admin.router)
 app.include_router(admin_listings.router)
 app.include_router(listings.router)
+app.include_router(outside_bookings.router)
 app.include_router(contracts.router)
 app.include_router(guest_bookings.router)
 app.include_router(inquiries.router)

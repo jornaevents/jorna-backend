@@ -848,3 +848,20 @@ Admin only (403 otherwise):
 - `POST /listings/{vendor_id}/owner-requests` `{name, email, phone?, action: claim|remove,
   message?, website (honeypot)}` → 201 `{received: true}`. 3/min per address.
 - `surface` is one of `vendor_page`, `package_page`, `card`, `suggestions`, `event_board`.
+
+### Booked outside Jorna (0109, DECISIONS #77)
+
+The event's owner only; 404 otherwise.
+- `GET /events/{event_id}/outside-bookings` → `[{outside_booking_id, event_id, vendor_id,
+  vendor_name, service_key, price_cents, note}]`.
+- `POST /events/{event_id}/outside-bookings` `{vendor_id? | vendor_name?, service_key?,
+  price_cents?, note?}` → 201. `vendor_id` must be a directory listing (409 for a member);
+  without it, `vendor_name` is required. `service_key` defaults to the listing's first service.
+- `PATCH /events/{event_id}/outside-bookings/{id}` `{vendor_name?, service_key?, price_cents?,
+  note?}` · `DELETE` → 204.
+- `GET /events/{event_id}/vendors` rows: `source: "contacted"` (stage `inquiry`, `label:
+  "Contacted"`, `contacted_at`, `next_action: {kind: "contact", vendor_id}`) for listings the
+  client contacted for the event; `source: "outside"` (stage `booked`, `outside_booking_id`,
+  `note`, `price.amount_cents`) for outside bookings, whose prices add to `committed_cents`. A
+  name-only one has `vendor_id: null`, `listing_type: "outside"`. A directory listing's plan pick
+  has `next_action: {kind: "contact", vendor_id}`.
