@@ -228,6 +228,42 @@ class CreateServiceRequest(PackageDetails):
 # ── Routes ────────────────────────────────────────────────────────────
 
 
+def create_kwargs(body: "CreateServiceRequest") -> dict:
+    """create_service's arguments from a request body. Shared with the admin
+    router, which creates packages for directory listings."""
+    return dict(
+        name=body.name,
+        price=body.price,
+        duration_minutes=body.duration_minutes,
+        experience=body.experience,
+        media=[m.model_dump() for m in body.media] if body.media else None,
+        category=body.category,
+        subcategory=body.subcategory,
+        price_unit=body.price_unit,
+        description=body.description,
+        negotiable=body.negotiable,
+        location=body.location,
+        venue_latitude=body.venue_latitude,
+        venue_longitude=body.venue_longitude,
+        require_guest_count=body.require_guest_count,
+        require_performer_count=body.require_performer_count,
+        status=body.status or "active",
+        included_hours=body.included_hours,
+        inclusions=body.inclusions,
+        add_ons=[a.model_dump() for a in body.add_ons] if body.add_ons is not None else None,
+        deposit_percent=body.deposit_percent,
+        cancellation_window_hours=body.cancellation_window_hours,
+        overtime_rate_cents=body.overtime_rate_cents,
+        sort_order=body.sort_order,
+        is_popular=bool(body.is_popular),
+        service_key=body.service_key,
+        attributes=body.attributes,
+        vibe=body.vibe,
+        vibes=body.vibes,
+        address=body.address.model_dump() if body.address else None,
+    )
+
+
 @router.post("", summary="Create a service")
 def create_service_route(
     body: CreateServiceRequest,
@@ -236,39 +272,7 @@ def create_service_route(
 ):
     """Add a new service offering. Only vendors can call this."""
     try:
-        return create_service(
-            user_id=current_user.user_id,
-            name=body.name,
-            price=body.price,
-            duration_minutes=body.duration_minutes,
-            experience=body.experience,
-            media=[m.model_dump() for m in body.media] if body.media else None,
-            category=body.category,
-            subcategory=body.subcategory,
-            price_unit=body.price_unit,
-            description=body.description,
-            negotiable=body.negotiable,
-            location=body.location,
-            venue_latitude=body.venue_latitude,
-            venue_longitude=body.venue_longitude,
-            require_guest_count=body.require_guest_count,
-            require_performer_count=body.require_performer_count,
-            status=body.status or "active",
-            included_hours=body.included_hours,
-            inclusions=body.inclusions,
-            add_ons=[a.model_dump() for a in body.add_ons] if body.add_ons is not None else None,
-            deposit_percent=body.deposit_percent,
-            cancellation_window_hours=body.cancellation_window_hours,
-            overtime_rate_cents=body.overtime_rate_cents,
-            sort_order=body.sort_order,
-            is_popular=bool(body.is_popular),
-            service_key=body.service_key,
-            attributes=body.attributes,
-            vibe=body.vibe,
-            vibes=body.vibes,
-            address=body.address.model_dump() if body.address else None,
-            db=db,
-        )
+        return create_service(user_id=current_user.user_id, **create_kwargs(body), db=db)
     except ServiceError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
 

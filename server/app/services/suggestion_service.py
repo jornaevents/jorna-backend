@@ -24,6 +24,7 @@ from sqlalchemy import and_, case, or_
 from sqlalchemy.orm import Session
 
 from app import taxonomy
+from app.services import directory
 from app.db.models import (
     Booking,
     Bundle,
@@ -160,6 +161,7 @@ def candidates(slot: str, ask: Ask, db: Session, *, stretch: float = 1.0) -> lis
         .join(Vendor, Service.vendor_id == Vendor.vendor_id)
         .join(User, Vendor.user_id == User.user_id)
         .filter(Service.service_key.in_(taxonomy.slot_services(slot)), Service.status == "active")
+        .filter(directory.visible())
         .all()
     )
     already = ask.on_event.get(slot, set())
@@ -176,7 +178,7 @@ def candidates(slot: str, ask: Ask, db: Session, *, stretch: float = 1.0) -> lis
             where = (service.venue_latitude, service.venue_longitude)
             radius, waived = VENUE_MAX_DISTANCE_MILES, False
         else:
-            where = (user.latitude, user.longitude)
+            where = directory.vendor_pin(vendor, user)
             radius, waived = vendor.travel_radius_miles or 0, vendor.open_to_long_distance
         if where[0] is None or where[1] is None:
             continue
@@ -440,6 +442,7 @@ def _option_dict(o: Option) -> dict:
         "stretched": o.stretched,
         "usual_radius_miles": o.radius,
         "on_event": o.on_event,
+        **directory.listing_fields(o.vendor),
     }
 
 

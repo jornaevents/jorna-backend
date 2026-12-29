@@ -6,6 +6,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app import taxonomy
+from app.services import directory
 from app.db.models import Booking, Bundle, Conversation, Event, GroupMessage, Lead, Service, User, Vendor
 from app.services import contract_document, field_negotiation_service, proposal_service
 from app.services.booking_service import (
@@ -75,6 +76,7 @@ def _row(vendor: Vendor, vendor_user: User, service: Service | None, total_cents
         "id": f"{vendor.vendor_id}:{category}",
         "vendor_id": vendor.vendor_id,
         "vendor_name": vendor_display_name(vendor, vendor_user),
+        **directory.listing_fields(vendor),
         "category": category,
         "service_id": service.service_id if service else None,
         "service_name": service.name if service else None,

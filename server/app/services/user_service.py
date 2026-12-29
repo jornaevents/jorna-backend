@@ -77,6 +77,8 @@ def _user_dict(user: User, db: Session) -> dict:
         # accounts and iOS): with is_vendor false, "vendor" means onboarding
         # isn't finished.
         "signup_side": user.signup_side,
+        # Opens the admin screens in the vendor app (/admin/listings).
+        "is_admin": bool(user.is_admin),
     }
 
 

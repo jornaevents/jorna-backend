@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.services import directory
 from app.services.message_labels import client_labels
 from app.services.names import vendor_display_name, vendor_user_display_name
 from html import escape
@@ -94,7 +95,8 @@ def _get_vendor_user_ids(bundle_id: str, db: Session) -> list[str]:
     seen = set()
     for booking in bookings:
         vendor = db.query(Vendor).filter(Vendor.vendor_id == booking.vendor_id).first()
-        if vendor and vendor.user_id not in seen:
+        # A directory listing isn't on Jorna to talk to (DECISIONS #77).
+        if vendor and not directory.is_directory(vendor) and vendor.user_id not in seen:
             vendor_user_ids.append(vendor.user_id)
             seen.add(vendor.user_id)
     return vendor_user_ids
@@ -572,6 +574,7 @@ def open_enquiry(
     if not content.strip():
         raise ConversationError(400, "Message content cannot be empty")
 
+    directory.refuse_directory_vendor_id(vendor_id, db, ConversationError)
     vendor_user = _vendor_user(vendor_id, db)
     if vendor_user.user_id == caller_user_id:
         raise ConversationError(400, "You can't message yourself.")

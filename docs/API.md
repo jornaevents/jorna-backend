@@ -771,3 +771,40 @@ through Jorna. Every write returns the whole registry, the shape `GET` returns.
   many people, and `inquiry_requests: {threads_asked, threads_answered}`: threads with an
   `inquiry_request` in the window, and of those, how many then got a client inquiry.
 
+
+## Directory listings (0106, DECISIONS #77)
+
+Vendors Jorna lists from public information before they join. A listing is a vendor with
+`listing_type: "directory"`; every client payload that names a vendor carries `listing_type`
+(`"member"` for everyone who signed up): `GET /vendors`, `/vendors/search`, `/vendors/{id}`,
+`/services`, `/services/{id}`, suggestion options and `GET /events/{event_id}/vendors` rows.
+
+- `GET /vendors/{id}` for a listing: `email` and `phone` are null (the business's own come from
+  the contact endpoint, PR 2), `location` is the listing's "City, ST", plus `website_url` and
+  `contact_available: {phone, email, website, instagram}` (booleans, no values).
+- A hidden listing (`hidden_at` set) is 404 on its profile and package pages and absent from
+  search, `GET /vendors`, `GET /services`, Suggest vendors and the bundle builder.
+- Search and suggestions measure a traveling vendor from the vendor's own pin
+  (`vendors.latitude/longitude`), else the account's, as before.
+- `POST /vendors/{id}/inquiries`, `POST /conversations/enquiry`, `POST /bookings`,
+  `POST /negotiations` and `POST /bundles/{id}/select` (a plan holding a listing's package)
+  return 409: "This vendor isn't taking inquiries on Jorna yet. Use their contact details
+  instead." Suggest vendors may still add a listing's package to an event as a plan pick.
+- `GET /me` carries `is_admin`.
+
+Admin only (403 otherwise):
+
+- `GET /admin/listings` → every listing, hidden ones included: `{vendor_id, listing_type,
+  business_name, bio, specialties, city, state, address, latitude, longitude,
+  travel_radius_miles, public_phone, public_email, website_url, instagram_username, metro,
+  hidden, hidden_at, admin_notes, info_checked_on, sources, package_count, …}`.
+- `POST /admin/listings` `{business_name, bio?, services?, city?, state?, address?, latitude?,
+  longitude?, travel_radius_miles?, public_phone?, public_email?, website_url?,
+  instagram_username?, metro?, hidden?, admin_notes?, info_checked_on?, sources?}` → 201, the
+  listing with `packages`. Hidden unless `hidden: false`. `services` are taxonomy service keys.
+  A full `address` is geocoded to the pin; an explicit `latitude`/`longitude` wins.
+- `GET /admin/listings/{vendor_id}` · `PATCH` (same fields; `hidden` true/false hides or
+  unhides) · `DELETE` → 204, or 409 once a client has it in an event (hide it instead).
+- `POST /admin/listings/{vendor_id}/packages` → 201, the same body as `POST /services`.
+- `PATCH /admin/packages/{service_id}` (the `PATCH /services/{id}` body) · `DELETE` → 204.
+  Both 403 for a member vendor's package.
