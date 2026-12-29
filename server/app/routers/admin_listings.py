@@ -10,8 +10,11 @@ from app.db.database import get_db
 from app.db.models import User
 from app.dependencies import get_current_admin
 from app.routers.services import CreateServiceRequest, UpdateServiceRequest, create_kwargs
+from app.services import typical_prices as tp
 from app.services.listing_service import (
     ListingError,
+    approve_listing,
+    import_batch,
     create_listing,
     delete_listing,
     get_listing,
@@ -53,6 +56,82 @@ class ListingFields(BaseModel):
     sources: Optional[list[SourceIn]] = None
 
 
+class ImportPackage(BaseModel):
+    name: Optional[str] = Field(None, max_length=255)
+    service_key: str = Field(..., max_length=50)
+    # Only a price from the vendor's own site; leave it out for the typical range.
+    price: Optional[float] = Field(None, ge=0)
+    price_unit: Optional[str] = Field(None, max_length=20)
+    price_source: Optional[str] = Field(None, max_length=20)
+    checked_on: Optional[str] = Field(None, max_length=10)
+    description: Optional[str] = Field(None, max_length=4000)
+    inclusions: Optional[list[str]] = None
+    included_hours: Optional[float] = Field(None, ge=0, le=24)
+
+
+class ImportVendor(ListingFields):
+    business_name: Optional[str] = Field(None, max_length=120)
+    # The research review sheet's notes ("price older than a year", …).
+    flags: Optional[list[str]] = None
+    packages: Optional[list[ImportPackage]] = None
+
+
+class ImportBatch(BaseModel):
+    metro: Optional[str] = Field(None, max_length=40)
+    checked_on: Optional[str] = Field(None, max_length=10)
+    vendors: list[ImportVendor] = Field(..., max_length=500)
+
+
+class TypicalPriceIn(BaseModel):
+    metro: str = Field(..., min_length=1, max_length=40)
+    service_key: str = Field(..., max_length=50)
+    # Both None clears the range: its packages become "Price on request".
+    low: Optional[float] = None
+    high: Optional[float] = None
+    price_unit: str = Field("event", max_length=20)
+    note: Optional[str] = Field(None, max_length=2000)
+
+
+class PriceSourceFields(BaseModel):
+    # published (with price_checked_on), typical (the metro's range) or
+    # on_request. Leave out to keep the package's current one.
+    price_source: Optional[str] = Field(None, max_length=20)
+    price_checked_on: Optional[str] = Field(None, max_length=10)
+
+
+class AdminCreatePackage(CreateServiceRequest, PriceSourceFields):
+    pass
+
+
+class AdminUpdatePackage(UpdateServiceRequest, PriceSourceFields):
+    pass
+
+
+def _set_price_source(service_id: str, body: PriceSourceFields, db: Session) -> dict | None:
+    """Apply a package's price source after the ordinary create or update."""
+    from app.db.models import Service, Vendor
+    from app.services.service_service import _service_dict
+
+    if body.price_source is None and body.price_checked_on is None:
+        return None
+    service = db.query(Service).filter(Service.service_id == service_id).one()
+    source = body.price_source or service.price_source
+    if source not in (tp.PUBLISHED, tp.TYPICAL, tp.ON_REQUEST):
+        raise HTTPException(status_code=400, detail="price_source is published, typical or on_request")
+    if source == tp.PUBLISHED:
+        service.price_source = tp.PUBLISHED
+        service.price_low = service.price_high = None
+        if body.price_checked_on is not None:
+            service.price_checked_on = body.price_checked_on
+    else:
+        vendor = db.query(Vendor).filter(Vendor.vendor_id == service.vendor_id).one()
+        row = tp.find(vendor.metro, service.service_key, db) if source == tp.TYPICAL else None
+        tp.apply(service, row)
+    db.commit()
+    db.refresh(service)
+    return _service_dict(service)
+
+
 class CreateListingRequest(ListingFields):
     business_name: str = Field(..., min_length=1, max_length=120)
 
@@ -87,6 +166,49 @@ def create_listing_route(
         raise _listing_error(e)
 
 
+@router.post("/listings/import", summary="Import a researched batch as hidden drafts")
+def import_listings_route(
+    body: ImportBatch, db: Session = Depends(get_db), admin: User = Depends(get_current_admin),
+):
+    """Creates each vendor as a hidden draft with its packages, pins it, and
+    flags likely duplicates. Returns what was created, flagged and skipped."""
+    batch = body.model_dump(exclude_none=True)
+    batch["vendors"] = [
+        {**_fields(v), **{k: getattr(v, k) for k in ("flags",) if getattr(v, k) is not None},
+         **({"packages": [p.model_dump(exclude_none=True) for p in v.packages]} if v.packages else {})}
+        for v in body.vendors
+    ]
+    return import_batch(batch=batch, db=db)
+
+
+@router.post("/listings/{vendor_id}/approve", summary="Show a reviewed draft to clients")
+def approve_listing_route(vendor_id: str, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    """Refused (409) while the listing has no pin or no packages."""
+    try:
+        return approve_listing(vendor_id=vendor_id, db=db)
+    except ListingError as e:
+        raise _listing_error(e)
+
+
+@router.get("/typical-prices", summary="Typical price ranges per service and metro")
+def list_typical_prices_route(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    return tp.list_ranges(db=db)
+
+
+@router.put("/typical-prices", summary="Set or clear one typical price range")
+def set_typical_price_route(
+    body: TypicalPriceIn, db: Session = Depends(get_db), admin: User = Depends(get_current_admin),
+):
+    """Reprices every typical or on-request directory package it covers."""
+    try:
+        return tp.set_range(
+            metro=body.metro, service_key=body.service_key, low=body.low, high=body.high,
+            price_unit=body.price_unit, note=body.note, db=db,
+        )
+    except tp.TypicalPriceError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+
 @router.get("/listings/{vendor_id}", summary="One directory listing, with its packages and private fields")
 def get_listing_route(vendor_id: str, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
     try:
@@ -117,31 +239,38 @@ def delete_listing_route(vendor_id: str, db: Session = Depends(get_db), admin: U
 @router.post("/listings/{vendor_id}/packages", summary="Add a package to a directory listing", status_code=201)
 def create_listing_package_route(
     vendor_id: str,
-    body: CreateServiceRequest,
+    body: AdminCreatePackage,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin),
 ):
-    """The same fields as the vendor's own package form."""
+    """The same fields as the vendor's own package form, plus where the
+    price came from. Without price_source the price is taken as published."""
     try:
-        return create_service(user_id=admin.user_id, vendor_id=vendor_id, **create_kwargs(body), db=db)
+        made = create_service(user_id=admin.user_id, vendor_id=vendor_id, **create_kwargs(body), db=db)
     except ServiceError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
+    if body.price_source is None:
+        body = body.model_copy(update={"price_source": tp.PUBLISHED})
+    return _set_price_source(made["service_id"], body, db) or made
 
 
 @router.patch("/packages/{service_id}", summary="Edit a directory listing's package")
 def update_listing_package_route(
     service_id: str,
-    body: UpdateServiceRequest,
+    body: AdminUpdatePackage,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin),
 ):
+    data = body.model_dump(exclude_unset=True)
+    data.pop("price_source", None)
+    data.pop("price_checked_on", None)
     try:
-        return update_service(
-            user_id=admin.user_id, service_id=service_id,
-            update_data=body.model_dump(exclude_unset=True), db=db, as_admin=True,
+        made = update_service(
+            user_id=admin.user_id, service_id=service_id, update_data=data, db=db, as_admin=True,
         )
     except ServiceError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
+    return _set_price_source(service_id, body, db) or made
 
 
 @router.delete("/packages/{service_id}", summary="Delete a directory listing's package", status_code=204)

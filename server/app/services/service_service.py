@@ -60,6 +60,13 @@ def _service_dict(service: Service) -> dict:
         "attributes": service.attributes or {},
         "vibe": service.vibe,
         "vibes": service.vibes or [],
+        # Where the price came from (DECISIONS #77): vendor, published,
+        # typical (price is the middle of price_low..price_high) or
+        # on_request (price is 0 and means nothing).
+        "price_source": service.price_source or "vendor",
+        "price_checked_on": service.price_checked_on,
+        "price_low": service.price_low,
+        "price_high": service.price_high,
     }
 
 

@@ -72,6 +72,10 @@ def _contract_action(booking: Booking, state: str | None, now: datetime, db: Ses
 
 def _row(vendor: Vendor, vendor_user: User, service: Service | None, total_cents: int | None, **fields) -> dict:
     category = _category(vendor, service)
+    source = (service.price_source if service else None) or "vendor"
+    if source == "on_request":
+        # No price to show or add up (DECISIONS #77).
+        total_cents = None
     return {
         "id": f"{vendor.vendor_id}:{category}",
         "vendor_id": vendor.vendor_id,
@@ -82,8 +86,11 @@ def _row(vendor: Vendor, vendor_user: User, service: Service | None, total_cents
         "service_name": service.name if service else None,
         "price": {
             "amount_cents": total_cents,
-            "rate_cents": round(service.price * 100) if service and total_cents is None else None,
+            "rate_cents": round(service.price * 100) if service and total_cents is None and source != "on_request" else None,
             "unit": normalize_unit(service.price_unit) if service and total_cents is None else None,
+            "source": source,
+            "low": service.price_low if service else None,
+            "high": service.price_high if service else None,
         },
         **fields,
     }

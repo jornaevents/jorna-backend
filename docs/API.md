@@ -808,3 +808,21 @@ Admin only (403 otherwise):
 - `POST /admin/listings/{vendor_id}/packages` → 201, the same body as `POST /services`.
 - `PATCH /admin/packages/{service_id}` (the `PATCH /services/{id}` body) · `DELETE` → 204.
   Both 403 for a member vendor's package.
+  Both also take `price_source` (`published`, `typical` or `on_request`) and
+  `price_checked_on`; a new admin package without one is `published`.
+- `POST /admin/listings/import` `{metro?, checked_on?, vendors: [{…the listing fields, flags?,
+  packages?: [{name?, service_key, price?, price_unit?, checked_on?, description?, inclusions?,
+  included_hours?}]}]}` → `{created: [{vendor_id, business_name, review_flags, has_pin,
+  packages}], flagged: [same, those with flags], skipped: [{business_name, reason}]}`. Every
+  vendor is a hidden draft. A package with a `price` is published; one without takes the metro's
+  typical range, or is on request. A vendor with no `packages` gets one per service.
+  `review_flags`: `check_pin`, `needs_town`, `possible_duplicate:<vendor_id>`, `instagram_taken`,
+  plus the batch's own notes.
+- `POST /admin/listings/{vendor_id}/approve` → the listing, unhidden, flags cleared; 409 without
+  a pin or an active package. `PATCH hidden: false` is also 409 without a pin.
+- `GET /admin/typical-prices` → `[{metro, service_key, service_label, price_unit, low, high, note,
+  updated_at}]`. `PUT /admin/typical-prices` `{metro, service_key, low, high, price_unit?, note?}`
+  sets one range (both null clears it) and returns it with `packages_repriced`.
+- Packages everywhere (`/services/…`, search rows, suggestion options) carry `price_source`,
+  `price_checked_on`, `price_low`, `price_high`; event board rows carry them under `price`
+  (`source`, `low`, `high`). An `on_request` package has no `estimated_total` and no amount.

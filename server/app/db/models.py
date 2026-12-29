@@ -279,6 +279,10 @@ class Vendor(Base):
     sources = Column(JSON, nullable=True)
     # The metro the listing belongs to ("nj", "bay_area"), for typical prices.
     metro = Column(String(40), nullable=True)
+    # Import flags an admin clears by reviewing (0107): ["check_pin",
+    # "needs_town", "possible_duplicate:<vendor_id>", and the research
+    # review sheet's own notes]. Admins only.
+    review_flags = Column(JSON, nullable=True)
 
     tags = relationship("Tag", secondary=vendor_tags, backref="vendors")
 
@@ -298,6 +302,10 @@ class Service(Base):
         CheckConstraint(
             "status IN ('active', 'hidden', 'archived')",
             name="ck_services_status",
+        ),
+        CheckConstraint(
+            "price_source IN ('vendor', 'published', 'typical', 'on_request')",
+            name="ck_services_price_source",
         ),
     )
 
@@ -360,6 +368,16 @@ class Service(Base):
     #              keep working. A package with bookings is archived instead
     #              of deleted, since those bookings can't lose their row.
     status = Column(String(20), nullable=False, default="active", server_default="active")
+    # Where the price came from (0107, DECISIONS #77): "vendor" (the vendor
+    # set it; every member package), "published" (a directory listing's own
+    # website, checked on price_checked_on), "typical" (the metro's typical
+    # range from typical_prices; price holds its middle, price_low and
+    # price_high the range) or "on_request" (no price; price is 0, and
+    # search filters, budgets and suggestions leave it out).
+    price_source = Column(String(20), nullable=False, default="vendor", server_default="vendor")
+    price_checked_on = Column(String(10), nullable=True)  # YYYY-MM-DD
+    price_low = Column(Float, nullable=True)
+    price_high = Column(Float, nullable=True)
     # What the price covers, so a client isn't left to guess from free text.
     included_hours = Column(Float, nullable=True)
     inclusions = Column(JSON, nullable=True)        # list[str]
@@ -1527,3 +1545,21 @@ class SuggestionRun(Base):
     # [{at, added: [service_id], removed: [booking_id]}]
     actions = Column(JSON, nullable=False)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class TypicalPrice(Base):
+    """The typical price of one service in one metro (0107, DECISIONS #77),
+    set by an admin. Directory packages with no published price show this
+    range and store its middle."""
+
+    __tablename__ = "typical_prices"
+    __table_args__ = (UniqueConstraint("metro", "service_key", name="uq_typical_prices_metro_service"),)
+
+    typical_price_id = Column(String(36), primary_key=True, default=uuid_str)
+    metro = Column(String(40), nullable=False)
+    service_key = Column(String(50), nullable=False)
+    price_unit = Column(String(20), nullable=False, default="event")
+    low = Column(Float, nullable=False)
+    high = Column(Float, nullable=False)
+    note = Column(Text, nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)

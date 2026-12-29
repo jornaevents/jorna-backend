@@ -618,6 +618,9 @@ def search_vendors(
         # What the price bounds compare: the total when there is one, else the
         # bare rate — which is all they ever compared before quantities existed.
         comparable = estimated_total if estimated_total is not None else (service.price or 0)
+        # A package with no price can't be inside or outside a price range.
+        if (min_price is not None or max_price is not None) and service.price_source == "on_request":
+            continue
         if min_price is not None and comparable < min_price:
             continue
         if max_price is not None and comparable > max_price:
@@ -640,10 +643,16 @@ def search_vendors(
                 # say "$62 per person" rather than a bare $62 beside an $8,500
                 # venue.
                 "service_price_unit": service.price_unit,
+                # DECISIONS #77: "typical" shows price_low..price_high,
+                # "on_request" shows no price at all.
+                "price_source": service.price_source or "vendor",
+                "price_low": service.price_low,
+                "price_high": service.price_high,
+                "price_checked_on": service.price_checked_on,
                 # Rate x the client's quantity, or the flat price. None when the
                 # unit needs a quantity the client hasn't given — not zero, and
                 # not the rate: "$38" isn't what a 200-guest dinner costs.
-                "estimated_total": estimated_total,
+                "estimated_total": None if service.price_source == "on_request" else estimated_total,
                 "distance_miles": round(distance_miles, 2) if distance_miles is not None else None,
                 # The vendor's blended rating across everything they sell. Kept
                 # under this name because min_rating and sort_by=rating filter on

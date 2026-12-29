@@ -185,7 +185,9 @@ def candidates(slot: str, ask: Ask, db: Session, *, stretch: float = 1.0) -> lis
         distance = calculate_distance_miles(ask.anchor[0], ask.anchor[1], where[0], where[1])
         if distance > radius * stretch and not waived:
             continue
-        price = None if service.negotiable else service_total_cents(service, q)
+        # A directory package on request has no price to weigh (DECISIONS #77).
+        unpriced = service.negotiable or service.price_source == "on_request"
+        price = None if unpriced else service_total_cents(service, q)
         out.append(Option(
             slot=slot, service=service, vendor=vendor, user=user, price_cents=price,
             distance=distance, radius=radius, stretched=distance > radius and not waived,
@@ -433,6 +435,9 @@ def _option_dict(o: Option) -> dict:
         "price": o.service.price,
         "price_unit": o.service.price_unit,
         "price_cents": o.price_cents,
+        "price_source": o.service.price_source or "vendor",
+        "price_low": o.service.price_low,
+        "price_high": o.service.price_high,
         "image_url": media_url(media[0]) if media else None,
         "rating": o.service.rating,
         "num_reviews": o.service.num_reviews,
