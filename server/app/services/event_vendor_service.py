@@ -7,7 +7,9 @@ from sqlalchemy.orm import Session
 
 from app import taxonomy
 from app.services import directory
-from app.db.models import Booking, Bundle, Conversation, Event, GroupMessage, Lead, Service, User, Vendor
+from app.db.models import (
+    Booking, Bundle, Conversation, Event, GroupMessage, Lead, ListingContact, OutsideBooking, Service, User, Vendor,
+)
 from app.services import contract_document, field_negotiation_service, proposal_service
 from app.services.booking_service import (
     _DEAD_BOOKING_STATUSES, _DEAD_VENUE_PAYMENT_STATUSES, estimate_amount_cents, resolve_total_cents,
@@ -70,8 +72,11 @@ def _contract_action(booking: Booking, state: str | None, now: datetime, db: Ses
     return None
 
 
-def _row(vendor: Vendor, vendor_user: User, service: Service | None, total_cents: int | None, **fields) -> dict:
-    category = _category(vendor, service)
+def _row(
+    vendor: Vendor, vendor_user: User, service: Service | None, total_cents: int | None,
+    *, category: str | None = None, **fields,
+) -> dict:
+    category = category or _category(vendor, service)
     source = (service.price_source if service else None) or "vendor"
     if source == "on_request":
         # No price to show or add up (DECISIONS #77).
@@ -102,6 +107,83 @@ def _category_matches(needed: str, category: str) -> bool:
     return category in taxonomy.slot_services(needed) or (
         taxonomy.from_legacy(needed) == category
     )
+
+
+def _listing_category(vendor: Vendor, service: Service | None) -> str:
+    if service is not None:
+        return _category(vendor, service)
+    return (vendor.specialties or [None])[0] or _category(vendor, None)
+
+
+def _directory_rows(event_id: str, user_id: str, add, db: Session) -> int:
+    """Directory listings on the board (DECISIONS #77): each listing the
+    client contacted for this event sits in Inquiry as "Contacted", and each
+    vendor booked outside Jorna is Booked. Returns the outside bookings'
+    committed cents."""
+    contacted = (
+        db.query(ListingContact.vendor_id, func.max(ListingContact.service_id), func.max(ListingContact.created_at))
+        .filter(
+            ListingContact.user_id == user_id,
+            ListingContact.event_id == event_id,
+            ListingContact.kind.in_(("reveal", "tap")),
+        )
+        .group_by(ListingContact.vendor_id)
+        .all()
+    )
+    for vendor_id, service_id, last_at in contacted:
+        found = (
+            db.query(Vendor, User).join(User, User.user_id == Vendor.user_id)
+            .filter(Vendor.vendor_id == vendor_id, directory.visible()).first()
+        )
+        if found is None:
+            continue
+        vendor, vendor_user = found
+        service = db.query(Service).filter(Service.service_id == service_id).first() if service_id else None
+        add(_row(
+            vendor, vendor_user, service, None, category=_listing_category(vendor, service),
+            stage="inquiry", source="contacted", label="Contacted", contacted_at=utc_iso(last_at),
+            booking_id=None, lead_id=None, conversation_id=None, plan_booking_id=None, bundle_id=None,
+            contract_status=None,
+            signed_at=None, currency="usd", payment_schedule=None, payment_methods=None,
+            next_action=_action("contact", vendor_id=vendor.vendor_id),
+        ), 2)
+
+    committed = 0
+    outside = (
+        db.query(OutsideBooking, Vendor, User)
+        .outerjoin(Vendor, Vendor.vendor_id == OutsideBooking.vendor_id)
+        .outerjoin(User, User.user_id == Vendor.user_id)
+        .filter(OutsideBooking.event_id == event_id, OutsideBooking.user_id == user_id)
+        .all()
+    )
+    for row, vendor, vendor_user in outside:
+        committed += row.price_cents or 0
+        price = {"amount_cents": row.price_cents, "rate_cents": None, "unit": None,
+                 "source": "outside", "low": None, "high": None}
+        extra = dict(
+            stage="booked", source="outside", outside_booking_id=row.outside_booking_id, note=row.note,
+            booking_id=None, lead_id=None, conversation_id=None, plan_booking_id=None, bundle_id=None,
+            contract_status=None,
+            signed_at=None, currency="usd", payment_schedule=None, payment_methods=None,
+            next_action=None,
+        )
+        if vendor is not None:
+            item = _row(vendor, vendor_user, None, row.price_cents, category=row.service_key, **extra)
+            item["price"] = price
+        else:
+            item = {
+                "id": f"outside-{row.outside_booking_id}:{row.service_key}",
+                "vendor_id": None,
+                "vendor_name": row.vendor_name,
+                "listing_type": "outside",
+                "category": row.service_key,
+                "service_id": None,
+                "service_name": None,
+                "price": price,
+                **extra,
+            }
+        add(item, 5)
+    return committed
 
 
 def list_event_vendors(*, event_id: str, user_id: str, db: Session) -> dict:
@@ -200,9 +282,14 @@ def list_event_vendors(*, event_id: str, user_id: str, db: Session) -> dict:
             stage, priority = "negotiation", 3
         else:
             stage, priority = "inquiry", 1 if is_pick else 2
-        action = _action("send_inquiry", booking_id=booking.booking_id) if is_pick else _contract_action(
-            booking, state, now, db,
-        )
+        if is_pick and directory.is_directory(vendor):
+            # A directory listing takes no inquiry: the client contacts them
+            # directly (DECISIONS #77).
+            action = _action("contact", vendor_id=vendor.vendor_id)
+        elif is_pick:
+            action = _action("send_inquiry", booking_id=booking.booking_id)
+        else:
+            action = _contract_action(booking, state, now, db)
         add(_row(
             vendor, vendor_user, service, total,
             stage=stage, source="plan_pick" if is_pick else "booking",
@@ -240,6 +327,8 @@ def list_event_vendors(*, event_id: str, user_id: str, db: Session) -> dict:
             currency="usd", payment_schedule=None, payment_methods=None,
             next_action=next_action,
         ), 2)
+
+    committed_cents += _directory_rows(event_id, user_id, add, db)
 
     category_order = {service["key"]: index for index, service in enumerate(SERVICES)}
     items = sorted(
