@@ -13,8 +13,9 @@ from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.models import Booking, SavedPackage, SavedVendor, Service, Vendor
-from app.services import directory
+from app import taxonomy
+from app.db.models import Booking, SavedPackage, SavedVendor, Service, User, Vendor
+from app.services import directory, places
 from app.services.vendor_service import VendorError, apply_specialties, specialty_fields
 from app.utils import address as addr
 
@@ -63,24 +64,62 @@ def _clean(fields: dict) -> dict:
     return fields
 
 
+CHECK_PIN = "check_pin"
+NEEDS_TOWN = "needs_town"
+
+
+def _flag(vendor: Vendor, flag: str, on: bool = True) -> None:
+    flags = [f for f in (vendor.review_flags or []) if f != flag]
+    if on:
+        flags.append(flag)
+    vendor.review_flags = flags
+
+
 def _place(vendor: Vendor, fields: dict) -> None:
-    """City, state, address and pin. An explicit pin wins; else a full street
-    address is geocoded; a pin the geocoder can't find stays as it was."""
+    """City, state, address and pin (Stage 1 build, Location).
+
+    An explicit pin wins. A street address is geocoded; when the geocoder
+    misses, the pin goes to the address's ZIP center and the listing is
+    flagged "check_pin". A listing with only a town gets the town's center.
+    A listing still without a pin is flagged "needs_town"."""
+    explicit = "latitude" in fields or "longitude" in fields
     if "address" in fields:
         address = fields.pop("address")
         addr.write(vendor, address)
-        found = addr.pin(address) if address else None
-        if found:
-            vendor.latitude, vendor.longitude = found
+        if address:
+            vendor.address_city, vendor.address_state = address["city"], address["state"]
+            if not explicit:
+                found = addr.pin(address)
+                if found:
+                    vendor.latitude, vendor.longitude = found
+                    _flag(vendor, CHECK_PIN, False)
+                else:
+                    found = places.zip_center(address.get("zip"))
+                    if found:
+                        vendor.latitude, vendor.longitude = found
+                        _flag(vendor, CHECK_PIN)
     if "city" in fields:
         vendor.address_city = (fields.pop("city") or "").strip() or None
     if "state" in fields:
         vendor.address_state = (fields.pop("state") or "").strip().upper() or None
-    if "latitude" in fields or "longitude" in fields:
+    if explicit:
         lat, lng = fields.pop("latitude", vendor.latitude), fields.pop("longitude", vendor.longitude)
         if (lat is None) != (lng is None):
             raise ListingError(400, "Give both latitude and longitude, or neither")
         vendor.latitude, vendor.longitude = lat, lng
+        # An admin who sets the pin has checked it.
+        _flag(vendor, CHECK_PIN, False)
+    if vendor.latitude is None:
+        found = places.town_center(vendor.address_city, vendor.address_state)
+        if found:
+            vendor.latitude, vendor.longitude = found
+            # A street address that fell back to its town wants a look.
+            _flag(vendor, CHECK_PIN, addr.read(vendor) is not None)
+    _flag(vendor, NEEDS_TOWN, vendor.latitude is None)
+
+
+def has_pin(vendor: Vendor) -> bool:
+    return vendor.latitude is not None and vendor.longitude is not None
 
 
 def _apply(vendor: Vendor, fields: dict) -> None:
@@ -93,6 +132,8 @@ def _apply(vendor: Vendor, fields: dict) -> None:
             raise ListingError(e.status_code, e.detail)
     if "hidden" in fields:
         hidden = fields.pop("hidden")
+        if hidden is False and not has_pin(vendor):
+            raise ListingError(409, "This listing has no pin yet. Pick its town before clients can see it.")
         if hidden is not None:
             vendor.hidden_at = (vendor.hidden_at or _now()) if hidden else None
     for key in _PLAIN:
@@ -137,6 +178,7 @@ def listing_dict(vendor: Vendor, db: Session, *, with_packages: bool = False) ->
         "admin_notes": vendor.admin_notes,
         "info_checked_on": vendor.info_checked_on,
         "sources": vendor.sources or [],
+        "review_flags": vendor.review_flags or [],
         "package_count": len([p for p in packages if p.status != "archived"]),
     }
     if with_packages:
@@ -211,3 +253,217 @@ def delete_listing(*, vendor_id: str, db: Session) -> None:
     vendor.tags = []
     db.delete(vendor)
     db.commit()
+
+
+# ── Approve ──────────────────────────────────────────────────────────
+
+
+def approve_listing(*, vendor_id: str, db: Session) -> dict:
+    """Show a reviewed draft to clients. Refused while it has no pin: search
+    and suggestions couldn't place it."""
+    vendor = _get(vendor_id, db)
+    if not has_pin(vendor):
+        raise ListingError(409, "This listing has no pin yet. Pick its town before approving it.")
+    if not db.query(Service.service_id).filter(
+        Service.vendor_id == vendor.vendor_id, Service.status == "active",
+    ).first():
+        raise ListingError(409, "This listing has no packages. Add one before approving it.")
+    vendor.hidden_at = None
+    # Reviewing is what the flags asked for.
+    vendor.review_flags = []
+    db.commit()
+    db.refresh(vendor)
+    return listing_dict(vendor, db, with_packages=True)
+
+
+# ── Import ───────────────────────────────────────────────────────────
+
+
+def _domain(url: str | None) -> str | None:
+    if not url:
+        return None
+    d = re.sub(r"^[a-z]+://", "", url.strip().lower())
+    d = d.split("/")[0].split("?")[0]
+    return d[4:] if d.startswith("www.") else d or None
+
+
+def _digits(phone: str | None) -> str | None:
+    d = re.sub(r"\D", "", phone or "")
+    return d[-10:] if len(d) >= 10 else None
+
+
+def _name_city(name: str | None, city: str | None) -> str | None:
+    if not name or not city:
+        return None
+    return re.sub(r"[^a-z0-9]", "", name.lower()) + "|" + city.strip().lower()
+
+
+class _Seen:
+    """Every vendor's website, phone, name and town, to flag duplicates."""
+
+    def __init__(self, db: Session):
+        self.websites: dict[str, str] = {}
+        self.phones: dict[str, str] = {}
+        self.names: dict[str, str] = {}
+        self.instagram: set[str] = set()
+        rows = (
+            db.query(Vendor, User.phone)
+            .join(User, Vendor.user_id == User.user_id)
+            .all()
+        )
+        for vendor, user_phone in rows:
+            self.add(vendor, user_phone=None if directory.is_directory(vendor) else user_phone)
+
+    def add(self, vendor: Vendor, *, user_phone: str | None = None) -> None:
+        vid = vendor.vendor_id
+        if (d := _domain(vendor.website_url)):
+            self.websites.setdefault(d, vid)
+        for p in (vendor.public_phone, user_phone):
+            if (d := _digits(p)):
+                self.phones.setdefault(d, vid)
+        if (k := _name_city(vendor.business_name, vendor.address_city)):
+            self.names.setdefault(k, vid)
+        if vendor.instagram_username:
+            self.instagram.add(vendor.instagram_username.lower())
+
+    def match(self, entry: dict) -> str | None:
+        for found in (
+            self.websites.get(_domain(entry.get("website_url")) or ""),
+            self.phones.get(_digits(entry.get("public_phone")) or ""),
+            self.names.get(_name_city(entry.get("business_name"), entry.get("city")) or ""),
+        ):
+            if found:
+                return found
+        return None
+
+
+def _package(vendor: Vendor, pkg: dict, *, metro: str | None, checked_on: str | None, db: Session) -> None:
+    """One imported package. A published price is kept with its date; any
+    other takes the metro's typical range, or is on request."""
+    from app.services import typical_prices as tp
+    from app.services.service_service import ServiceError, create_service
+
+    key = pkg.get("service_key")
+    if not key or not taxonomy.is_service(key):
+        raise ListingError(400, f"Unknown service '{key}'")
+    published = pkg.get("price") is not None and (pkg.get("price_source") or tp.PUBLISHED) == tp.PUBLISHED
+    # A venue package is the building, so it carries the listing's place;
+    # other packages travel and carry none.
+    is_venue = taxonomy.legacy_pair(key)[0] == "venue"
+    pin = (vendor.latitude, vendor.longitude) if is_venue else (None, None)
+    location = None
+    if is_venue:
+        location = addr.one_line(addr.read(vendor)) if addr.read(vendor) else (
+            ", ".join(p for p in (vendor.address_city, vendor.address_state) if p) or None
+        )
+    try:
+        made = create_service(
+            user_id=vendor.user_id,
+            vendor_id=vendor.vendor_id,
+            name=(pkg.get("name") or taxonomy.label(key) or "Package").strip()[:255],
+            price=float(pkg["price"]) if published else 0.0,
+            price_unit=pkg.get("price_unit") if published else None,
+            duration_minutes=None,
+            experience=None,
+            media=None,
+            description=pkg.get("description"),
+            inclusions=pkg.get("inclusions") or None,
+            included_hours=pkg.get("included_hours"),
+            service_key=key,
+            location=location,
+            venue_latitude=pin[0],
+            venue_longitude=pin[1],
+            db=db,
+        )
+    except ServiceError as e:
+        raise ListingError(e.status_code, e.detail)
+    service = db.query(Service).filter(Service.service_id == made["service_id"]).one()
+    if published:
+        service.price_source = tp.PUBLISHED
+        service.price_checked_on = pkg.get("checked_on") or checked_on
+    else:
+        tp.apply(service, tp.find(metro, key, db))
+    db.commit()
+
+
+def import_batch(*, batch: dict, db: Session) -> dict:
+    """Create each researched vendor as a hidden draft with its packages.
+
+    ``batch``: {metro, checked_on, vendors: [{business_name, services, bio,
+    city, state, address, latitude, longitude, travel_radius_miles,
+    public_phone, public_email, website_url, instagram_username, sources,
+    flags, packages: [{name, service_key, price, price_unit, price_source,
+    checked_on, description, inclusions}]}]}.
+
+    A vendor with neither phone nor email is skipped, as is one already
+    listed (same name and the same website or phone). A likely duplicate of
+    another vendor is created but flagged. Each vendor commits on its own,
+    so one bad entry doesn't lose the batch.
+    """
+    metro = (batch.get("metro") or "").strip().lower() or None
+    checked_on = batch.get("checked_on")
+    seen = _Seen(db)
+    created: list[dict] = []
+    skipped: list[dict] = []
+    for entry in batch.get("vendors") or []:
+        name = (entry.get("business_name") or "").strip()
+        if not name:
+            skipped.append({"business_name": None, "reason": "No business name"})
+            continue
+        if not (entry.get("public_phone") or entry.get("public_email")):
+            skipped.append({"business_name": name, "reason": "No phone or email"})
+            continue
+        twin_id = seen.match(entry)
+        twin = db.query(Vendor).filter(Vendor.vendor_id == twin_id).first() if twin_id else None
+        if twin is not None and directory.is_directory(twin) and (twin.business_name or "").strip().lower() == name.lower():
+            skipped.append({"business_name": name, "reason": "Already listed", "vendor_id": twin.vendor_id})
+            continue
+        fields = {k: entry.get(k) for k in (
+            "business_name", "bio", "services", "city", "state", "address", "latitude", "longitude",
+            "travel_radius_miles", "public_phone", "public_email", "website_url", "instagram_username",
+            "admin_notes", "sources",
+        ) if entry.get(k) is not None}
+        fields["metro"] = metro
+        fields["info_checked_on"] = entry.get("info_checked_on") or checked_on
+        fields.setdefault("travel_radius_miles", 30)
+        flags = [str(f) for f in (entry.get("flags") or [])]
+        handle = (fields.get("instagram_username") or "").strip().lstrip("@").lower()
+        if handle and handle in seen.instagram:
+            # The handle is unique across vendors; keep it in the notes.
+            fields.pop("instagram_username")
+            fields["admin_notes"] = ((fields.get("admin_notes") or "") + f"\nInstagram @{handle} is on another vendor.").strip()
+            flags.append("instagram_taken")
+        if twin_id:
+            flags.append(f"possible_duplicate:{twin_id}")
+        made = None
+        try:
+            made = create_listing(fields=fields, db=db)
+            vendor = db.query(Vendor).filter(Vendor.vendor_id == made["vendor_id"]).one()
+            vendor.review_flags = [*(vendor.review_flags or []), *flags]
+            db.commit()
+            packages = entry.get("packages") or [
+                {"service_key": key} for key in (vendor.specialties or [])
+            ]
+            for pkg in packages:
+                _package(vendor, pkg, metro=metro, checked_on=checked_on, db=db)
+        except ListingError as e:
+            db.rollback()
+            if made is not None:
+                # Half an entry is worse than none: take the draft back out.
+                delete_listing(vendor_id=made["vendor_id"], db=db)
+            skipped.append({"business_name": name, "reason": e.detail})
+            continue
+        db.refresh(vendor)
+        seen.add(vendor)
+        created.append({
+            "vendor_id": vendor.vendor_id,
+            "business_name": vendor.business_name,
+            "review_flags": vendor.review_flags or [],
+            "has_pin": has_pin(vendor),
+            "packages": db.query(Service).filter(Service.vendor_id == vendor.vendor_id).count(),
+        })
+    return {
+        "created": created,
+        "flagged": [c for c in created if c["review_flags"]],
+        "skipped": skipped,
+    }

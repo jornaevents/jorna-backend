@@ -1729,3 +1729,18 @@ Inquiries, enquiries, bookings, negotiations and sending a plan are refused with
 A plan may still hold a listing's package as a pick. `hidden_at` keeps drafts out of every
 client list (`directory.visible`, and `service_service.listed`). Business name is required.
 Admin notes, checked date and per-fact `sources` are admins-only.
+
+**Import, pins and typical prices (0107).** Listings come from web research as a batch file
+(`POST /admin/listings/import`), never typed in. Each vendor becomes a hidden draft; approving
+(`/approve`, or unhiding) is refused without a pin. Pins: an explicit pin, else the Census
+geocoder for a street address, else that address's ZIP center flagged `check_pin`, else the
+town's center; with none, `needs_town`. Town and ZIP centers come from the Census Gazetteer
+files, kept as `app/assets/geo/*.tsv.gz` and loaded in memory (`services/places.py`), not a
+table: 80,000 fixed rows nobody edits needed no migration against production, and tests get
+them for free. NJ townships (Edison, Woodbridge) are county subdivisions, so those are merged in.
+Prices: the pilot found only 5 of 25 vendors publish one, so a package's `price_source` is
+`published` (with `price_checked_on`), `typical` (the admin-set range for its service and metro
+in `typical_prices`; `price` stores the middle, `price_low/high` the range, and a range change
+reprices them) or `on_request` (no range: `price` 0, left out of search price filters, Suggest
+vendors' budget and the bundle builder). Member packages are `vendor`. Duplicates are flagged
+by website, phone or name and town; the same name on the same site or phone is skipped.
