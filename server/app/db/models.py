@@ -1563,3 +1563,52 @@ class TypicalPrice(Base):
     high = Column(Float, nullable=False)
     note = Column(Text, nullable=True)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ListingContact(Base):
+    """One view, contact reveal or tap on a vendor (0108, DECISIONS #77).
+
+    What Jorna shows a vendor before asking them to join: how many clients
+    looked them up and reached out. Views are kept for member vendors too.
+    Admins see totals only, never which client did what."""
+
+    __tablename__ = "listing_contacts"
+    __table_args__ = (
+        Index("ix_listing_contacts_vendor_kind_created", "vendor_id", "kind", "created_at"),
+        CheckConstraint("kind IN ('view', 'reveal', 'tap')", name="ck_listing_contacts_kind"),
+    )
+
+    contact_id = Column(String(36), primary_key=True, default=uuid_str)
+    vendor_id = Column(String(36), ForeignKey("vendors.vendor_id", ondelete="CASCADE"), nullable=False)
+    service_id = Column(String(36), nullable=True)
+    # Null when signed out; cleared when the account is deleted.
+    user_id = Column(String(36), ForeignKey("users.user_id", ondelete="SET NULL"), nullable=True, index=True)
+    event_id = Column(String(36), nullable=True)
+    # A random id the browser keeps, to count a signed-out visitor's views once.
+    visitor_id = Column(String(64), nullable=True)
+    kind = Column(String(10), nullable=False)
+    # Taps: call, text, email, website or instagram.
+    method = Column(String(20), nullable=True)
+    # vendor_page, package_page, card, suggestions or event_board.
+    surface = Column(String(20), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class ListingOwnerRequest(Base):
+    """"Is this your business?" (0108, DECISIONS #77): an owner asks to claim
+    or remove a directory listing. Claiming itself is stage 2."""
+
+    __tablename__ = "listing_owner_requests"
+    __table_args__ = (
+        CheckConstraint("action IN ('claim', 'remove')", name="ck_listing_owner_requests_action"),
+    )
+
+    request_id = Column(String(36), primary_key=True, default=uuid_str)
+    vendor_id = Column(String(36), ForeignKey("vendors.vendor_id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(120), nullable=False)
+    email = Column(String(255), nullable=False)
+    phone = Column(String(50), nullable=True)
+    action = Column(String(10), nullable=False)
+    message = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    handled_at = Column(DateTime, nullable=True)

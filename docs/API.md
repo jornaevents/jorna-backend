@@ -826,3 +826,25 @@ Admin only (403 otherwise):
 - Packages everywhere (`/services/…`, search rows, suggestion options) carry `price_source`,
   `price_checked_on`, `price_low`, `price_high`; event board rows carry them under `price`
   (`source`, `low`, `high`). An `on_request` package has no `estimated_total` and no amount.
+- `GET /admin/listings` rows also carry `views_30d`, `contacts_30d`, `views_total`,
+  `contacts_total`, `open_owner_requests`.
+- `GET /admin/listings/{vendor_id}/stats` → `{views, contacts, clients, contacts_with_event,
+  monthly: [{month, views, contacts}], taps: {call, text, email, website, instagram},
+  by_event_type, by_event_month, by_guest_count, by_budget}`. Counts only.
+- `GET /admin/owner-requests?open=true` → `[{request_id, vendor_id, business_name, name, email,
+  phone, action, message, created_at, handled_at}]`. `PATCH /admin/owner-requests/{id}`
+  `{handled}` → the request.
+
+### Listing views and contacts (0108, DECISIONS #77)
+
+- `POST /listings/{vendor_id}/views` `{visitor_id?, service_id?, event_id?, surface?}` → `{counted}`.
+  Anyone (bearer optional), 60/min. Once per visitor or client per vendor per day; member
+  vendors too. 404 for a hidden listing.
+- `POST /vendors/{vendor_id}/contact` `{event_id?, service_id?, surface?}` → `{vendor_id, phone,
+  email, website_url, instagram_username}`. Signed in, 30/min; 409 for a member vendor. Records a
+  reveal once per client per listing per day.
+- `POST /listings/{vendor_id}/taps` `{method: call|text|email|website|instagram, visitor_id?,
+  service_id?, event_id?, surface?}` → `{recorded}`. Anyone, 60/min; directory listings only.
+- `POST /listings/{vendor_id}/owner-requests` `{name, email, phone?, action: claim|remove,
+  message?, website (honeypot)}` → 201 `{received: true}`. 3/min per address.
+- `surface` is one of `vendor_page`, `package_page`, `card`, `suggestions`, `event_board`.

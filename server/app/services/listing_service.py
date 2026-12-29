@@ -195,7 +195,10 @@ def list_listings(*, db: Session) -> list[dict]:
         .order_by(Vendor.business_name)
         .all()
     )
-    return [listing_dict(v, db) for v in rows]
+    from app.services.listing_contacts import totals
+
+    counts = totals([v.vendor_id for v in rows], db)
+    return [{**listing_dict(v, db), **counts[v.vendor_id]} for v in rows]
 
 
 def get_listing(*, vendor_id: str, db: Session) -> dict:
@@ -250,6 +253,9 @@ def delete_listing(*, vendor_id: str, db: Session) -> None:
     if service_ids:
         db.query(SavedPackage).filter(SavedPackage.service_id.in_(service_ids)).delete(synchronize_session=False)
     db.query(Service).filter(Service.vendor_id == vid).delete(synchronize_session=False)
+    from app.db.models import ListingContact, ListingOwnerRequest
+    db.query(ListingContact).filter(ListingContact.vendor_id == vid).delete(synchronize_session=False)
+    db.query(ListingOwnerRequest).filter(ListingOwnerRequest.vendor_id == vid).delete(synchronize_session=False)
     vendor.tags = []
     db.delete(vendor)
     db.commit()

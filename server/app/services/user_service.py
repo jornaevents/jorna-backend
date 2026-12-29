@@ -337,7 +337,14 @@ def delete_user(*, user_id: str, db: Session) -> None:
         ).delete(synchronize_session=False)
         db.flush()
 
+        # Listing views and contacts stay as anonymous counts (DECISIONS #77).
+        from app.db.models import ListingContact, ListingOwnerRequest
+        db.query(ListingContact).filter(ListingContact.user_id == user_id).update(
+            {ListingContact.user_id: None}, synchronize_session=False,
+        )
         if vendor_id:
+            db.query(ListingContact).filter(ListingContact.vendor_id == vendor_id).delete(synchronize_session=False)
+            db.query(ListingOwnerRequest).filter(ListingOwnerRequest.vendor_id == vendor_id).delete(synchronize_session=False)
             db.execute(
                 sql_delete(VendorAvailability).where(VendorAvailability.vendor_id == vendor_id)
             )

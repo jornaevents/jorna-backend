@@ -713,6 +713,8 @@ def delete_vendor(*, user_id: str, db: Session) -> None:
     if not vendor:
         raise VendorError(404, "Vendor profile not found for this user")
     vendor_id = vendor.vendor_id
+    from app.db.models import ListingContact
+    db.query(ListingContact).filter(ListingContact.vendor_id == vendor_id).delete(synchronize_session=False)
     db.execute(sql_delete(VendorAvailability).where(VendorAvailability.vendor_id == vendor_id))
     for service in db.query(Service).filter(Service.vendor_id == vendor_id).all():
         for url in list(service.media or []):

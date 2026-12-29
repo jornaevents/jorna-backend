@@ -10,6 +10,7 @@ from app.db.database import get_db
 from app.db.models import User
 from app.dependencies import get_current_admin
 from app.routers.services import CreateServiceRequest, UpdateServiceRequest, create_kwargs
+from app.services import listing_contacts as lc
 from app.services import typical_prices as tp
 from app.services.listing_service import (
     ListingError,
@@ -280,4 +281,34 @@ def delete_listing_package_route(
     try:
         delete_service(user_id=admin.user_id, service_id=service_id, db=db, as_admin=True)
     except ServiceError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+
+@router.get("/listings/{vendor_id}/stats", summary="A listing's views and contacts, totals only")
+def listing_stats_route(vendor_id: str, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    try:
+        return lc.stats(vendor_id=vendor_id, db=db)
+    except lc.ContactError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+
+@router.get("/owner-requests", summary="Is this your business? requests")
+def owner_requests_route(
+    open: bool = True, db: Session = Depends(get_db), admin: User = Depends(get_current_admin),
+):
+    """Open ones by default; ?open=false for all."""
+    return lc.list_owner_requests(open_only=open, db=db)
+
+
+class HandledIn(BaseModel):
+    handled: bool = True
+
+
+@router.patch("/owner-requests/{request_id}", summary="Mark an owner request handled")
+def owner_request_handled_route(
+    request_id: str, body: HandledIn, db: Session = Depends(get_db), admin: User = Depends(get_current_admin),
+):
+    try:
+        return lc.set_handled(request_id=request_id, handled=body.handled, db=db)
+    except lc.ContactError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)

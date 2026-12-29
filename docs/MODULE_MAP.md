@@ -58,6 +58,7 @@ custom URL scheme can't be directly.
 | `email_verification.py` | `/auth/email` | `email_verification_service.py` | An account proves its email with a 6-digit code; Google sign-ins count as proved — see DECISIONS #44 |
 | (PDF routes in `contracts.py`, `guest_bookings.py`, `contract_documents.py`) | — | `pdf_service.py` | Contracts and attached documents as PDF downloads, from the signed snapshot once signed — see DECISIONS #22 |
 | `admin_listings.py` | `/admin` | `listing_service.py`, `directory.py` | Directory listings: admins create, edit, hide and delete vendors Jorna lists before they join, and their packages; `directory.py` holds the house account, the vendor's own pin, the hidden-listing filter and the 409 guard; `listing_service.import_batch` imports researched batches, `places.py` gives town and ZIP centers from the Census Gazetteer (`app/assets/geo`, rebuilt by `scripts/build_places.py`), `typical_prices.py` the per-metro price ranges — see DECISIONS #77 |
+| `listings.py` | — | `listing_contacts.py` | Views, contact reveals and taps on vendors, and "Is this your business?" requests; admin totals and stats — see DECISIONS #77 |
 | (no routes) | — | `pricing.py` | The one pricer: what a package costs for one function (rate × guests / hours / days / performers, a per-hour package's included hours as a base with extra hours at its overtime rate). Booking totals, checkout, search estimates and the chatbot all price through it — see DECISIONS #69 |
 
 `auth_service.py` backs the `/auth/*` routes defined directly in `main.py`

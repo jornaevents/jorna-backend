@@ -1744,3 +1744,14 @@ in `typical_prices`; `price` stores the middle, `price_low/high` the range, and 
 reprices them) or `on_request` (no range: `price` 0, left out of search price filters, Suggest
 vendors' budget and the bundle builder). Member packages are `vendor`. Duplicates are flagged
 by website, phone or name and town; the same name on the same site or phone is skipped.
+
+**Contact tracking (0108).** `listing_contacts` records views, reveals and taps
+(`services/listing_contacts.py`). A view counts once per visitor id (or signed-in client) per
+vendor per UTC day, for member vendors too, so their dashboards can use it later; the vendor's
+own visits don't count. A reveal (`POST /vendors/{id}/contact`, signed in, directory listings
+only) is the only way out for `public_phone`/`public_email`, and counts once per client per
+listing per day. "Contacts" in every total are reveals plus website and Instagram taps: a call,
+text or email tap follows a reveal already counted. An event id is kept only if it is the
+caller's own. Admin stats are counts only. Deleting an account clears its `user_id` and keeps
+the counts; deleting a listing or vendor removes its rows. "Is this your business?" requests
+(`listing_owner_requests`) take a honeypot and a per-address limit like the inquiry form.
