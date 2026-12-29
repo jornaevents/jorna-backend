@@ -26,6 +26,8 @@ def test_a_client_saves_lists_and_removes_packages():
     assert sorted(i["name"] for i in items) == ["Buffet", "Plated dinner"]
     d = next(i for i in items if i["name"] == "Plated dinner")
     assert d["price"] == 38 and d["price_unit"] == "person"
+    # A member's own price; Compare labels only directory prices (DECISIONS #77).
+    assert d["price_source"] == "vendor" and d["listing_type"] == "member"
     assert d["inclusions"] == ["Servers", "Linens"] and d["add_ons"] == ["Chai bar"]
     assert d["vendor_id"] == v["vendor_id"] and d["vendor_name"] and d["available"] is True
 

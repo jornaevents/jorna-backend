@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db.models import SavedPackage, Service, User, Vendor
 from app.dependencies import get_current_user
+from app.services import directory
 from app.services.names import vendor_display_name
 from app.services.vendor_service import _service_cover_url
 
@@ -30,6 +31,13 @@ def _summary(service: Service, vendor: Vendor, user: User | None, saved_at: date
         "photo_url": _service_cover_url(service.media) or (user.pfp_url if user else None),
         "price": service.price,
         "price_unit": service.price_unit,
+        # Where a directory listing's price came from (DECISIONS #77):
+        # Compare labels it rather than showing a typical price as theirs.
+        "price_source": service.price_source or "vendor",
+        "price_checked_on": service.price_checked_on,
+        "price_low": service.price_low,
+        "price_high": service.price_high,
+        **directory.listing_fields(vendor),
         "included_hours": service.included_hours,
         "inclusions": service.inclusions or [],
         "add_ons": [a.get("name") for a in (service.add_ons or []) if isinstance(a, dict) and a.get("name")],
