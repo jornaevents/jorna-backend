@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import math
 import sys
 from pathlib import Path
 
@@ -51,22 +52,43 @@ def rows(path: str):
             yield dict(zip(header, (c.strip() for c in r)))
 
 
+# A township and the borough or CDP of the same name inside it (Princeton,
+# Freehold) are one town; further apart than this they are two (NJ's two
+# Monroe Townships, its five Washington Townships).
+SAME_TOWN_KM = 15
+
+
+def km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    dlat = math.radians(b[0] - a[0])
+    dlng = math.radians(b[1] - a[1]) * math.cos(math.radians((a[0] + b[0]) / 2))
+    return 6371 * math.hypot(dlat, dlng)
+
+
 def main(place_path: str, cousub_path: str, zcta_path: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    towns: dict[tuple[str, str], tuple[str, str]] = {}
+    # Every town of a name is kept; services/places.py picks among them.
+    towns: dict[tuple[str, str], list[tuple[float, float]]] = {}
+
+    def add(r: dict) -> None:
+        point = (float(r["INTPTLAT"]), float(r["INTPTLONG"]))
+        found = towns.setdefault((r["USPS"], town_name(r["NAME"])), [])
+        if all(km(point, other) > SAME_TOWN_KM for other in found):
+            found.append(point)
+
     for r in rows(place_path):
-        towns.setdefault((r["USPS"], town_name(r["NAME"])), (r["INTPTLAT"], r["INTPTLONG"]))
+        add(r)
     for r in rows(cousub_path):
-        if any(s in r["NAME"] for s in SKIP_COUSUB):
-            continue
-        towns.setdefault((r["USPS"], town_name(r["NAME"])), (r["INTPTLAT"], r["INTPTLONG"]))
+        if not any(s in r["NAME"] for s in SKIP_COUSUB):
+            add(r)
     with gzip.open(OUT / "places.tsv.gz", "wt", encoding="utf-8") as f:
-        for (state, name), (lat, lng) in sorted(towns.items()):
-            f.write(f"{state}\t{name}\t{float(lat):.5f}\t{float(lng):.5f}\n")
+        for (state, name), points in sorted(towns.items()):
+            for lat, lng in points:
+                f.write(f"{state}\t{name}\t{lat:.5f}\t{lng:.5f}\n")
     with gzip.open(OUT / "zips.tsv.gz", "wt", encoding="utf-8") as f:
         for r in rows(zcta_path):
             f.write(f"{r['GEOID']}\t{float(r['INTPTLAT']):.5f}\t{float(r['INTPTLONG']):.5f}\n")
-    print(f"{len(towns)} towns")
+    shared = sum(1 for points in towns.values() if len(points) > 1)
+    print(f"{len(towns)} town names, {shared} shared by towns far apart")
 
 
 if __name__ == "__main__":
