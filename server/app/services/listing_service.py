@@ -110,11 +110,16 @@ def _place(vendor: Vendor, fields: dict) -> None:
         # An admin who sets the pin has checked it.
         _flag(vendor, CHECK_PIN, False)
     if vendor.latitude is None:
-        found = places.town_center(vendor.address_city, vendor.address_state)
+        # _place runs before the generic fields, so a new listing's metro is
+        # still only in fields.
+        metro = fields.get("metro") or vendor.metro
+        found = places.town_center(vendor.address_city, vendor.address_state, metro)
         if found:
             vendor.latitude, vendor.longitude = found
-            # A street address that fell back to its town wants a look.
-            _flag(vendor, CHECK_PIN, addr.read(vendor) is not None)
+            # A street address that fell back to its town wants a look, and
+            # so does a town whose name more than one town shares.
+            shared = len(places.town_centers(vendor.address_city, vendor.address_state)) > 1
+            _flag(vendor, CHECK_PIN, shared or addr.read(vendor) is not None)
     _flag(vendor, NEEDS_TOWN, vendor.latitude is None)
 
 

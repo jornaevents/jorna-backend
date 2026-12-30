@@ -6,7 +6,9 @@ files, kept in app/assets/geo and rebuilt by scripts/build_places.py:
 
 - places.tsv.gz: state, town name (lower case, without "township", "city"…),
   latitude, longitude. Cities, boroughs and CDPs, plus the townships that
-  are towns in their own right (Edison NJ).
+  are towns in their own right (Edison NJ). A name can have several rows:
+  New Jersey has two Monroe Townships 80 km apart. The one nearest the
+  listing's metro wins, and the listing is flagged for a check.
 - zips.tsv.gz: ZIP (ZCTA), latitude, longitude.
 
 Loaded on first use and kept in memory (about 80,000 short rows).
@@ -14,6 +16,7 @@ Loaded on first use and kept in memory (about 80,000 short rows).
 from __future__ import annotations
 
 import gzip
+import math
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -35,14 +38,28 @@ def _town_keys(name: str) -> list[str]:
     return keys
 
 
+# Where each launch metro sits, to choose between same-named towns. Central
+# New Jersey (Edison) and the middle of the Bay (Fremont).
+METRO_CENTERS: dict[str, tuple[float, float]] = {
+    "nj": (40.52, -74.41),
+    "bay_area": (37.55, -122.0),
+}
+
+
 @lru_cache(maxsize=1)
-def _towns() -> dict[tuple[str, str], tuple[float, float]]:
-    out: dict[tuple[str, str], tuple[float, float]] = {}
+def _towns() -> dict[tuple[str, str], list[tuple[float, float]]]:
+    out: dict[tuple[str, str], list[tuple[float, float]]] = {}
     with gzip.open(_DIR / "places.tsv.gz", "rt", encoding="utf-8") as f:
         for line in f:
             state, name, lat, lng = line.rstrip("\n").split("\t")
-            out[(state, name)] = (float(lat), float(lng))
+            out.setdefault((state, name), []).append((float(lat), float(lng)))
     return out
+
+
+def _km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    dlat = math.radians(b[0] - a[0])
+    dlng = math.radians(b[1] - a[1]) * math.cos(math.radians((a[0] + b[0]) / 2))
+    return 6371 * math.hypot(dlat, dlng)
 
 
 @lru_cache(maxsize=1)
@@ -55,19 +72,33 @@ def _zips() -> dict[str, tuple[float, float]]:
     return out
 
 
-def town_center(city: str | None, state: str | None) -> tuple[float, float] | None:
-    """The town's center, or None if the Gazetteer doesn't know it."""
+def town_centers(city: str | None, state: str | None) -> list[tuple[float, float]]:
+    """Every town of that name in the state; empty if the Gazetteer has none."""
     if not city or not state:
-        return None
+        return []
     state = state.strip().upper()
     towns = _towns()
     for key in _town_keys(city):
         found = towns.get((state, key))
         if found is None and key.startswith("st. "):
             found = towns.get((state, "saint " + key[4:]))
-        if found is not None:
+        if found:
             return found
-    return None
+    return []
+
+
+def town_center(
+    city: str | None, state: str | None, metro: str | None = None,
+) -> tuple[float, float] | None:
+    """The town's center, or None if the Gazetteer doesn't know it. Of
+    same-named towns, the one nearest the metro (else the first listed)."""
+    found = town_centers(city, state)
+    if not found:
+        return None
+    near = METRO_CENTERS.get((metro or "").strip().lower())
+    if near is None:
+        return found[0]
+    return min(found, key=lambda point: _km(point, near))
 
 
 def zip_center(zip_code: str | None) -> tuple[float, float] | None:

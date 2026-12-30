@@ -195,6 +195,30 @@ def test_import_and_typical_prices_are_admin_only():
 # ── Approve ──────────────────────────────────────────────────────────
 
 
+def test_same_named_towns_pick_the_one_near_the_metro():
+    # New Jersey has two Monroe Townships: Middlesex County (near Edison)
+    # and Gloucester County, about 80 km south.
+    both = places.town_centers("Monroe Township", "NJ")
+    assert len(both) == 2
+    middlesex = places.town_center("Monroe Township", "NJ", "nj")
+    assert abs(middlesex[0] - 40.32) < 0.05 and abs(middlesex[1] - -74.43) < 0.05
+    # Without a metro it's still some Monroe, but no guarantee which.
+    assert places.town_center("Monroe", "NJ") in both
+    # A township and the borough inside it are one town, not two.
+    assert len(places.town_centers("Princeton", "NJ")) == 1
+
+
+def test_import_flags_a_town_whose_name_is_shared(geocoder):
+    tag = _tag()
+    headers = _admin()
+    created = _import({"metro": "nj", "vendors": [
+        _vendor(tag, "Monroe DJ", city="Monroe Township", state="NJ"),
+    ]}, headers)["created"][0]
+    row = _vendor_row(created["vendor_id"])
+    assert (row.latitude, row.longitude) == places.town_center("Monroe", "NJ", "nj")
+    assert "check_pin" in created["review_flags"]
+
+
 def test_approve_is_refused_without_a_pin_until_a_town_is_picked(geocoder):
     tag = _tag()
     headers = _admin()
