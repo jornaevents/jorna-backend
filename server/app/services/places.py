@@ -46,6 +46,13 @@ METRO_CENTERS: dict[str, tuple[float, float]] = {
 }
 
 
+# Towns whose Gazetteer point is not where the town is. San Francisco's
+# takes in the Farallon Islands and lands about 50 km offshore.
+_CORRECTED: dict[tuple[str, str], tuple[float, float]] = {
+    ("CA", "san francisco"): (37.7749, -122.4194),
+}
+
+
 @lru_cache(maxsize=1)
 def _towns() -> dict[tuple[str, str], list[tuple[float, float]]]:
     out: dict[tuple[str, str], list[tuple[float, float]]] = {}
@@ -53,6 +60,8 @@ def _towns() -> dict[tuple[str, str], list[tuple[float, float]]]:
         for line in f:
             state, name, lat, lng = line.rstrip("\n").split("\t")
             out.setdefault((state, name), []).append((float(lat), float(lng)))
+    for town, point in _CORRECTED.items():
+        out[town] = [point]
     return out
 
 

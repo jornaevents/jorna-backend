@@ -195,6 +195,13 @@ def test_import_and_typical_prices_are_admin_only():
 # ── Approve ──────────────────────────────────────────────────────────
 
 
+def test_san_francisco_is_pinned_in_the_city_not_offshore():
+    # The Gazetteer's point is out by the Farallon Islands.
+    for metro in (None, "bay_area"):
+        lat, lng = places.town_center("San Francisco", "CA", metro)
+        assert abs(lat - 37.77) < 0.05 and abs(lng - -122.42) < 0.05
+
+
 def test_same_named_towns_pick_the_one_near_the_metro():
     # New Jersey has two Monroe Townships: Middlesex County (near Edison)
     # and Gloucester County, about 80 km south.
