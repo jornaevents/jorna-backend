@@ -1,0 +1,1857 @@
+{
+  "metro": "bay_area",
+  "checked_on": "2026-12-31",
+  "vendors": [
+    {
+      "business_name": "Casa Real at Ruby Hill Winery",
+      "bio": "Mediterranean-style winery venue in the Livermore Valley with private gardens, indoor and outdoor ceremony spaces and in-house dining. It appears on Bay Area Indian wedding venue lists.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.casarealevents.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "410 Vineyard Ave",
+        "city": "Pleasanton",
+        "state": "CA",
+        "zip": "94566"
+      },
+      "public_phone": "(925) 931-0200",
+      "instagram_username": "casarealevents",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.casarealevents.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.casarealevents.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.casarealevents.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.casarealevents.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Reception package (Mon–Thu, per adult)",
+          "url": "https://www.casarealevents.com/faqs/",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Reception package (Mon–Thu, per adult)",
+          "service_key": "venue",
+          "description": "Per-adult reception package for April 2027–March 2028 dates: coursed dinner and open bar. Fridays and Sundays from $148, Saturdays from $166.",
+          "price": 126,
+          "price_unit": "person",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "The Palm Event Center in the Vineyard",
+      "bio": "Vineyard wedding venue in Pleasanton with indoor and outdoor ceremony sites, in-house dining and a full bar, booked exclusively for one event at a time.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.palmeventcenter.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1184 Vineyard Ave",
+        "city": "Pleasanton",
+        "state": "CA",
+        "zip": "94566"
+      },
+      "public_phone": "(925) 426-8666",
+      "instagram_username": "palmeventcenter",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.palmeventcenter.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.palmeventcenter.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.palmeventcenter.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.palmeventcenter.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Wedding package (Fri/Sun, per person)",
+          "url": "https://thepalminthevineyard.com/faqs/",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Wedding package (Fri/Sun, per person)",
+          "service_key": "venue",
+          "description": "Per-person wedding package on Fridays and Sundays with a coursed dinner, open bar and rentals. Saturdays from $166.",
+          "price": 148,
+          "price_unit": "person",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Paradise Ballrooms",
+      "bio": "Full-service wedding and event venue in Fremont with large ballrooms, in-house catering menus, bar packages and planning support.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://paradiseballrooms.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "4100 Peralta Blvd",
+        "city": "Fremont",
+        "state": "CA",
+        "zip": "94536"
+      },
+      "public_phone": "(510) 900-6319",
+      "instagram_username": "paradise_ballrooms",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://paradiseballrooms.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://paradiseballrooms.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://paradiseballrooms.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://paradiseballrooms.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Canyon View Event Center",
+      "bio": "East Bay event center in San Ramon with indoor and outdoor seating for wedding ceremonies and receptions.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.thecanyonview.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site footer shows 2021: confirm the venue is still booking"
+      ],
+      "address": {
+        "line1": "680 Bollinger Canyon Way",
+        "city": "San Ramon",
+        "state": "CA",
+        "zip": "94582"
+      },
+      "public_phone": "(925) 968-1500",
+      "public_email": "info@thecanyonview.com",
+      "instagram_username": "thecanyonview",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.thecanyonview.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.thecanyonview.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.thecanyonview.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.thecanyonview.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.thecanyonview.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "The Club at Castlewood",
+      "bio": "Private country club in the Pleasanton hills that rents its clubhouse and grounds for weddings and celebrations.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.castlewoodcc.org/celebrations-events",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no phone on the events page"
+      ],
+      "address": {
+        "line1": "707 Country Club Cir",
+        "city": "Pleasanton",
+        "state": "CA",
+        "zip": "94566"
+      },
+      "public_email": "info@castlewoodcc.org",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.castlewoodcc.org/celebrations-events",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.castlewoodcc.org/celebrations-events",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.castlewoodcc.org/celebrations-events",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.castlewoodcc.org/celebrations-events",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Blackhawk Country Club",
+      "bio": "Danville country club in the foothills of Mt. Diablo with lakeside ceremony spaces and a ballroom for up to 300 guests.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.blackhawkcc.org/event",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "599 Blackhawk Club Dr",
+        "city": "Danville",
+        "state": "CA",
+        "zip": "94506"
+      },
+      "public_phone": "(925) 736-6500",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.blackhawkcc.org/event",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.blackhawkcc.org/event",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.blackhawkcc.org/event",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.blackhawkcc.org/event",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Sakoon Fremont",
+      "bio": "Indian restaurant in Fremont with a banquet space for 60 to 450 guests that splits into two halls of 150, plus a private dining room and wedding catering.",
+      "services": [
+        "venue",
+        "catering"
+      ],
+      "website_url": "https://sakoonrestaurant.com/fremont/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "39195 Farwell Dr",
+        "city": "Fremont",
+        "state": "CA",
+        "zip": "94538"
+      },
+      "public_phone": "(510) 744-9500",
+      "instagram_username": "sakoonrestaurant",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://sakoonrestaurant.com/fremont/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://sakoonrestaurant.com/fremont/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://sakoonrestaurant.com/fremont/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://sakoonrestaurant.com/fremont/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "India Community Center",
+      "bio": "Nonprofit community center in Milpitas that rents its auditorium and banquet halls (Malavalli Auditorium, Kamala Chari Hall, Aspen Hall) for events.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.indiacc.org/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "525 Los Coches St",
+        "city": "Milpitas",
+        "state": "CA",
+        "zip": "95035"
+      },
+      "public_phone": "(408) 934-1130",
+      "public_email": "info@indiacc.org",
+      "instagram_username": "indiacommunitycenter",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.indiacc.org/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.indiacc.org/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.indiacc.org/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.indiacc.org/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.indiacc.org/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Brownstone Gardens",
+      "bio": "Outdoor garden venue in Oakley with flexible spaces for South Asian and other cultural weddings and events.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.brownstonegardens.com/cultural-events",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "91 Brownstone Rd",
+        "city": "Oakley",
+        "state": "CA",
+        "zip": "94561"
+      },
+      "public_phone": "(925) 418-4532",
+      "public_email": "info@brownstonegardens.com",
+      "instagram_username": "brownstonegardens",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.brownstonegardens.com/cultural-events",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.brownstonegardens.com/cultural-events",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.brownstonegardens.com/cultural-events",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.brownstonegardens.com/cultural-events",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.brownstonegardens.com/cultural-events",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Hayes Mansion",
+      "bio": "Historic mansion hotel in San Jose with a dedicated Indian weddings program, ballrooms and lawns for ceremonies and receptions.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.hayesmansion.com/san-jose-weddings/indian-weddings-san-jose/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "200 Edenvale Ave",
+        "city": "San Jose",
+        "state": "CA",
+        "zip": "95136"
+      },
+      "public_phone": "(408) 226-3200",
+      "public_email": "sales@hayesmansion.com",
+      "instagram_username": "hayesmansion",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.hayesmansion.com/san-jose-weddings/indian-weddings-san-jose/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.hayesmansion.com/san-jose-weddings/indian-weddings-san-jose/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.hayesmansion.com/san-jose-weddings/indian-weddings-san-jose/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.hayesmansion.com/san-jose-weddings/indian-weddings-san-jose/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.hayesmansion.com/san-jose-weddings/indian-weddings-san-jose/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Wente Vineyards",
+      "bio": "Family-owned Livermore winery with vineyard ceremony lawns, event spaces and in-house catering for weddings.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://wentevineyards.com/plan-your-wedding/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "5050 Arroyo Rd",
+        "city": "Livermore",
+        "state": "CA",
+        "zip": "94550"
+      },
+      "public_phone": "(925) 456-2450",
+      "public_email": "events@wentevineyards.com",
+      "instagram_username": "wente",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://wentevineyards.com/plan-your-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://wentevineyards.com/plan-your-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://wentevineyards.com/plan-your-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://wentevineyards.com/plan-your-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://wentevineyards.com/plan-your-wedding/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Urban Indian Flavors",
+      "bio": "Sunnyvale caterer offering full-service Indian catering for weddings and celebrations, with vegetarian, Jain and non-vegetarian menus and live stations.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://urbanindianflavors.com/urban-catering/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1214 Apollo Way, Suite 404B",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "zip": "94085"
+      },
+      "public_phone": "(669) 315-4575",
+      "public_email": "sharma@urbanindianflavors.com",
+      "admin_notes": "Publishes tray prices ($100–$145 per medium tray), not per-person wedding prices.",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://urbanindianflavors.com/urban-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://urbanindianflavors.com/urban-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://urbanindianflavors.com/urban-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://urbanindianflavors.com/urban-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://urbanindianflavors.com/urban-catering/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Khaati Peeti",
+      "bio": "Fremont Indian restaurant offering wedding and reception catering across the Bay Area with customizable menus.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://khaatipeeti.com/wedding-catering/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site phone is (331) 803-0444, an Illinois area code: left off; confirm"
+      ],
+      "address": {
+        "line1": "81 Fremont Hub Courtyard",
+        "city": "Fremont",
+        "state": "CA",
+        "zip": "94538"
+      },
+      "public_email": "info@khaatipeeti.com",
+      "instagram_username": "khaatipeetifremont",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://khaatipeeti.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://khaatipeeti.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://khaatipeeti.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://khaatipeeti.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Wedding catering (from, per person)",
+          "url": "https://khaatipeeti.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Wedding catering (from, per person)",
+          "service_key": "catering",
+          "description": "Starting price per person; menus are customized.",
+          "price": 25,
+          "price_unit": "person",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Bombay Flavors",
+      "bio": "Fremont catering kitchen serving North Indian, Indo-Chinese and Bombay street food for weddings and parties within about 30 miles of Fremont.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://bombayflavors.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "Fremont",
+      "state": "CA",
+      "public_phone": "(510) 714-4642",
+      "public_email": "contact@bombayflavors.com",
+      "instagram_username": "bombay_flavors",
+      "travel_radius_miles": 30,
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://bombayflavors.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://bombayflavors.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://bombayflavors.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://bombayflavors.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://bombayflavors.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Bay Area Indian Catering Services",
+      "bio": "Sunnyvale caterer cooking Indian and Himalayan food, from office boxes to plated wedding banquets with live stations.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://www.bayareaindiancatering.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "155 S Murphy Ave",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "zip": "94086"
+      },
+      "public_email": "bayareaindiancatering@gmail.com",
+      "instagram_username": "bayareaindiancatering",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.bayareaindiancatering.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.bayareaindiancatering.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.bayareaindiancatering.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.bayareaindiancatering.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Full event package (per person)",
+          "url": "https://www.bayareaindiancatering.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Luxury banquet (per person)",
+          "url": "https://www.bayareaindiancatering.com/",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Full event package (per person)",
+          "service_key": "catering",
+          "description": "Appetizer, three curries, biryani, breads, rice, sides and dessert.",
+          "price": 75,
+          "price_unit": "person",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "name": "Luxury banquet (per person)",
+          "service_key": "catering",
+          "description": "Plated sit-down service with full staff for weddings and high-end events.",
+          "price": 250,
+          "price_unit": "person",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Kosta Curries",
+      "bio": "Bay Area wedding and event caterer with kitchens in Hayward and Concord, offering custom North and South Indian menus, live stations and full service.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://kostasf.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1901 Salvio St",
+        "city": "Concord",
+        "state": "CA",
+        "zip": "94520"
+      },
+      "public_phone": "(408) 368-7769",
+      "public_email": "contact@kostasf.com",
+      "instagram_username": "kostacurries",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://kostasf.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://kostasf.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://kostasf.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://kostasf.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://kostasf.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Annapoorna",
+      "bio": "Milpitas restaurant and caterer serving South Indian, North Indian and Marathi food, with vegetarian-friendly menus.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://myannapoorna.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "770 E Tasman Dr",
+        "city": "Milpitas",
+        "state": "CA",
+        "zip": "95035"
+      },
+      "public_phone": "(408) 319-7037",
+      "public_email": "order@myannapoorna.com",
+      "instagram_username": "annapoornaindiancuisine",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://myannapoorna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://myannapoorna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://myannapoorna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://myannapoorna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://myannapoorna.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Tirupathi Bhimas",
+      "bio": "Vegetarian South Indian restaurant in Milpitas and Mountain View that caters weddings and large events.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://tirupathibhimasusa.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1208 S Abel St",
+        "city": "Milpitas",
+        "state": "CA",
+        "zip": "95035"
+      },
+      "public_phone": "(408) 945-1010",
+      "public_email": "tirupathibhimasusa@gmail.com",
+      "instagram_username": "tirupathibhimas",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://tirupathibhimasusa.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://tirupathibhimasusa.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://tirupathibhimasusa.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://tirupathibhimasusa.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://tirupathibhimasusa.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Curry Up Now Catering",
+      "bio": "Halal Indian caterer in San Jose with buffets, trays and food trucks for 10 to 1,000 guests across Santa Clara, Milpitas and Sunnyvale.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://www.curryupnow.com/catering-locations/san-jose",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "San Jose",
+      "state": "CA",
+      "public_phone": "(650) 239-6625",
+      "public_email": "catering@curryupnow.com",
+      "instagram_username": "curryupnow",
+      "admin_notes": "Its $15/person price is for boxed meals, so it is not used as a wedding price.",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.curryupnow.com/catering-locations/san-jose",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.curryupnow.com/catering-locations/san-jose",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.curryupnow.com/catering-locations/san-jose",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.curryupnow.com/catering-locations/san-jose",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.curryupnow.com/catering-locations/san-jose",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Raja Sweets",
+      "bio": "Union City sweet shop and caterer serving Punjabi mithai, chaat and full-service Indian catering in the Bay Area since 1992.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://www.rajasweets.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "31853 Alvarado Blvd",
+        "city": "Union City",
+        "state": "CA",
+        "zip": "94587"
+      },
+      "public_phone": "(510) 489-9100",
+      "instagram_username": "rajasweets_",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.rajasweets.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.rajasweets.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.rajasweets.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.rajasweets.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Universal Studio Productions",
+      "bio": "Fremont photo and film studio covering Indian and South Asian weddings in the Bay Area since 2009, with livestreaming, drone and same-day edits.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://universalstudioproductions.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site phone is (805) 300-7605, a Central Coast area code: left off; confirm"
+      ],
+      "city": "Fremont",
+      "state": "CA",
+      "public_email": "universalstudioproductions.com@gmail.com",
+      "instagram_username": "universalstudioproductions",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://universalstudioproductions.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://universalstudioproductions.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://universalstudioproductions.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://universalstudioproductions.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Photography (per hour)",
+          "url": "https://universalstudioproductions.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Videography (per hour)",
+          "url": "https://universalstudioproductions.com/",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Photography (per hour)",
+          "service_key": "photography",
+          "description": "About 100 edited images per hour; 10% off for 6+ hours.",
+          "price": 200,
+          "price_unit": "hour",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "name": "Videography (per hour)",
+          "service_key": "videography",
+          "description": "Three cinema cameras, gimbal and drone; raw footage included.",
+          "price": 250,
+          "price_unit": "hour",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Mighty Portraits",
+      "bio": "Wedding photography and film studio based in Fremont, focused on multi-day Indian, South Asian and fusion weddings.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://www.mightyportraits.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "Fremont",
+      "state": "CA",
+      "public_email": "milan@mightyportraits.com",
+      "instagram_username": "mightyportraits",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.mightyportraits.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.mightyportraits.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.mightyportraits.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.mightyportraits.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Wedding Documentary",
+      "bio": "San Jose studio for Indian wedding photography and cinema, covering Hindu, Sikh, Gujarati and South Indian weddings.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://weddingdocumentary.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "San Jose",
+      "state": "CA",
+      "public_email": "info@weddingdocumentary.com",
+      "instagram_username": "weddingdocumentary",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://weddingdocumentary.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://weddingdocumentary.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://weddingdocumentary.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://weddingdocumentary.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Vivo Photography",
+      "bio": "San Jose and San Francisco wedding photographers whose featured work includes traditional Indian weddings.",
+      "services": [
+        "photography"
+      ],
+      "website_url": "https://www.vivophotography.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "San Jose",
+      "state": "CA",
+      "public_phone": "(408) 250-8927",
+      "public_email": "info@vivophotography.com",
+      "instagram_username": "vivophotographydotcom",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.vivophotography.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.vivophotography.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.vivophotography.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.vivophotography.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.vivophotography.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Palms Isles",
+      "bio": "Bay Area Indian wedding photography and videography team with multi-day coverage and cinematic films.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://palmsisles.com/location-photography/indian-wedding-photographers-bay-area/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site; toll-free phone"
+      ],
+      "public_phone": "(888) 789-6742",
+      "public_email": "info@palmsisles.com",
+      "instagram_username": "palmsisles",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://palmsisles.com/location-photography/indian-wedding-photographers-bay-area/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://palmsisles.com/location-photography/indian-wedding-photographers-bay-area/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://palmsisles.com/location-photography/indian-wedding-photographers-bay-area/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://palmsisles.com/location-photography/indian-wedding-photographers-bay-area/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Pink Blossom Studios",
+      "bio": "San Ramon photographer for Indian and South Indian weddings and engagements across the Bay Area and Napa.",
+      "services": [
+        "photography"
+      ],
+      "website_url": "https://pinkblossomstudios.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site lists a residential-looking street address: left off, town only"
+      ],
+      "city": "San Ramon",
+      "state": "CA",
+      "public_phone": "(925) 875-8280",
+      "public_email": "radhikanavelkar@gmail.com",
+      "instagram_username": "pinkblossomstudios",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://pinkblossomstudios.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://pinkblossomstudios.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://pinkblossomstudios.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://pinkblossomstudios.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://pinkblossomstudios.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Red Rose Photo & Film",
+      "bio": "Bay Area photo and film team with portfolios of Sikh, Hindu, South Indian, Muslim and fusion weddings, plus livestreaming.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://redrosephotoandfilm.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "public_phone": "(408) 823-3544",
+      "public_email": "redrosephotoandfilm@gmail.com",
+      "instagram_username": "redrosephotoandfilm",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://redrosephotoandfilm.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://redrosephotoandfilm.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://redrosephotoandfilm.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://redrosephotoandfilm.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Vision Infinie by Stavan",
+      "bio": "Fremont-based Bay Area photographer for weddings and events.",
+      "services": [
+        "photography"
+      ],
+      "website_url": "https://visioninfinie.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1031 Walnut Ave",
+        "city": "Fremont",
+        "state": "CA",
+        "zip": "94536"
+      },
+      "public_phone": "(408) 921-4713",
+      "public_email": "info@visioninfinie.com",
+      "instagram_username": "visioninfiniebystavan",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://visioninfinie.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://visioninfinie.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://visioninfinie.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://visioninfinie.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://visioninfinie.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "NorCal Entertainment",
+      "bio": "Bay Area DJ, MC and lighting team for South Asian weddings, covering baraat, mehndi, sangeet, ceremony and reception.",
+      "services": [
+        "dj",
+        "mc",
+        "lighting_av"
+      ],
+      "website_url": "https://norcalentdj.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "public_phone": "(510) 299-4993",
+      "public_email": "info@norcalentdj.com",
+      "instagram_username": "djmannny",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://norcalentdj.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://norcalentdj.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://norcalentdj.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://norcalentdj.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "California Disc Jockey",
+      "bio": "Burlingame DJ company with Indian DJs for Bollywood, Bhangra and Punjabi sangeet, baraat and mehndi events around the Bay Area.",
+      "services": [
+        "dj"
+      ],
+      "website_url": "https://californiadiscjockey.com/bilingual-dj/indian-dj/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "842 Stanton Rd",
+        "city": "Burlingame",
+        "state": "CA",
+        "zip": "94010"
+      },
+      "public_phone": "(415) 350-5474",
+      "instagram_username": "bayareadj",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://californiadiscjockey.com/bilingual-dj/indian-dj/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://californiadiscjockey.com/bilingual-dj/indian-dj/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://californiadiscjockey.com/bilingual-dj/indian-dj/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://californiadiscjockey.com/bilingual-dj/indian-dj/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "KGS Music Bay Area",
+      "bio": "Bay Area live desi music group offering DJs, live dhol players, brass band baraats, sitar and Hindi and Punjabi vocalists.",
+      "services": [
+        "dj"
+      ],
+      "website_url": "https://kgsmusicbayarea.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "public_phone": "(415) 857-3653",
+      "public_email": "info@kukoogsingh.com",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://kgsmusicbayarea.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://kgsmusicbayarea.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://kgsmusicbayarea.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://kgsmusicbayarea.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Sukhi Dosanjh",
+      "bio": "Punjabi, Indian and Pakistani wedding DJ and MC based in Elk Grove, with dhol players, serving Fremont, San Jose and the Tri-Valley among other areas.",
+      "services": [
+        "dj",
+        "mc"
+      ],
+      "website_url": "https://sukhidosanjh.com/services",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "based in Elk Grove (Sacramento): lists Bay Area cities as its service area"
+      ],
+      "city": "Elk Grove",
+      "state": "CA",
+      "public_phone": "(916) 343-1061",
+      "public_email": "info@sukhidosanjh.com",
+      "travel_radius_miles": 150,
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://sukhidosanjh.com/services",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://sukhidosanjh.com/services",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://sukhidosanjh.com/services",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://sukhidosanjh.com/services",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://sukhidosanjh.com/services",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Desi Decibel",
+      "bio": "Indian wedding DJ and production company with Punjabi and Bollywood sets, live dhol for baraat and sangeet, and MCs.",
+      "services": [
+        "dj",
+        "mc"
+      ],
+      "website_url": "https://desidecibel.com/locations/california/san-jose/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "national company with a Florida phone: confirm it books Bay Area DJs"
+      ],
+      "public_phone": "(407) 789-0555",
+      "public_email": "info@desidecibel.com",
+      "instagram_username": "desi_decibel",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://desidecibel.com/locations/california/san-jose/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://desidecibel.com/locations/california/san-jose/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://desidecibel.com/locations/california/san-jose/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://desidecibel.com/locations/california/san-jose/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Mehendi Palace",
+      "bio": "Fremont henna studio with 30 years of experience in bridal and festive mehndi using natural henna.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://mehendi-palace.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "street address may be a home: town only"
+      ],
+      "city": "Fremont",
+      "state": "CA",
+      "public_phone": "(510) 866-3748",
+      "public_email": "mehendipalace@gmail.com",
+      "instagram_username": "mehendipalace",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://mehendi-palace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://mehendi-palace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://mehendi-palace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://mehendi-palace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://mehendi-palace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Bridal mehndi (simple)",
+          "url": "https://mehendi-palace.com/prices",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Guest mehndi (per hour)",
+          "url": "https://mehendi-palace.com/prices",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Bridal mehndi (simple)",
+          "service_key": "mehndi_artist",
+          "description": "Simple bridal designs, $250–$300. Medium $350–$400; full premium $450–$500.",
+          "price": 250,
+          "price_unit": "event",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "name": "Guest mehndi (per hour)",
+          "service_key": "mehndi_artist",
+          "description": "$80–$85 an hour; 8–10 simple designs per hour.",
+          "price": 80,
+          "price_unit": "hour",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Rashi Henna",
+      "bio": "Henna artists for bridal, engagement and baby shower mehndi, based in the Lathrop, Manteca and Tracy area.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://rashihenna.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "based in Lathrop, east of the Bay Area: confirm Bay Area travel"
+      ],
+      "city": "Lathrop",
+      "state": "CA",
+      "public_phone": "(669) 292-9115",
+      "public_email": "contact@rashihenna.com",
+      "instagram_username": "rashihenna",
+      "travel_radius_miles": 75,
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://rashihenna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://rashihenna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://rashihenna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://rashihenna.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://rashihenna.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Jyoti Salon",
+      "bio": "Sunnyvale beauty salon offering bridal henna alongside threading, hair and makeup.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://www.jyotisalon.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "297 E Washington Ave",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "zip": "94086"
+      },
+      "public_phone": "(408) 416-7353",
+      "public_email": "support@jyotisalon.com",
+      "instagram_username": "jyotisalon.sunnyvale",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.jyotisalon.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.jyotisalon.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.jyotisalon.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.jyotisalon.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.jyotisalon.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Henna by Jahnavi",
+      "bio": "Bay Area henna artist Jahnavi Rati, doing full bridal mehndi for hands and feet, festivals and private events.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://hennabyjahnavi.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site"
+      ],
+      "public_phone": "(510) 598-6615",
+      "instagram_username": "jahnavi_henna",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://hennabyjahnavi.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://hennabyjahnavi.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://hennabyjahnavi.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Ritual By Design",
+      "bio": "San Francisco henna studio run by Sabreena, with more than 20 years of plant-based bridal and custom mehndi.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://www.ritualbydesign.com/henna",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "3150 18th St, #275",
+        "city": "San Francisco",
+        "state": "CA",
+        "zip": "94110"
+      },
+      "public_phone": "(415) 967-3563",
+      "public_email": "ritualbydesign@gmail.com",
+      "instagram_username": "ritualbydesign",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.ritualbydesign.com/henna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.ritualbydesign.com/henna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.ritualbydesign.com/henna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.ritualbydesign.com/henna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.ritualbydesign.com/henna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Bridal henna package",
+          "url": "https://www.ritualbydesign.com/bridalpackages",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Bridal party henna (per hour)",
+          "url": "https://www.ritualbydesign.com/bridalpackages",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Bridal henna package",
+          "service_key": "mehndi_artist",
+          "description": "4–5 hours to apply. Larger packages at $950 and $1,150; travel fee $125–$150 outside SF.",
+          "price": 850,
+          "price_unit": "event",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "name": "Bridal party henna (per hour)",
+          "service_key": "mehndi_artist",
+          "description": "Three-hour minimum, 7–10 designs per hour.",
+          "price": 150,
+          "price_unit": "hour",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Dazzling Streaks Events",
+      "bio": "Indian wedding decorator designing floral, mandap, stage and lighting decor for Indian, Tamil and fusion weddings across California.",
+      "services": [
+        "decor",
+        "mandap",
+        "floral"
+      ],
+      "website_url": "https://www.dazzlingstreaks.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "33412 Western Ave",
+        "city": "Union City",
+        "state": "CA",
+        "zip": "94587"
+      },
+      "public_phone": "(510) 936-1918",
+      "public_email": "manya.siva@dazzlingstreaks.com",
+      "instagram_username": "dazzlingstreaks",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.dazzlingstreaks.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.dazzlingstreaks.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.dazzlingstreaks.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.dazzlingstreaks.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.dazzlingstreaks.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Elegant Decor",
+      "bio": "Tri-Valley decorator for Hindu traditional decor, mandaps, flower arrangements, fabric draping, balloon garlands and dessert tables.",
+      "services": [
+        "decor",
+        "mandap"
+      ],
+      "website_url": "https://www.elegantdecorca.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site names Livermore, Pleasanton and Dublin but no base town: Pleasanton used; confirm"
+      ],
+      "city": "Pleasanton",
+      "state": "CA",
+      "public_phone": "(925) 605-8864",
+      "public_email": "elegant.decor.ca@gmail.com",
+      "instagram_username": "elegant.decor.ca",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.elegantdecorca.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.elegantdecorca.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.elegantdecorca.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.elegantdecorca.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.elegantdecorca.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    }
+  ]
+}
