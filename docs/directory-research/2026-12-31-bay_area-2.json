@@ -1,0 +1,215 @@
+{
+  "metro": "bay_area",
+  "checked_on": "2026-12-31",
+  "vendors": [
+    {
+      "business_name": "Cultural Event Rentals",
+      "bio": "Cultural wedding rental company specializing in Indian weddings: mandaps, dolis, sankheda furniture and swings, havan kunds and other ceremony pieces, delivered across California.",
+      "services": [
+        "decor",
+        "mandap"
+      ],
+      "website_url": "https://culturaleventrentals.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "Sonoma County (707) phone, no town on the site: confirm base and Bay Area delivery"
+      ],
+      "public_phone": "(707) 291-2894",
+      "public_email": "info@culturaleventrentals.com",
+      "instagram_username": "culturaleventrentals",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://culturaleventrentals.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://culturaleventrentals.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://culturaleventrentals.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://culturaleventrentals.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "R&R Event Rentals (House of Bains)",
+      "bio": "Oakley decor and rental company for Indian weddings, including gurdwara, sangeet, mehndi and reception setups.",
+      "services": [
+        "decor"
+      ],
+      "website_url": "https://www.ramanandraveen.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "shares its phone and address with Brownstone Gardens (also a draft): probably the same owners"
+      ],
+      "city": "Oakley",
+      "state": "CA",
+      "public_phone": "(925) 418-4532",
+      "public_email": "randreventrentals@gmail.com",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.ramanandraveen.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.ramanandraveen.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.ramanandraveen.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.ramanandraveen.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.ramanandraveen.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Shaadi Decor",
+      "bio": "Wedding and event decoration company based in Fremont, with a portfolio of mandaps and Indian wedding decor.",
+      "services": [
+        "decor",
+        "mandap"
+      ],
+      "website_url": "https://www.shaadidecor.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "contact page would not load: no phone; site shows no dates, confirm it is active"
+      ],
+      "city": "Fremont",
+      "state": "CA",
+      "public_email": "info@shaadidecor.com",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.shaadidecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.shaadidecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.shaadidecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.shaadidecor.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "DJ Preet",
+      "bio": "San Jose Indian DJ for Bhangra and Bollywood weddings, with lighting, dance floors, dhol players and bhangra dance teams.",
+      "services": [
+        "dj",
+        "lighting_av"
+      ],
+      "website_url": "https://www.djpreet.net/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "San Jose",
+      "state": "CA",
+      "public_phone": "(408) 712-1011",
+      "public_email": "bookdjpreet@gmail.com",
+      "instagram_username": "djpreet408",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.djpreet.net/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.djpreet.net/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.djpreet.net/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.djpreet.net/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.djpreet.net/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Bol Punjab De",
+      "bio": "Walnut Creek DJ team serving Northern California since 1998 for Indian, Punjabi and Bollywood weddings, with live dhol, baraat sound, MC, lighting and visuals.",
+      "services": [
+        "dj",
+        "mc",
+        "lighting_av"
+      ],
+      "website_url": "https://www.bolpunjabde.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1910 Olympic Blvd #315",
+        "city": "Walnut Creek",
+        "state": "CA",
+        "zip": "94596"
+      },
+      "public_phone": "(510) 918-9260",
+      "public_email": "info@bolpunjabde.com",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.bolpunjabde.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.bolpunjabde.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.bolpunjabde.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.bolpunjabde.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.bolpunjabde.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    }
+  ]
+}
