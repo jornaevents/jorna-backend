@@ -26,10 +26,10 @@ Each file makes hidden drafts. Review the flags, then approve each draft.
 
 | Service | NJ | Bay Area |
 | --- | --- | --- |
-| venue | 11 + 5 = 16 | 2 + 12 = 14 |
+| venue | 11 + 4 = 15 | 2 + 11 = 13 |
 | catering | 6 + 6 = 12 | 2 + 10 = 12 |
 | photography | 4 + 5 = 9 | 3 + 8 = 11 |
-| decor | 2 + 4 = 6 | 0 + 2 = 2 |
+| decor | 2 + 5 = 7 | 0 + 2 = 2 |
 | dj | 3 + 4 = 7 | 2 + 5 = 7 |
 | mehndi_artist | 3 + 3 = 6 | 0 + 5 = 5 |
 
