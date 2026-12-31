@@ -5,8 +5,17 @@ Each file makes hidden drafts. Review the flags, then approve each draft.
 
 | File | Metro | Vendors | Checked |
 | --- | --- | --- | --- |
-| `2026-12-31-bay_area.json` | bay_area | 40 | 2026-12-31 |
-| `2026-12-31-nj.json` | nj | 25 | 2026-12-31 |
+| `2026-12-31-bay_area.json` | bay_area | 39 | 2026-12-31 |
+| `2026-12-31-nj.json` | nj | 24 | 2026-12-31 |
+
+## Imported 2026-12-31
+
+Both files were imported into production as hidden drafts (56 created).
+Skipped as already listed, because older hidden drafts exist: Casa Real,
+Kosta Curries, Dazzling Streaks, M4U Events, Tradition & Trends. Drafts
+deleted after import as duplicates of older drafts: Amiya (see "Amiya
+Restaurant"), PartyAM (see "DecorByPartyAM"). Removed as not local: Desi
+Decibel (Orlando), Erum Rizvi (Washington DC).
 
 ## How these were researched
 
@@ -28,9 +37,9 @@ Each file makes hidden drafts. Review the flags, then approve each draft.
 | --- | --- | --- |
 | venue | 11 + 4 = 15 | 2 + 11 = 13 |
 | catering | 6 + 6 = 12 | 2 + 10 = 12 |
-| photography | 4 + 5 = 9 | 3 + 8 = 11 |
+| photography | 4 + 4 = 8 | 3 + 8 = 11 |
 | decor | 2 + 5 = 7 | 0 + 2 = 2 |
-| dj | 3 + 4 = 7 | 2 + 5 = 7 |
+| dj | 3 + 4 = 7 | 2 + 4 = 6 |
 | mehndi_artist | 3 + 3 = 6 | 0 + 5 = 5 |
 
 The pilot drafts (Royal Palace, Shubham Halls, Saba Decor Rentals, Joseph

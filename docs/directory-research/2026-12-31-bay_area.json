@@ -1451,44 +1451,6 @@
       ]
     },
     {
-      "business_name": "Desi Decibel",
-      "bio": "Indian wedding DJ and production company with Punjabi and Bollywood sets, live dhol for baraat and sangeet, and MCs.",
-      "services": [
-        "dj",
-        "mc"
-      ],
-      "website_url": "https://desidecibel.com/locations/california/san-jose/",
-      "info_checked_on": "2026-12-31",
-      "flags": [
-        "national company with a Florida phone: confirm it books Bay Area DJs"
-      ],
-      "public_phone": "(407) 789-0555",
-      "public_email": "info@desidecibel.com",
-      "instagram_username": "desi_decibel",
-      "sources": [
-        {
-          "field": "website_url",
-          "url": "https://desidecibel.com/locations/california/san-jose/",
-          "checked_on": "2026-12-31"
-        },
-        {
-          "field": "public_phone",
-          "url": "https://desidecibel.com/locations/california/san-jose/",
-          "checked_on": "2026-12-31"
-        },
-        {
-          "field": "public_email",
-          "url": "https://desidecibel.com/locations/california/san-jose/",
-          "checked_on": "2026-12-31"
-        },
-        {
-          "field": "bio",
-          "url": "https://desidecibel.com/locations/california/san-jose/",
-          "checked_on": "2026-12-31"
-        }
-      ]
-    },
-    {
       "business_name": "Mehendi Palace",
       "bio": "Fremont henna studio with 30 years of experience in bridal and festive mehndi using natural henna.",
       "services": [
