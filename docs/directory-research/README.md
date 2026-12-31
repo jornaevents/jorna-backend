@@ -37,18 +37,19 @@ The `-2` files (a second pass on thin services) were imported the same day: 9 dr
 
 ## Coverage after import (live + these drafts)
 
-| Service | NJ | Bay Area |
+| Service | NJ live + new drafts | Bay Area live + new drafts |
 | --- | --- | --- |
-| venue | 11 + 4 = 15 | 2 + 11 = 13 |
-| catering | 6 + 6 = 12 | 2 + 10 = 12 |
+| venue | 11 + 4 = 15 | 2 + 10 = 12 |
+| catering | 6 + 5 = 11 | 2 + 9 = 11 |
 | photography | 4 + 4 = 8 | 3 + 8 = 11 |
-| decor | 2 + 4 + 3 = 9 | 0 + 2 + 3 = 5 |
-| dj | 3 + 3 + 1 = 7 | 2 + 4 + 2 = 8 |
+| decor | 2 + 6 = 8 | 0 + 4 = 4 |
+| dj | 3 + 3 = 6 | 2 + 6 = 8 |
 | mehndi_artist | 3 + 3 = 6 | 0 + 5 = 5 |
 
 The pilot drafts (Royal Palace, Shubham Halls, Saba Decor Rentals, Joseph
 Pascua, W Square, Golden Coast Henna Collective) would add to the Bay Area
-counts once approved.
+counts once approved, as would the 5 older drafts the import skipped (Casa
+Real, Kosta Curries, Dazzling Streaks, M4U Events, Tradition & Trends).
 
 Bay Area decor and mehndi, and DJs in both metros, stay thin. Most
 candidates there had no website of their own, or only an Instagram page.
