@@ -209,6 +209,8 @@ def get_my_vendor(*, user_id: str, db: Session) -> dict:
     return {
         "vendor_id": v.vendor_id,
         "user_id": v.user_id,
+        # Set when the business took over a Jorna listing (DECISIONS #78).
+        "claimed_at": v.claimed_at.isoformat() if v.claimed_at else None,
         "bio": v.bio,
         "category": v.category,
         "subcategory": v.subcategory,

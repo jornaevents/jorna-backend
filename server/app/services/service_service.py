@@ -410,6 +410,11 @@ def update_service(
     update_data = {
         k: v for k, v in update_data.items() if not (k in ("status", "is_popular") and v is None)
     }
+    # A vendor setting a price makes it their own (DECISIONS #78): a claimed
+    # listing's published, typical or on-request price stops being Jorna's
+    # label. Resending the same price is how they confirm one.
+    if not as_admin and update_data.get("price") is not None:
+        update_data.update(price_source="vendor", price_checked_on=None, price_low=None, price_high=None)
     for field, value in update_data.items():
         setattr(service, field, value)
     if update_data.get("is_popular"):

@@ -851,6 +851,28 @@ Admin only (403 otherwise):
   message?, website (honeypot)}` → 201 `{received: true}`. 3/min per address.
 - `surface` is one of `vendor_page`, `package_page`, `card`, `suggestions`, `event_board`.
 
+### Claiming a listing (0110, DECISIONS #78)
+
+- `POST /admin/listings/{vendor_id}/claims` `{email?, request_id?, send_email?}` → 201
+  `{claim_id, vendor_id, email, request_id, status, created_at, expires_at, claimed_at,
+  claim_url, email_sent}`. Admins. `claim_url` (`{WEB_APP_URL}/claim?token=…`) is returned
+  only here. Revokes the listing's open links. With `request_id` and no `email`, the request's
+  email is used; `send_email` without an email is a 400.
+- `GET /admin/listings/{vendor_id}/claims` → the same rows without `claim_url`, newest first;
+  `status` is `open`, `claimed`, `revoked` or `expired`. `DELETE /admin/claims/{claim_id}` →
+  the row, revoked (409 once used).
+- `POST /claims/preview` `{token}` → `{vendor_id, business_name, city, state, services,
+  website_url, package_count, expires_at}`. Anyone, 20/min. 404 unknown or revoked, 410 used or
+  expired.
+- `POST /claims` `{token}` → `{vendor_id, business_name, claimed_at, prices_to_confirm}`.
+  Signed in, 10/min. The listing becomes the caller's member vendor; 409 if the account already
+  has a vendor profile.
+- `GET /vendors/me/stats` → the admin stats shape plus `claimed_at` and `prices_to_confirm`
+  (packages whose `price_source` is still `published`, `typical` or `on_request`). 404 without a
+  vendor profile. `GET /vendors/me` carries `claimed_at`.
+- A vendor's `PATCH /services/{id}` with a `price` sets `price_source: "vendor"` and clears
+  `price_low`, `price_high` and `price_checked_on`; resending the same price confirms it.
+
 ### Booked outside Jorna (0109, DECISIONS #77)
 
 The event's owner only; 404 otherwise.

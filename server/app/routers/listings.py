@@ -10,9 +10,10 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import User
+from app.db.models import User, Vendor
 from app.dependencies import get_current_user, get_optional_user
 from app.limiter import limiter
+from app.services import listing_claims as lcl
 from app.services import listing_contacts as lc
 
 router = APIRouter(tags=["listings"])
@@ -99,3 +100,54 @@ def owner_request_route(request: Request, vendor_id: str, body: OwnerRequestIn, 
         )
     except lc.ContactError as e:
         raise _error(e)
+
+
+# ── Claiming a listing (DECISIONS #78) ───────────────────────────────
+
+
+class ClaimTokenIn(BaseModel):
+    token: str = Field(..., min_length=10, max_length=200)
+
+
+def _claim_error(e: lcl.ClaimError) -> HTTPException:
+    return HTTPException(status_code=e.status_code, detail=e.detail)
+
+
+@router.post("/claims/preview", summary="The listing a claim link is for")
+@limiter.limit("20/minute")
+def claim_preview_route(request: Request, body: ClaimTokenIn, db: Session = Depends(get_db)):
+    """Anyone with the link. 404 for an unknown or revoked link, 410 once
+    used or expired. The token goes in the body, not the URL, so it stays
+    out of logs."""
+    try:
+        return lcl.preview(token=body.token, db=db)
+    except lcl.ClaimError as e:
+        raise _claim_error(e)
+
+
+@router.post("/claims", summary="Claim a listing with a claim link")
+@limiter.limit("10/minute")
+def claim_route(
+    request: Request, body: ClaimTokenIn,
+    user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """Signed in. Moves the listing to the caller's account as a member
+    vendor. 409 if the account already has a vendor profile."""
+    try:
+        return lcl.claim(token=body.token, user=user, db=db)
+    except lcl.ClaimError as e:
+        raise _claim_error(e)
+
+
+@router.get("/vendors/me/stats", summary="The signed-in vendor's views and contacts, totals only")
+def my_stats_route(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The same totals admins see for a listing, plus ``claimed_at`` and how
+    many packages still carry a price Jorna listed."""
+    vendor = db.query(Vendor).filter(Vendor.user_id == user.user_id).first()
+    if vendor is None:
+        raise HTTPException(status_code=404, detail="Vendor profile not found for this user")
+    return {
+        **lc.stats(vendor_id=vendor.vendor_id, db=db),
+        "claimed_at": vendor.claimed_at.isoformat() if vendor.claimed_at else None,
+        "prices_to_confirm": lcl.prices_to_confirm(vendor.vendor_id, db),
+    }
