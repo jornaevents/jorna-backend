@@ -283,6 +283,9 @@ class Vendor(Base):
     # "needs_town", "possible_duplicate:<vendor_id>", and the research
     # review sheet's own notes]. Admins only.
     review_flags = Column(JSON, nullable=True)
+    # When the business took over its directory listing (0110): the listing
+    # became a member vendor on that account. Null for every other vendor.
+    claimed_at = Column(DateTime, nullable=True)
 
     tags = relationship("Tag", secondary=vendor_tags, backref="vendors")
 
@@ -1612,6 +1615,27 @@ class ListingOwnerRequest(Base):
     message = Column(Text, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     handled_at = Column(DateTime, nullable=True)
+
+
+class ListingClaim(Base):
+    """A claim link for a directory listing (0110, DECISIONS #78). An admin
+    makes one after checking the owner is real; whoever opens it signed in
+    takes the listing over. Single use, expires; only the token's hash is kept."""
+
+    __tablename__ = "listing_claims"
+
+    claim_id = Column(String(36), primary_key=True, default=uuid_str)
+    vendor_id = Column(String(36), ForeignKey("vendors.vendor_id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True)
+    # Who it was sent to, if it was emailed; and the request it answers.
+    email = Column(String(255), nullable=True)
+    request_id = Column(String(36), ForeignKey("listing_owner_requests.request_id", ondelete="SET NULL"), nullable=True)
+    created_by = Column(String(36), ForeignKey("users.user_id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=False)
+    revoked_at = Column(DateTime, nullable=True)
+    claimed_at = Column(DateTime, nullable=True)
+    claimed_by = Column(String(36), ForeignKey("users.user_id", ondelete="SET NULL"), nullable=True)
 
 
 class OutsideBooking(Base):

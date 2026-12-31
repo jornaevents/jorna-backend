@@ -1764,3 +1764,29 @@ directory listing (member vendors are refused: they take bookings on Jorna) or a
 Jorna, typed in by name. It fills its service slot as Booked (`source: "outside"`) and its price
 counts in `committed_cents`. A directory plan pick's action is `contact`, not `send_inquiry`.
 Outside bookings go with their event; listing contacts keep their counts without it.
+
+## 78. A business claims its directory listing with a link an admin sends (2026-12-31)
+
+Stage 2 of the directory (#77): a listed business takes over its listing and becomes a member
+vendor, with its contact history as the welcome (`services/listing_claims.py`, 0110).
+
+- **An admin vouches, a link carries it.** After checking the owner is real (usually by calling
+  the listed number), an admin makes a claim link (`POST /admin/listings/{id}/claims`), and can
+  have it emailed. Whoever opens it signed in gets the listing. Jorna doesn't try to prove
+  ownership in software: the admin's check is the proof, and the link only delivers it. Links
+  are single use, last 30 days, are stored as a SHA-256 hash, and a new one revokes the
+  listing's open ones. The claim page posts the token in a body, so it stays out of logs.
+- **The row moves; nothing is copied.** Claiming sets the vendor's `user_id` to the claimer and
+  `listing_type` to `member`, and stamps `vendors.claimed_at`. The same `vendor_id` keeps its
+  packages, `listing_contacts` and outside bookings, so the numbers follow it. Review flags are
+  cleared; a hidden draft goes live if it has a pin and an active package. Open "claim" owner
+  requests for it are marked handled.
+- **One vendor profile per account.** Thirty-odd lookups find "my vendor" by `user_id` and take
+  the first, so an account that already has one is refused (409) rather than given a second.
+  Combining two is done by hand if it ever comes up.
+- **Prices become theirs by setting them.** A claimed listing keeps Jorna's `published`,
+  `typical` or `on_request` labels until the vendor sets a price; any vendor edit with a `price`
+  makes it `vendor` and drops the range (resending the same price confirms it). Typical-range
+  changes already reprice directory listings only, so a claimed one is never repriced.
+  `GET /vendors/me/stats` gives the vendor the admin stats for their own listing, plus how many
+  prices are left to confirm.

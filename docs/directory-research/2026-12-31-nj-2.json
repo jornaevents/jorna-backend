@@ -1,0 +1,173 @@
+{
+  "metro": "nj",
+  "checked_on": "2026-12-31",
+  "vendors": [
+    {
+      "business_name": "Charm My Event",
+      "bio": "New Jersey DJ and MC company founded by Pritpal Singh (DJ Charm) for Indian, Punjabi, Pakistani and multicultural weddings, with live dhol and bhangra performers.",
+      "services": [
+        "dj",
+        "mc"
+      ],
+      "website_url": "https://charmmyevent.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town and no readable email on the site"
+      ],
+      "public_phone": "(732) 532-0007",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://charmmyevent.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://charmmyevent.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://charmmyevent.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Daniela Events",
+      "bio": "Somerset decor studio for Indian weddings in NJ, NY and PA, including mandaps and haldi and roka setups.",
+      "services": [
+        "decor",
+        "mandap",
+        "floral"
+      ],
+      "website_url": "https://danielaevents.com/indian-weddings/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site footer shows 2023: confirm it is current"
+      ],
+      "address": {
+        "line1": "727 Franklin Blvd, Suite 1",
+        "city": "Somerset",
+        "state": "NJ",
+        "zip": "08873"
+      },
+      "public_phone": "(732) 875-8099",
+      "public_email": "info@danielaevents.com",
+      "instagram_username": "danielaevents",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://danielaevents.com/indian-weddings/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://danielaevents.com/indian-weddings/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://danielaevents.com/indian-weddings/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://danielaevents.com/indian-weddings/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://danielaevents.com/indian-weddings/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Namaste Event Decor & Planning",
+      "bio": "South Plainfield decorator and planner for mandap setups and floral stages, serving Edison, Jersey City and Newark.",
+      "services": [
+        "decor",
+        "mandap",
+        "floral"
+      ],
+      "website_url": "https://namasteeventdecor.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "street address looks residential: town only"
+      ],
+      "city": "South Plainfield",
+      "state": "NJ",
+      "public_phone": "(862) 259-5901",
+      "instagram_username": "namaste_event_decor",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://namasteeventdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://namasteeventdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://namasteeventdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://namasteeventdecor.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "CD Decorators NJ",
+      "bio": "Hasbrouck Heights decorator for luxury weddings and events across New Jersey, including mandaps, florals and stage backdrops.",
+      "services": [
+        "decor",
+        "floral"
+      ],
+      "website_url": "http://cddecoratorsnj.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "450 Kipp Ave",
+        "city": "Hasbrouck Heights",
+        "state": "NJ",
+        "zip": "07604"
+      },
+      "public_phone": "(551) 335-3650",
+      "public_email": "cddecoratorsnj@gmail.com",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "http://cddecoratorsnj.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "http://cddecoratorsnj.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "http://cddecoratorsnj.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "http://cddecoratorsnj.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "http://cddecoratorsnj.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    }
+  ]
+}

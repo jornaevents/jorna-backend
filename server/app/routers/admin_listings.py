@@ -10,6 +10,7 @@ from app.db.database import get_db
 from app.db.models import User
 from app.dependencies import get_current_admin
 from app.routers.services import CreateServiceRequest, UpdateServiceRequest, create_kwargs
+from app.services import listing_claims as lcl
 from app.services import listing_contacts as lc
 from app.services import typical_prices as tp
 from app.services.listing_service import (
@@ -317,4 +318,40 @@ def owner_request_handled_route(
     try:
         return lc.set_handled(request_id=request_id, handled=body.handled, db=db)
     except lc.ContactError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+
+# ── Claim links (DECISIONS #78) ──────────────────────────────────────
+
+
+class ClaimIn(BaseModel):
+    # Who it's for; defaults to the owner request's email.
+    email: Optional[str] = Field(None, max_length=255)
+    request_id: Optional[str] = Field(None, max_length=36)
+    send_email: bool = False
+
+
+@router.post("/listings/{vendor_id}/claims", summary="Make a claim link for a listing", status_code=201)
+def create_claim_route(
+    vendor_id: str, body: ClaimIn, db: Session = Depends(get_db), admin: User = Depends(get_current_admin),
+):
+    """Returns ``claim_url`` once; it can't be read back. Revokes the
+    listing's open links. ``send_email`` emails it (``email_sent`` says
+    whether that worked)."""
+    try:
+        return lcl.create_claim(vendor_id=vendor_id, admin=admin, db=db, **body.model_dump())
+    except lcl.ClaimError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+
+@router.get("/listings/{vendor_id}/claims", summary="A listing's claim links, without the links")
+def list_claims_route(vendor_id: str, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    return lcl.list_claims(vendor_id=vendor_id, db=db)
+
+
+@router.delete("/claims/{claim_id}", summary="Revoke a claim link")
+def revoke_claim_route(claim_id: str, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    try:
+        return lcl.revoke_claim(claim_id=claim_id, db=db)
+    except lcl.ClaimError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)

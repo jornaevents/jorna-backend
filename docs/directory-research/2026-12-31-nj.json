@@ -1,0 +1,1106 @@
+{
+  "metro": "nj",
+  "checked_on": "2026-12-31",
+  "vendors": [
+    {
+      "business_name": "Royal Albert's Palace",
+      "bio": "Banquet hall in Fords that hosts Indian weddings, receptions, garbas and sangeets.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.royalalbertspalace.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1050 King Georges Post Rd",
+        "city": "Fords",
+        "state": "NJ",
+        "zip": "08863"
+      },
+      "public_phone": "(732) 661-1070",
+      "public_email": "royalalbertspalace@rap-management.com",
+      "instagram_username": "royalalbertspalace",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.royalalbertspalace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.royalalbertspalace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.royalalbertspalace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.royalalbertspalace.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.royalalbertspalace.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Deewan Banquet",
+      "bio": "Banquet hall on Stelton Road in Piscataway for South Asian weddings and family celebrations.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://www.deewanbanquet.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site footer shows 2020: confirm the hall is still booking"
+      ],
+      "address": {
+        "line1": "560 Stelton Rd",
+        "city": "Piscataway",
+        "state": "NJ",
+        "zip": "08854"
+      },
+      "public_phone": "(732) 968-7000",
+      "public_email": "sales@deewanbanquet.com",
+      "instagram_username": "deewanbanquet",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.deewanbanquet.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.deewanbanquet.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.deewanbanquet.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.deewanbanquet.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.deewanbanquet.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Pines Manor",
+      "bio": "Edison banquet house with several ballrooms and in-house catering, a regular host of South Asian weddings.",
+      "services": [
+        "venue"
+      ],
+      "website_url": "https://pinesmanor.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "2085 Lincoln Hwy",
+        "city": "Edison",
+        "state": "NJ",
+        "zip": "08817"
+      },
+      "public_phone": "(732) 287-2222",
+      "public_email": "info@pinesmanor.com",
+      "instagram_username": "thepinesmanor",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://pinesmanor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://pinesmanor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://pinesmanor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://pinesmanor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://pinesmanor.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Akbar Restaurant & Banquets",
+      "bio": "Indian restaurant in Edison with banquet halls for engagements, weddings and parties, and Indian catering.",
+      "services": [
+        "venue",
+        "catering"
+      ],
+      "website_url": "https://akbarrestaurant.com/banquet-hall/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "21 Cortlandt St",
+        "city": "Edison",
+        "state": "NJ",
+        "zip": "08837"
+      },
+      "public_phone": "(732) 632-8822",
+      "public_email": "akbarrestaurant@yahoo.com",
+      "instagram_username": "akbarrestaurant",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://akbarrestaurant.com/banquet-hall/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://akbarrestaurant.com/banquet-hall/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://akbarrestaurant.com/banquet-hall/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://akbarrestaurant.com/banquet-hall/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://akbarrestaurant.com/banquet-hall/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Mejwaani",
+      "bio": "Edison caterer for Maharashtrian and pan-Indian wedding food, from haldi and mehndi to the reception, with Jain and vegan options.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://www.mejwaanicatering.com/weddings",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1103 Inman Ave",
+        "city": "Edison",
+        "state": "NJ",
+        "zip": "08820"
+      },
+      "public_phone": "(732) 424-4320",
+      "public_email": "info@mejwaani.com",
+      "instagram_username": "mejwaani",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.mejwaanicatering.com/weddings",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.mejwaanicatering.com/weddings",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.mejwaanicatering.com/weddings",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.mejwaanicatering.com/weddings",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.mejwaanicatering.com/weddings",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Brundhavan",
+      "bio": "Vegetarian, Jain-friendly South Indian kitchen in Piscataway catering weddings and pujas, with live dosa and chaat stations.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://brundhavan.com/catering/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1665 Stelton Rd",
+        "city": "Piscataway",
+        "state": "NJ",
+        "zip": "08854"
+      },
+      "public_phone": "(732) 844-3672",
+      "public_email": "brundhavaninc@gmail.com",
+      "instagram_username": "brundhavan_piscataway",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://brundhavan.com/catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://brundhavan.com/catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://brundhavan.com/catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://brundhavan.com/catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://brundhavan.com/catering/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Amiya Banquets & Weddings",
+      "bio": "Jersey City Indian restaurant and caterer for weddings and banquets.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://amiyaweddings.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "101 Hudson St",
+        "city": "Jersey City",
+        "state": "NJ",
+        "zip": "07302"
+      },
+      "public_phone": "(201) 433-8000",
+      "instagram_username": "amiyarestaurantjc",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://amiyaweddings.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://amiyaweddings.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://amiyaweddings.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://amiyaweddings.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Benares Indian Restaurant",
+      "bio": "Wyckoff Indian restaurant that caters weddings from 20 to 1,000 guests.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://www.benaresnj.com/catering/wedding-catering/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "327 Franklin Ave, Suite 4",
+        "city": "Wyckoff",
+        "state": "NJ",
+        "zip": "07481"
+      },
+      "public_phone": "(201) 904-2222",
+      "public_email": "info@benaresnj.com",
+      "instagram_username": "benares_nj",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.benaresnj.com/catering/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.benaresnj.com/catering/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.benaresnj.com/catering/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.benaresnj.com/catering/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.benaresnj.com/catering/wedding-catering/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Bhoj",
+      "bio": "Elmwood Park Indian restaurant offering wedding catering.",
+      "services": [
+        "catering"
+      ],
+      "website_url": "https://www.bhojnj.com/wedding-catering/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "430 Market St",
+        "city": "Elmwood Park",
+        "state": "NJ",
+        "zip": "07407"
+      },
+      "public_phone": "(201) 797-6800",
+      "public_email": "mandallc2015@gmail.com",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.bhojnj.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.bhojnj.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.bhojnj.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.bhojnj.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.bhojnj.com/wedding-catering/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Twin Production",
+      "bio": "Warren-based twin brothers Rajiv and Sanjiv, filming and photographing South Asian weddings in 4K across NJ, NY, CT and PA since 1994.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://www.twinproduction.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "Warren",
+      "state": "NJ",
+      "public_phone": "(908) 903-0722",
+      "public_email": "twin@twinproduction.com",
+      "instagram_username": "sanjiv_rajiv_twin_production",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.twinproduction.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.twinproduction.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.twinproduction.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.twinproduction.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.twinproduction.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "DK Photofilms",
+      "bio": "South Asian wedding photography and cinematography studio covering mehndi, haldi, sangeet, ceremony and reception in New Jersey.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://dkphotofilms.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site"
+      ],
+      "public_phone": "(732) 343-5095",
+      "public_email": "info@dkphotofilms.com",
+      "instagram_username": "dkphotofilms",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://dkphotofilms.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://dkphotofilms.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://dkphotofilms.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://dkphotofilms.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "DesiLens Photo & Film",
+      "bio": "Indian wedding photography and videography in New York and New Jersey since 2000, for Hindu, Sikh, Muslim, Guyanese and multicultural weddings.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://indian-photographers.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "New York phone, no town: confirm a NJ base"
+      ],
+      "public_phone": "(917) 304-9878",
+      "public_email": "support@indian-photographers.com",
+      "instagram_username": "desilensphotofilm",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://indian-photographers.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://indian-photographers.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://indian-photographers.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://indian-photographers.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "A.S. Nagpal Photography",
+      "bio": "New Jersey photographer Amandeep Nagpal, with 13+ years of South Asian weddings and engagements.",
+      "services": [
+        "photography"
+      ],
+      "website_url": "https://asnagpal.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site"
+      ],
+      "public_phone": "(347) 751-2884",
+      "public_email": "amandeep@asnagpal.com",
+      "instagram_username": "asnagpal_photography",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://asnagpal.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://asnagpal.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://asnagpal.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://asnagpal.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Full-day wedding and reception",
+          "url": "https://asnagpal.com/pricing-and-packages-for-south-asian-indian-wedding-photography-new-jersey",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:Pre-wedding events (per hour)",
+          "url": "https://asnagpal.com/pricing-and-packages-for-south-asian-indian-wedding-photography-new-jersey",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "Full-day wedding and reception",
+          "service_key": "photography",
+          "description": "Unlimited full-day coverage with one photographer; $6,000 with two.",
+          "price": 4800,
+          "price_unit": "event",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "name": "Pre-wedding events (per hour)",
+          "service_key": "photography",
+          "description": "Mehndi, sangeet and other pre-wedding events, one photographer.",
+          "price": 300,
+          "price_unit": "hour",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "M4U Events",
+      "bio": "Piscataway DJs and MCs for Indian and South Asian weddings: welcome night, garba, sangeet, mehndi, baraat and reception, plus lighting and dance floors.",
+      "services": [
+        "dj",
+        "mc",
+        "lighting_av"
+      ],
+      "website_url": "https://www.m4uevents.com/wedding-dj-new-jersey/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "1637 Stelton Rd, Suite B-12",
+        "city": "Piscataway",
+        "state": "NJ",
+        "zip": "08854"
+      },
+      "public_phone": "(732) 771-9648",
+      "public_email": "info@m4uevents.com",
+      "instagram_username": "m4uevents",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.m4uevents.com/wedding-dj-new-jersey/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.m4uevents.com/wedding-dj-new-jersey/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.m4uevents.com/wedding-dj-new-jersey/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.m4uevents.com/wedding-dj-new-jersey/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.m4uevents.com/wedding-dj-new-jersey/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Mehak Entertainment",
+      "bio": "New Jersey Indian wedding DJ playing Bollywood, Bhangra, Punjabi and Garba, with dhol, lighting and effects for baraat and reception.",
+      "services": [
+        "dj"
+      ],
+      "website_url": "https://newjerseyeventservices.com/service-pages/dj-services",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site"
+      ],
+      "public_phone": "(732) 372-1830",
+      "public_email": "mehakguptanj@gmail.com",
+      "instagram_username": "mehakeventsnj",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://newjerseyeventservices.com/service-pages/dj-services",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://newjerseyeventservices.com/service-pages/dj-services",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://newjerseyeventservices.com/service-pages/dj-services",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://newjerseyeventservices.com/service-pages/dj-services",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Vibe District Events",
+      "bio": "South Plainfield Indian wedding DJ and MC company (formerly Kurani Studios) with dhol, cold sparks, uplighting and photo booths.",
+      "services": [
+        "dj",
+        "mc",
+        "lighting_av"
+      ],
+      "website_url": "https://vibedistrict.events/service-wedding/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "same street address as Tradition & Trends: possibly related businesses"
+      ],
+      "address": {
+        "line1": "140 S Plainfield Ave",
+        "city": "South Plainfield",
+        "state": "NJ",
+        "zip": "07080"
+      },
+      "public_phone": "(917) 765-3052",
+      "public_email": "info@vibedistrict.events",
+      "instagram_username": "vibedistrict.events",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://vibedistrict.events/service-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://vibedistrict.events/service-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://vibedistrict.events/service-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://vibedistrict.events/service-wedding/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://vibedistrict.events/service-wedding/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "PartyAM",
+      "bio": "Indian wedding decor and DJ company doing mandaps, stages and floral installations across NJ, NY, CT, MA and PA.",
+      "services": [
+        "dj",
+        "decor",
+        "mandap"
+      ],
+      "website_url": "https://partyam.com/indian-wedding-decor-company/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site"
+      ],
+      "public_phone": "(201) 370-5511",
+      "public_email": "partyamusa@gmail.com",
+      "instagram_username": "Party_AM",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://partyam.com/indian-wedding-decor-company/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://partyam.com/indian-wedding-decor-company/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://partyam.com/indian-wedding-decor-company/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://partyam.com/indian-wedding-decor-company/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Tradition & Trends",
+      "bio": "South Plainfield studio run by Sonia and Dhiraj Bhatia, decorating Indian and South Asian weddings from sangeet and mehndi to mandap and reception.",
+      "services": [
+        "decor",
+        "mandap"
+      ],
+      "website_url": "https://www.traditionandtrends.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "140 S Plainfield Ave",
+        "city": "South Plainfield",
+        "state": "NJ",
+        "zip": "07080"
+      },
+      "public_phone": "(862) 281-9575",
+      "public_email": "info@traditionandtrends.com",
+      "instagram_username": "traditionandtrends",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.traditionandtrends.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.traditionandtrends.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.traditionandtrends.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.traditionandtrends.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.traditionandtrends.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Aisha's Wedding Decor",
+      "bio": "Somerset decorator building custom mandaps, wedding stages, Nikkah decor and florals for South Asian weddings in NJ, NY and PA.",
+      "services": [
+        "decor",
+        "mandap",
+        "floral"
+      ],
+      "website_url": "https://aishasweddingdecor.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "address": {
+        "line1": "20 World Fair Dr, Unit E",
+        "city": "Somerset",
+        "state": "NJ",
+        "zip": "08873"
+      },
+      "public_phone": "(732) 710-1196",
+      "public_email": "aishaweddecor@gmail.com",
+      "instagram_username": "awdweddings",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://aishasweddingdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://aishasweddingdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://aishasweddingdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://aishasweddingdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://aishasweddingdecor.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:The Minimalistic",
+          "url": "https://aishaswedding.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "price:The Love",
+          "url": "https://aishaswedding.com/",
+          "checked_on": "2026-12-31"
+        }
+      ],
+      "packages": [
+        {
+          "name": "The Minimalistic",
+          "service_key": "decor",
+          "description": "Personalized decor, floral arrangements, centerpieces, a photo backdrop and basic lighting.",
+          "price": 3500,
+          "price_unit": "event",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "name": "The Love",
+          "service_key": "decor",
+          "description": "Minimalistic plus custom florals, seating and full event coordination.",
+          "price": 5500,
+          "price_unit": "event",
+          "price_source": "published",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "service_key": "mandap"
+        },
+        {
+          "service_key": "floral"
+        }
+      ]
+    },
+    {
+      "business_name": "Unique Occasion Events",
+      "bio": "Wedding planning, florals and decor led by Farah Bokhari for Indian, Pakistani and Middle Eastern weddings in NJ and nearby states.",
+      "services": [
+        "decor",
+        "floral"
+      ],
+      "website_url": "https://www.uniqueoccasionevents.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site"
+      ],
+      "public_phone": "(732) 984-5997",
+      "public_email": "uniqueoccasioneventsllc@gmail.com",
+      "instagram_username": "uniqueoccasionevents",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.uniqueoccasionevents.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.uniqueoccasionevents.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.uniqueoccasionevents.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.uniqueoccasionevents.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Partyland Sajawat",
+      "bio": "New Jersey Indian and South Asian wedding decor studio for mandaps, floral design and reception stages.",
+      "services": [
+        "decor",
+        "mandap",
+        "floral"
+      ],
+      "website_url": "https://www.psdecorstudio.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "no town on the site"
+      ],
+      "public_phone": "(732) 306-6005",
+      "public_email": "partylandsajawat@gmail.com",
+      "instagram_username": "partylandsajawat",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.psdecorstudio.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.psdecorstudio.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.psdecorstudio.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.psdecorstudio.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Henna by Mobina",
+      "bio": "Jersey City mehndi artist Mobina for bridal henna and events.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://www.hennabymobina.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "Jersey City",
+      "state": "NJ",
+      "public_phone": "(201) 598-7747",
+      "public_email": "mobinamahida@gmail.com",
+      "instagram_username": "hennabymobina",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.hennabymobina.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.hennabymobina.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.hennabymobina.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.hennabymobina.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.hennabymobina.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Mehendi Ki Raat",
+      "bio": "Jersey City bridal mehndi artist Riddhi Vyas, with more than 8 years of bridal henna.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://mehendikiraat.wixsite.com/bridalhenna",
+      "info_checked_on": "2026-12-31",
+      "flags": [
+        "site phone is a Houston (832) number: left off"
+      ],
+      "city": "Jersey City",
+      "state": "NJ",
+      "public_email": "hennabyriddhi09@gmail.com",
+      "instagram_username": "mehendikiraat_riddhi",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://mehendikiraat.wixsite.com/bridalhenna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://mehendikiraat.wixsite.com/bridalhenna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://mehendikiraat.wixsite.com/bridalhenna",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://mehendikiraat.wixsite.com/bridalhenna",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "business_name": "Rita Shah Mehndi Artist",
+      "bio": "New Jersey mehndi artist Rita Shah, practicing for over 40 years, known for custom bridal designs.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://www.ritashahmehndiartist.com/",
+      "info_checked_on": "2026-12-31",
+      "flags": [],
+      "city": "Lyndhurst",
+      "state": "NJ",
+      "public_phone": "(732) 570-6706",
+      "public_email": "ritashahmehndiartist@gmail.com",
+      "instagram_username": "ritashahmehndiartist",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.ritashahmehndiartist.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.ritashahmehndiartist.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.ritashahmehndiartist.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "address",
+          "url": "https://www.ritashahmehndiartist.com/",
+          "checked_on": "2026-12-31"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.ritashahmehndiartist.com/",
+          "checked_on": "2026-12-31"
+        }
+      ]
+    }
+  ]
+}
