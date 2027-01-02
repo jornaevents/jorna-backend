@@ -303,8 +303,14 @@ def test_a_plan_picks_the_nearby_vendor_and_logs_the_run(enabled, host, db):
     assert run.inputs["budget_cents"] == 10_000_00
 
 
-def test_an_unpriced_pick_is_named_not_counted(enabled, host, db):
-    _package(db, _vendor(db, pin=host.pin), negotiable=True)
+def test_an_unpriced_pick_is_named_not_counted(enabled, host, db, monkeypatch):
+    vendor = _vendor(db, pin=host.pin)
+    _package(db, vendor, negotiable=True)
+    # Other tests leave priced photographers who travel anywhere, and one can
+    # outscore an unpriced pick from the random pin: consider only this one.
+    real = ss.candidates
+    monkeypatch.setattr(ss, "candidates", lambda *a, **k: [
+        o for o in real(*a, **k) if o.vendor.vendor_id == vendor.vendor_id])
     body = _suggest(host, slots=["photography"]).json()
     assert body["slots"][0]["pick"]["price_cents"] is None
     assert body["unpriced_slots"] == ["photography"] and body["total_cents"] == 0
