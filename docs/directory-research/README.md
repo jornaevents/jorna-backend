@@ -53,3 +53,31 @@ Real, Kosta Curries, Dazzling Streaks, M4U Events, Tradition & Trends).
 
 Bay Area decor and mehndi, and DJs in both metros, stay thin. Most
 candidates there had no website of their own, or only an Instagram page.
+
+## Third pass (2027-01-02): thin services
+
+Searched again for the services under 10 live listings: photography, decor,
+DJs and mehndi in NJ, and decor, mehndi, DJs and photography in the Bay Area.
+Of about 50 candidates, 10 were already listed and most of the rest had no
+site of their own (directory or Thumbtack profiles only), so they were left
+out under the rule above. Others were out of area (Seattle, Chicago,
+Michigan, New York) or showed no South Asian work.
+
+- `2027-01-02-bay_area-3.json` (4) and `2027-01-02-nj-3.json` (3; DJ
+  Santokh was already live, and the import skipped it).
+- Approved: Golden Coast Henna Collective, Henna By Jinal, Timeless
+  Treasures by Saima, Rajan Bhai Entertainment. Left as drafts: Aditi
+  Dinakar Photography (no South Asian work seen yet) and Suhane Pal Music
+  (no base town).
+- Towns from a directory, where the vendor's site names none, are noted in
+  `admin_notes`.
+
+Pilot drafts whose contact came from WeddingWire were checked against their
+own sites the same day. Where the site shows the same phone, the site was
+added and the draft approved: Amiya Restaurant, Dazzling Streaks Events,
+DJ Tanveer, M4U Events, Saba Decor Rentals, Tradition & Trends. Casa Real
+matched too but stays a draft (fit for South Asian events unconfirmed).
+
+Live after this pass: 98 (NJ: venue 14, catering 12, photography 6, decor
+6, DJ 8, mehndi 6; Bay Area: venue 11, catering 11, photography 9, decor 5,
+DJ 7, mehndi 5).
