@@ -1,0 +1,39 @@
+{
+  "metro": "nj",
+  "checked_on": "2027-01-02",
+  "vendors": [
+    {
+      "business_name": "DJmonu Entertainment",
+      "bio": "Indian wedding DJ, sound and lighting company with a New Jersey office in Somerset.",
+      "services": [
+        "dj"
+      ],
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "Directory-only: no website of its own. Phone from a directory listing; confirm it by calling before approving.",
+        "also listed as based in Hicksville, NY: confirm it serves NJ from Somerset"
+      ],
+      "city": "Somerset",
+      "state": "NJ",
+      "public_phone": "(732) 900-3011",
+      "admin_notes": "Somerset per its Knot and Birdeye listings; NJ office phone from Maharani Weddings.",
+      "sources": [
+        {
+          "field": "public_phone",
+          "url": "https://dj-monu-entertainment.maharaniweddings.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://dj-monu-entertainment.maharaniweddings.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://dj-monu-entertainment.maharaniweddings.com",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    }
+  ]
+}

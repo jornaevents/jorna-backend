@@ -81,3 +81,14 @@ matched too but stays a draft (fit for South Asian events unconfirmed).
 Live after this pass: 98 (NJ: venue 14, catering 12, photography 6, decor
 6, DJ 8, mehndi 6; Bay Area: venue 11, catering 11, photography 9, decor 5,
 DJ 7, mehndi 5).
+
+### Directory-only drafts (2027-01-02)
+
+`2027-01-02-*-4-directory-only.json`: an exception to the own-site rule,
+agreed with the product owner. Candidates with no website of their own,
+whose phone number a directory shows, go in as **drafts only**, flagged
+"confirm it by calling before approving". Three had a findable number:
+Merisakhi Creations (Tracy, mehndi), Nirvana Entertainment (San Jose, DJ)
+and DJmonu Entertainment (Somerset NJ, DJ; also listed in Hicksville NY).
+The rest (Navya Entertainment, DJ Ronak, Henna by Shweta, Henna Style by
+Arati, …) only take messages through their directory profiles.
