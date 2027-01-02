@@ -3,7 +3,7 @@ vendor's signed bookings, its status, the year filter and totals, how the
 client paid, "Remind client", and undoing one step at a time."""
 
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
 import pytest
 
@@ -106,8 +106,14 @@ def test_rows_statuses_and_totals(clock):
 
 def test_a_year_keeps_the_payments_due_in_it_and_the_rest_of_their_schedules(clock):
     v = _setup_vendor()
-    _, (deposit, second, balance) = _contract(v)
-    signed_year = datetime.now(timezone.utc).year
+    c, (deposit, second, balance) = _contract(v)
+    # Date the signing in an earlier year than the schedule's 2027, however
+    # late the suite runs (it signs for real, today).
+    signed_year = 2026
+    db = TestingSessionLocal()
+    db.query(Booking).filter(Booking.booking_id == c["booking_id"]).update({"signed_at": datetime(2026, 12, 15, 15)})
+    db.commit()
+    db.close()
     clock(date(2027, 8, 28))
 
     later = _ledger(v, 2027)

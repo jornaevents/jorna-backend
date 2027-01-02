@@ -1,0 +1,175 @@
+{
+  "metro": "bay_area",
+  "vendors": [
+    {
+      "business_name": "Golden Coast Henna Collective",
+      "bio": "Bay Area henna collective using natural henna, for bridal henna, sangeet and mehndi nights, and parties in California and New York.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://www.goldencoasthenna.com/",
+      "info_checked_on": "2027-01-02",
+      "flags": [],
+      "city": "Fremont",
+      "state": "CA",
+      "public_phone": "(510) 946-0632",
+      "public_email": "info@goldencoasthenna.com",
+      "instagram_username": "goldencoasthenna",
+      "admin_notes": "Town from its Thumbtack and GigSalad listings (Fremont); contact from its own site.",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.goldencoasthenna.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.goldencoasthenna.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.goldencoasthenna.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://www.goldencoasthenna.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.goldencoasthenna.com/",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "business_name": "Henna By Jinal",
+      "bio": "Bay Area henna artist Jinal Parmar, with over a decade of custom henna from simple to bridal designs.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "website_url": "https://www.hennabyjinal.com/",
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "phone has a New York (607) area code"
+      ],
+      "city": "Milpitas",
+      "state": "CA",
+      "public_phone": "(607) 759-4320",
+      "public_email": "hennabyjinal@gmail.com",
+      "instagram_username": "henna_by_jinal",
+      "admin_notes": "Site lists a Milpitas street address that looks residential: town only.",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.hennabyjinal.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.hennabyjinal.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.hennabyjinal.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://www.hennabyjinal.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.hennabyjinal.com/",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "business_name": "Aditi Dinakar Photography",
+      "bio": "San Jose wedding and lifestyle photographer, originally from Mysuru, India.",
+      "services": [
+        "photography"
+      ],
+      "website_url": "https://aditidinakar.com",
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "South Asian wedding work not shown on the pages read: check the gallery",
+        "phone has a Massachusetts (978) area code"
+      ],
+      "city": "San Jose",
+      "state": "CA",
+      "public_phone": "(978) 795-4318",
+      "public_email": "contact@aditidinakar.com",
+      "instagram_username": "aditi_dinakar",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://aditidinakar.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://aditidinakar.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_email",
+          "url": "https://aditidinakar.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://aditidinakar.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://aditidinakar.com",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "business_name": "Suhane Pal Music",
+      "bio": "Indian, Bollywood and Punjabi DJ and karaoke for weddings, sangeets and corporate events across the Bay Area, Central Valley and Sacramento.",
+      "services": [
+        "dj"
+      ],
+      "website_url": "https://sites.google.com/view/suhanepalmusic/home",
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "no base town on the site (lists Sunnyvale, San Ramon, Dublin, Hayward as service cities)"
+      ],
+      "public_phone": "(415) 246-6014",
+      "public_email": "suhanepal.music@gmail.com",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://sites.google.com/view/suhanepalmusic/home",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://sites.google.com/view/suhanepalmusic/home",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_email",
+          "url": "https://sites.google.com/view/suhanepalmusic/home",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://sites.google.com/view/suhanepalmusic/home",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    }
+  ],
+  "checked_on": "2027-01-02"
+}

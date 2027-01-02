@@ -1,0 +1,142 @@
+{
+  "metro": "nj",
+  "vendors": [
+    {
+      "business_name": "Timeless Treasures by Saima",
+      "bio": "Woman-owned New Jersey wedding photography and videography studio for South Asian Hindu and Muslim weddings, fluent in several Indian languages, with livestreaming.",
+      "services": [
+        "photography",
+        "videography"
+      ],
+      "website_url": "https://www.timelesstreasuresbysaima.com/",
+      "info_checked_on": "2027-01-02",
+      "flags": [],
+      "city": "Edison",
+      "state": "NJ",
+      "public_phone": "(848) 260-8633",
+      "public_email": "timelesstreasuresbysaima@gmail.com",
+      "instagram_username": "timelesstreasuresbysaima",
+      "admin_notes": "Town from its Google business listing (Edison); contact from its own site.",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.timelesstreasuresbysaima.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.timelesstreasuresbysaima.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.timelesstreasuresbysaima.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://www.timelesstreasuresbysaima.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.timelesstreasuresbysaima.com/",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "business_name": "DJ Santokh & MC Sid Entertainment",
+      "bio": "New Jersey DJ and MC team specializing in Indian and Punjabi music, with the traditional parts of a South Asian wedding built in.",
+      "services": [
+        "dj",
+        "mc"
+      ],
+      "website_url": "https://djsantokh.com",
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "New York (917) phone"
+      ],
+      "city": "Monroe Township",
+      "state": "NJ",
+      "public_phone": "(917) 656-2534",
+      "public_email": "info@djsantokh.com",
+      "instagram_username": "djsantokhsingh",
+      "admin_notes": "Town from its WeddingWire listing (Monroe Township); contact from its own site. Site footer 2020.",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://djsantokh.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://djsantokh.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_email",
+          "url": "https://djsantokh.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://djsantokh.com",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://djsantokh.com",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "business_name": "Rajan Bhai Entertainment",
+      "bio": "Bollywood singer, Garba and Dandiya specialist, DJ and MC for weddings, sangeets, Garba nights and milestone celebrations.",
+      "services": [
+        "dj",
+        "mc"
+      ],
+      "website_url": "https://www.rajanbhaientertainment.com/",
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "New York (646) phone"
+      ],
+      "city": "Edison",
+      "state": "NJ",
+      "public_phone": "(646) 235-6632",
+      "public_email": "rajanbhaientertainment@gmail.com",
+      "instagram_username": "rajanbhaientertainment",
+      "admin_notes": "Town from its Knot listing (Edison); contact from its own site.",
+      "sources": [
+        {
+          "field": "website_url",
+          "url": "https://www.rajanbhaientertainment.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_phone",
+          "url": "https://www.rajanbhaientertainment.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "public_email",
+          "url": "https://www.rajanbhaientertainment.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://www.rajanbhaientertainment.com/",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.rajanbhaientertainment.com/",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    }
+  ],
+  "checked_on": "2027-01-02"
+}

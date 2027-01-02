@@ -1,0 +1,71 @@
+{
+  "metro": "bay_area",
+  "checked_on": "2027-01-02",
+  "vendors": [
+    {
+      "business_name": "Merisakhi Creations",
+      "bio": "Tracy-based bridal henna, makeup, hair and saree draping for South Asian weddings, travelling across the Bay Area and Central Valley.",
+      "services": [
+        "mehndi_artist"
+      ],
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "Directory-only: no website of its own. Phone from a directory listing; confirm it by calling before approving."
+      ],
+      "city": "Tracy",
+      "state": "CA",
+      "public_phone": "(925) 216-0568",
+      "admin_notes": "Town and services from its Knot listing; phone from MapQuest.",
+      "sources": [
+        {
+          "field": "public_phone",
+          "url": "https://www.theknot.com/marketplace/merisakhi-creations-tracy-ca-802645",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://www.theknot.com/marketplace/merisakhi-creations-tracy-ca-802645",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.theknot.com/marketplace/merisakhi-creations-tracy-ca-802645",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "business_name": "Nirvana Entertainment",
+      "bio": "Bay Area DJ (Raju) known for Punjabi bhangra and Bollywood, for weddings, sangeets and birthdays, with uplighting and live dhol.",
+      "services": [
+        "dj"
+      ],
+      "info_checked_on": "2027-01-02",
+      "flags": [
+        "Directory-only: no website of its own. Phone from a directory listing; confirm it by calling before approving.",
+        "town San Jose per a Yelp-linked listing; (510) is an East Bay number"
+      ],
+      "city": "San Jose",
+      "state": "CA",
+      "public_phone": "(510) 938-0677",
+      "admin_notes": "Details and phone from its MapQuest listing.",
+      "sources": [
+        {
+          "field": "public_phone",
+          "url": "https://www.mapquest.com/us/california/nirvana-entertainment-376892001",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "address",
+          "url": "https://www.mapquest.com/us/california/nirvana-entertainment-376892001",
+          "checked_on": "2027-01-02"
+        },
+        {
+          "field": "bio",
+          "url": "https://www.mapquest.com/us/california/nirvana-entertainment-376892001",
+          "checked_on": "2027-01-02"
+        }
+      ]
+    }
+  ]
+}
